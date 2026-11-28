@@ -145,7 +145,7 @@ main.in{padding-block:18px 60px; display:flex; flex-direction:column; gap:16px}
 .day.blank{background:transparent; border:none}
 .day.wk{background:var(--wk)}
 .day.fest{background:var(--fest-bg); border-color:var(--fest)}
-.day.today{box-shadow:0 0 0 2px var(--fg)}
+.day.today{border-color:#2D9CFF; box-shadow:0 0 0 3px #2D9CFF, 0 0 18px rgba(45,156,255,.45); position:relative; z-index:1} .dh .hoy{display:inline-block; align-self:flex-start; background:#2D9CFF; color:#fff; font-size:10.5px; font-weight:800; letter-spacing:.06em; border-radius:6px; padding:2px 6px; margin:2px 0}
 .dh{display:flex; align-items:baseline; gap:6px; padding:6px 8px 4px}
 .dh b{font-family:var(--f-disp); font-weight:800; font-size:19px; line-height:1}
 .dh .w{font-family:var(--f-body); font-size:10.5px; color:var(--dim); text-transform:uppercase; display:none}
@@ -1052,7 +1052,7 @@ function dayHtml(u,i,bl,mode){
   } else sheet=`<div class="blks">${bl.map((b,x)=>blkHtml(b,u,i,x,mode)).join('')}</div>`;
   const dm = mode==='edit' && dispMap(i.slice(0,7),u), dd = dm && dm[+i.slice(8)];
   const mk = dd ? `<div class="dmk">${dd.no.length?`<span class="x">❌ ${dd.no.map(esc).join(', ')}</span>`:''}${dd.nd.length?`<span class="d">☀️ ${dd.nd.map(esc).join(', ')}</span>`:''}${dd.nn.length?`<span class="n">🌙 ${dd.nn.map(esc).join(', ')}</span>`:''}${dd.si.length?`<span class="y">Extra: ${dd.si.map(esc).join(', ')}</span>`:''}</div>` : '';
-  return `<div${mode==='edit'?` id="d-${u}-${i}"`:''} class="day${wk?' wk':''}${fest?' fest':''}${red?' hasred':''}${cel?' hascel':''}${hasme?' hasme':''}${i===todayIso()?' today':''}"><div class="dh"><b>${+i.slice(8)}</b><span class="w">${WD[w]}</span>${fest?`<em>${esc(fest)}</em>`:''}${mode==='view'?`<button class="qbtn" data-q="${i}" title="¿Quién está este día?" aria-label="Quién está el ${fmtD(i)}">👥</button>`:''}</div>${mk}<div class="sheet">${sheet}</div></div>`;
+  return `<div${mode==='edit'?` id="d-${u}-${i}"`:''} class="day${wk?' wk':''}${fest?' fest':''}${red?' hasred':''}${cel?' hascel':''}${hasme?' hasme':''}${i===todayIso()?' today':''}"><div class="dh"><b>${+i.slice(8)}</b><span class="w">${WD[w]}</span>${i===todayIso()?'<span class="hoy">HOY</span>':''}${fest?`<em>${esc(fest)}</em>`:''}${mode==='view'?`<button class="qbtn" data-q="${i}" title="¿Quién está este día?" aria-label="Quién está el ${fmtD(i)}">👥</button>`:''}</div>${mk}<div class="sheet">${sheet}</div></div>`;
 }
 function calHtml(k,u,mode){
   const [y,m]=k.split('-').map(Number), data=MONTHS[k][u];
