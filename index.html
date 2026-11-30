@@ -1116,6 +1116,13 @@ button.cp{cursor:pointer}
 .dtabs .dtab{border-radius:10px}
 .tleg b{display:inline-block; font-size:15px}
 @media (min-width:900px){ body:not([data-tab="admin"]) main.in{max-width:860px} body:not([data-tab="admin"]) .hdx{max-width:828px} }
+
+/* iPhone: dejar libre la zona de la hora y la batería (efecto vidrio) */
+.band.hd{padding-top:calc(env(safe-area-inset-top,0px) + 26px)!important}
+.band.hd.tband{padding-top:calc(env(safe-area-inset-top,0px) + 40px)!important}
+#hc{height:calc(52px + env(safe-area-inset-top,0px) + 8px); padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
+.cdh{top:calc(60px + env(safe-area-inset-top,0px))}
+#ptr{top:calc(env(safe-area-inset-top,0px) + 14px)}
 </style>
 </head>
 <body>
