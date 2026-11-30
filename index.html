@@ -2869,6 +2869,7 @@ async function renderAdmin(){
   $('#view').innerHTML=`
     <div class="row"><span class="hint" style="margin:0">Entraste como <b>${jefe?'Gonzalo (jefe)':'Eglis (secretaría)'}</b>.</span><span class="row" style="gap:6px"><button class="btn sm" id="refB" title="Traer lo último sin recargar la página">↻ Actualizar</button><button class="btn sm" id="out">Salir</button></span></div>
     ${mpCard()}
+    ${vaciosCard()}
     <div class="grid3 eqh top2">${pendCard()}${chkCard(k)}</div>
     ${cumplesCard()}
     ${solsCard()}${cambiosCard()}
@@ -2899,6 +2900,8 @@ async function renderAdmin(){
   const mg=$('#mpGo'); if(mg) mg.onclick=async()=>{ await cuotasModal(); if(S.cuoD) cuoSusModal(); };
   const my=$('#mpYa'); if(my) my.onclick=()=>{ lsSet('upc-mp-ok',todayIso().slice(0,7)); toast('Listo ✓ No te lo recuerdo más este mes'); render(); };
   v.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>abrirTool(b.dataset.tool));
+  v.querySelectorAll('[data-vac]').forEach(b=>b.onclick=async()=>{ const [k,u,d,x]=b.dataset.vac.split('|'); await loadMonth(k).catch(()=>{}); editBlock(k,u,+d,+x); });
+  vaciosCargar();
   v.querySelectorAll('[data-tt]').forEach(b=>b.onclick=()=>{ S.toolTab=b.dataset.tt; render(); });
   renderDock(S.dockYm||k);
   const hb=$('#histB'); if(hb) hb.onclick=()=>historialModal(k,u);
@@ -3580,14 +3583,46 @@ function chkCard(k){
     <div class="row" style="justify-content:flex-start"><button class="btn ${L.length?'pri':''}" data-tool="chk">${L.length?`Revisar ${L.length}`:'Ver revisados'}</button></div></div>`;
 }
 // del 24 al 27: recordar registrar los cobros de suscripción de Mercado Pago
+// ⚪ bloques que no tienen médico y tampoco están en rojo (nadie los ve en Anotarse): próximos 90 días
+function vaciosCalc(){
+  const hoy=todayIso(), fin=addDays(hoy,90), out=[];
+  const meses=[...new Set(UL.flatMap(u=>(idxNow()[u]||[])))].filter(k=>k>=hoy.slice(0,7)&&k<=fin.slice(0,7)).sort();
+  meses.forEach(k=>UL.forEach(u=>{ const M=MONTHS[k]&&MONTHS[k][u]; if(!M) return;
+    Object.keys(M.days).forEach(d=>{ const iso=isoOf(k,+d); if(iso<hoy||iso>fin) return;
+      (M.days[d]||[]).forEach((b,x)=>{ if(b.e==='rojo'||b.e==='celeste'||b.r) return;
+        const B=hrs(b.h), L=(b.m||[]); if(!B) return;
+        if(!L.length){ out.push({k,u,d:+d,x,iso,s:b.s||'',h:b.h,t:'sin médico',bor:isDraftIdx(k)}); return; }
+        const sg=L.map(q=>{ let r=hrs(q.h||b.h); if(r&&r[0]<B[0]) r=[r[0]+24,r[1]+24]; return r; }).filter(Boolean).sort((a,z)=>a[0]-z[0]);
+        let t=B[0]; const gaps=[]; sg.forEach(([a,z])=>{ if(a>t) gaps.push([t,a]); t=Math.max(t,z); }); if(t<B[1]) gaps.push([t,B[1]]);
+        gaps.forEach(g=>out.push({k,u,d:+d,x,iso,s:b.s||'',h:b.h,t:`falta de ${g[0]%24} a ${g[1]%24}`,bor:isDraftIdx(k)}));
+      }); }); }));
+  return out.sort((a,b)=>a.iso<b.iso?-1:a.iso>b.iso?1:0);
+}
+// trae en segundo plano los meses de los próximos 90 días que falten y vuelve a dibujar si aparece algo
+let VAC_CARGANDO=false;
+async function vaciosCargar(){
+  if(VAC_CARGANDO) return; const hoy=todayIso(), fin=addDays(hoy,90);
+  const faltan=[...new Set(UL.flatMap(u=>(idxNow()[u]||[])))].filter(k=>k>=hoy.slice(0,7)&&k<=fin.slice(0,7)&&!UL.every(u=>!(idxNow()[u]||[]).includes(k)||(MONTHS[k]&&MONTHS[k][u])));
+  if(!faltan.length) return; VAC_CARGANDO=true;
+  try{ const antes=S.vaciosN; await Promise.all(faltan.map(k=>loadMonth(k).catch(()=>{}))); if(S.tab==='admin' && $('#ovl').hidden && vaciosCalc().length!==antes) render(); }finally{ VAC_CARGANDO=false; }
+}
+function vaciosCard(){
+  let L=[]; try{ L=vaciosCalc(); }catch(e){}
+  S.vaciosN=L.length; if(!L.length) return '';
+  return `<div class="card" style="border:2px solid var(--rojo)"><h3>⚪ Bloques sin médico · ${L.length}${BANG}</h3>
+    <p class="hint" style="margin:0 0 8px">No están en rojo, así que nadie los ve en Anotarse ni les llega aviso. Ábrelos y márcalos en rojo (por cubrir) o asigna a alguien.</p>
+    ${L.slice(0,20).map(v=>`<div class="comh"><div><b>${UNITS[v.u]}${v.s?' '+esc(v.s):''} · ${fmtD(v.iso)} · ${esc(v.h)}</b><small>${esc(v.t)}${v.bor?' · borrador':''}</small></div><button class="btn sm pri" data-vac="${v.k}|${v.u}|${v.d}|${v.x}">Abrir</button></div>`).join('')}
+    ${L.length>20?`<p class="hint">y ${L.length-20} más…</p>`:''}</div>`;
+}
 // qué tiene el jefe para revisar (para el "!" de la pestaña y de cada tarjeta)
 function avisosJefe(){
   if(!ADMIN || ADMIN.role!=='jefe') return null;
   const a={sols:(ADMIN.sols||[]).length, camb:(ADMIN.camb||[]).length, anot:anotNuevos().length, chk:0, mp:0};
   try{ a.chk=issuesOfMonth(S.editYm||INIT.ymNow).filter(x=>!acked(x.id)).length; }catch(e){}
   const BG=bangsJefe(); a.mp=BG.cuo?1:0; a.mes=BG.mes?1:0; a.finde=BG.finde?1:0; a.sem=BG.sem?1:0; a.disp=BG.disp?1:0; a.auto=BG.auto?1:0;
-  a.tot=a.sols+a.camb+a.anot+a.chk+a.mp+a.mes+a.finde+a.sem+a.disp+a.auto;
-  a.txt=[a.camb&&`${a.camb} cambio(s) para visar`, a.sols&&`${a.sols} solicitud(es)`, a.anot&&`${a.anot} anotado(s) nuevo(s)`, a.chk&&`${a.chk} choque(s)/fatiga`, a.mp&&'cobros de Mercado Pago', a.mes&&'falta publicar el próximo mes', a.finde&&'recordatorio del finde', a.sem&&'turnos fuera de lo habitual de la semana que viene', a.disp&&'cambios en la disponibilidad de los fijos', a.auto&&'respaldos y avisos sin activar'].filter(Boolean).join(' · ');
+  try{ a.vac=vaciosCalc().length; }catch(e){ a.vac=0; }
+  a.tot=a.sols+a.camb+a.anot+a.chk+a.mp+a.mes+a.finde+a.sem+a.disp+a.auto+a.vac;
+  a.txt=[a.vac&&`${a.vac} bloque(s) sin médico`, a.camb&&`${a.camb} cambio(s) para visar`, a.sols&&`${a.sols} solicitud(es)`, a.anot&&`${a.anot} anotado(s) nuevo(s)`, a.chk&&`${a.chk} choque(s)/fatiga`, a.mp&&'cobros de Mercado Pago', a.mes&&'falta publicar el próximo mes', a.finde&&'recordatorio del finde', a.sem&&'turnos fuera de lo habitual de la semana que viene', a.disp&&'cambios en la disponibilidad de los fijos', a.auto&&'respaldos y avisos sin activar'].filter(Boolean).join(' · ');
   return a;
 }
 const BANG='<span class="bang" title="Para revisar">!</span>';
@@ -3715,13 +3750,15 @@ async function agregarExt(k){
   $('#xOk').onclick=async()=>{ const b=$('#xOk'); b.disabled=true; b.textContent='Agregando…';
     try{
       for(const u of UL){ if(MONTHS[k][u]&&MONTHS[k][u].ext) continue;
-        const bl=JSON.parse(JSON.stringify(plantillaDia(u,i))).map(x=>({...x,p:[]}));
+        const bl=JSON.parse(JSON.stringify(plantillaDia(u,i))).map(x=>libreARojo({...x,p:[]}));
         if(fest) bl.forEach(x=>{ if(/^8 a/.test(x.h)) x.h=x.h.replace(/^\d+/,'9'); });
         Object.assign(MONTHS[k], await gsj('adminSetExt',PIN,k,u,bl)); }
       if(fest) for(const a of ajustesFestivo(i,true).filter(a=>a.k===k)){ try{ Object.assign(MONTHS[k], await gsj('adminPutDays',PIN,a.k,a.u,a.changes)); }catch(e){} }
       closeModal(); render(); toast(`${fmtD(i)} agregado ✓`);
     }catch(e){ toast('No se pudo: '+errMsg(e),true); b.disabled=false; b.textContent='Agregar'; } };
 }
+// un bloque de la plantilla sin médico (el "libre" de la rotativa, ej. la noche del finde de Silva) sale por cubrir: así nadie lo pierde
+function libreARojo(b){ if(!(b.m||[]).length && !b.r && (!b.e || b.e==='vacio')) b.e='rojo'; return b; }
 async function crearMes(k){
   if(!/^\d{4}-\d{2}$/.test(k||'')) { toast('Elige el mes', true); return; }
   if(!ADMIN.esquema){ toast('Falta el esquema habitual en la planilla (pestaña Config).', true); return; }
@@ -3731,7 +3768,7 @@ async function crearMes(k){
     MONTHS[k]=MONTHS[k]||{};
     for(const u of UL){
       const days={};
-      for(let d=1; d<=nd; d++){ days[String(d)]=JSON.parse(JSON.stringify(plantillaDia(u, isoOf(k,d)))).map(b=>({...b,p:[]})); }
+      for(let d=1; d<=nd; d++){ days[String(d)]=JSON.parse(JSON.stringify(plantillaDia(u, isoOf(k,d)))).map(b=>libreARojo({...b,p:[]})); }
       MONTHS[k][u]={estado:'borrador', days, notes:[]};
     }
     await loadMonth(ymAdd(k,-1)).catch(()=>{});
