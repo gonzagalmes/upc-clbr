@@ -1138,6 +1138,18 @@ html.nosc, html.nosc body{overflow:hidden}
 
 .cday.today{box-shadow:inset 0 0 0 2px var(--acc), var(--sh); border-color:transparent}
 .cdh{margin-bottom:2px}
+
+/* v4.18 comunicados y aviso push */
+.comban{display:flex; align-items:center; gap:12px; padding:14px 16px; background:var(--surface); border:.5px solid var(--line); border-radius:18px; box-shadow:var(--sh)}
+.comban .btn{color:#fff!important; flex:none} .comban .ic{font-size:24px} .comban b{font-size:15px} .comban .sm{font-size:13.5px; color:var(--dim)}
+.comi{padding:14px 16px; display:flex; flex-direction:column; gap:6px; align-items:flex-start}
+.comi.nuevo{box-shadow:inset 3px 0 0 var(--acc), var(--sh)}
+.comh2{display:flex; gap:8px; align-items:center; font-size:12.5px; color:var(--dim); font-weight:600}
+.comtxt2{white-space:pre-wrap; font-size:14.5px; line-height:1.45}
+.t-cap2{font-size:12.5px; font-weight:700; color:var(--dim); text-transform:uppercase; letter-spacing:.06em; margin:2px 2px -4px}
+.pshb{width:100%; min-height:46px; font-size:15px}
+.pshl{display:flex; flex-wrap:wrap; gap:6px 12px; margin-top:8px} .pshl span{display:inline-flex; align-items:center; gap:6px; font-size:13.5px; font-weight:600}
+.pshl .avt{width:22px; height:22px; font-size:9px}
 </style>
 </head>
 <body>
@@ -1167,7 +1179,7 @@ html.nosc, html.nosc body{overflow:hidden}
 
 <script>
 window.__appStarted=true;
-const APP_V='4.17.0';
+const APP_V='4.18.0';
 
 // ================= memoria en la planilla (v4.6) =================
 // En el iPhone, Safari borra la memoria del navegador de la app al cerrarse (la app vive dentro de un marco de Google).
@@ -1293,6 +1305,7 @@ function renderUpcoming(){
   if(!INIT){ box.innerHTML=''; return; }
   const L=[];
   const cb=cumpleBanner(); if(cb) L.push(cb);
+  (S.coms||[]).forEach(x=>L.push(`<div class="comban"><span class="ic">📣</span><span style="flex:1;min-width:0"><b>${esc(x.t||'Comunicado de la jefatura')}</b><br><span class="sm">${esc(String(x.c||'').slice(0,90))}${String(x.c||'').length>90?'…':''}</span></span><button class="btn sm pri" data-com="${esc(x.id)}">Leer</button></div>`));
   if(S.me && dispPideMe()) L.push(`<div class="dvban"><span class="ic">🗓️</span><span style="flex:1"><b>Confirma tu disponibilidad de ${MESES[+INIT.disp.ym.slice(5)-1].toLowerCase()}</b><br><span class="sm">Revisa tus turnos habituales y avísanos si alguno no puedes · hasta el ${fmtD(INIT.disp.hasta)}</span></span><button class="btn pri" id="dispGo">Confirmar</button></div>`);
   const ab=S.me?asadoBanner():''; if(ab) L.push(ab);
   const cq=S.me?miCuota():null;
@@ -1308,6 +1321,7 @@ function renderUpcoming(){
   const ag=$('#asGo'); if(ag) ag.onclick=()=>asadoPop(true);
   const cg=$('#cuoGo'); if(cg) cg.onclick=()=>{ S.tab='mine'; render().then(()=>{ const c=$('#cuoCard'); if(c) c.scrollIntoView({behavior:'smooth',block:'start'}); }); };
   const dg=$('#dispGo'); if(dg) dg.onclick=()=>miDispModal(INIT.disp.ym);
+  box.querySelectorAll('[data-com]').forEach(b=>b.onclick=()=>{ const x=(S.coms||[]).find(c=>c.id===b.dataset.com); if(x) comVer(x); });
 }
 function renderNow(){
   if(S.tab==='ini'){ const il=$('#iniLive'); if(il && INIT) il.innerHTML=liveHtml(); }
@@ -2652,13 +2666,28 @@ function usoHace(x){ if(!x.u) return 'nunca'; const h=x.u.slice(11); return x.di
 // al médico: los comunicados que quedan en la app hasta que toca Entendido
 function comPop(){
   const L=(S.coms||[]); if(!L.length || !$('#ovl').hidden) return false;
-  const x=L[0];
+  return comVer(L[0], ()=>setTimeout(avisoCuota,300));
+}
+function comVer(x, despues){
+  const L=(S.coms||[]);
   openModal(`<div style="text-align:center;font-size:40px;line-height:1">📣</div><div class="sm-dim" style="text-align:center;margin-top:4px">Comunicado de la jefatura · ${esc(x.f)}</div>
     ${x.t?`<h3 style="text-align:center;margin-top:6px">${esc(x.t)}</h3>`:''}
     <div class="card comtxt">${esc(x.c)}</div>
     <div class="row" style="justify-content:center;margin-top:10px"><button class="btn pri" id="comOk">✓ Entendido</button></div>`);
-  $('#comOk').onclick=()=>{ S.coms=L.slice(1); gsj('comLeido',S.me,[x.id]).catch(()=>{}); closeModal(); setTimeout(avisoCuota,300); };
+  $('#comOk').onclick=()=>{ S.coms=L.filter(c=>c.id!==x.id); gsj('comLeido',S.me,[x.id]).catch(()=>{}); closeModal(); if(S.tab==='ini') renderUpcoming(); badgeAct(); if(despues) despues(); };
   return true;
+}
+// Recursos → 📣 Comunicados: los de los últimos 60 días, para releer
+async function comListaModal(){
+  if(!S.me){ pickName(); return; }
+  openModal('<h3>📣 Comunicados</h3><div class="sub">De la jefatura · últimos 60 días</div><div class="sk" style="height:90px;border-radius:16px"></div><div class="sk" style="height:90px;border-radius:16px"></div>');
+  let L=[]; try{ L=await conPin(()=>gsj('misComunicadosTodos',S.me)); }catch(e){ $('#modal').innerHTML=`<h3>📣 Comunicados</h3><div class="card empty">No se pudieron traer: ${esc(errMsg(e))}</div>`; return; }
+  const pend=new Set((S.coms||[]).map(c=>c.id));
+  $('#modal').innerHTML=`<h3>📣 Comunicados</h3><div class="sub">De la jefatura · últimos 60 días</div>
+    ${L.length?L.map(x=>`<div class="card comi${pend.has(x.id)?' nuevo':''}"><div class="comh2"><span>${esc(x.f)}</span>${pend.has(x.id)?'<span class="ctag ce">sin leer</span>':''}</div>${x.t?`<b>${esc(x.t)}</b>`:''}<div class="comtxt2">${esc(x.c)}</div>${pend.has(x.id)?`<button class="btn sm pri" data-cl="${x.id}">✓ Entendido</button>`:''}</div>`).join(''):'<div class="card empty">Todavía no hay comunicados.</div>'}
+    <div class="mrow"><button class="btn" id="mX">Cerrar</button></div>`;
+  $('#mX').onclick=closeModal;
+  $('#modal').querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>{ const id=b.dataset.cl; S.coms=(S.coms||[]).filter(c=>c.id!==id); gsj('comLeido',S.me,[id]).catch(()=>{}); const c=b.closest('.comi'); c.classList.remove('nuevo'); c.querySelector('.ctag')?.remove(); b.remove(); badgeAct(); if(S.tab==='ini') renderUpcoming(); });
 }
 const COM_PLANT=()=>{
   const mes=MESES[+INIT.ymNow.slice(5)-1].toLowerCase(), sig=MESES[+ymAdd(INIT.ymNow,1).slice(5)-1].toLowerCase();
@@ -3193,10 +3222,11 @@ function renderRec(){
       ${it('recAis','germ','#12A594','Aislamientos','Precaución y duración según el germen',RECURSOS.aisl)}
       ${it('recIC','phone','#F59E0B','Rol de llamado','Interconsultores de turno hoy')}</div>
     <div class="isec">La app</div><div class="card recl2">
+      ${it('recCom','bell','#E5484D','Comunicados',(S.coms||[]).length?`${S.coms.length} sin leer · y los anteriores para releer`:'Los avisos de la jefatura, para releer')}
       ${it('recBuz','chat','#A855F7','Escribirle a la jefatura','Sugerencias o problemas · puede ser anónimo')}
       ${it('recTut','info','#64748B','Tutorial','Cómo usar la app y qué significa cada color')}</div>
     ${pushCard()}`;
-  $('#recIC').onclick=()=>icModal(); $('#recTut').onclick=()=>tutorial(0); $('#recBuz').onclick=()=>buzMedModal(); wirePushCard();
+  $('#recIC').onclick=()=>icModal(); $('#recTut').onclick=()=>tutorial(0); $('#recBuz').onclick=()=>buzMedModal(); $('#recCom').onclick=()=>comListaModal(); wirePushCard();
   if(window.UPC_PWA) $('#recMan').onclick=()=>abrirManual();
 }
 // el manual usa la sesión del PIN: antes de abrirlo se confirma que sigue vigente (si no, pide el PIN acá mismo)
@@ -3928,7 +3958,28 @@ function grupoModal(titulo, sub, msg){
     <div class="mrow"><button class="btn" id="mX">Cerrar</button><button class="btn" id="gCp">Copiar</button><a class="btn wa ico" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}" title="Abrir WhatsApp" aria-label="Abrir WhatsApp">${WA_SVG}</a></div>`);
   $('#mX').onclick=closeModal; $('#gCp').onclick=()=>copy(msg);
 }
-async function avisarGrupo(g){ await ensureAppUrl(); grupoModal(`Avisar pendientes · grupo Turnos ${GRUPOS[g].t}`, 'Se abre WhatsApp con el mensaje listo: elige el grupo y envía.', msgGrupo(g)); }
+async function avisarGrupo(g){ await ensureAppUrl(); grupoModal(`Avisar pendientes · grupo Turnos ${GRUPOS[g].t}`, 'Se abre WhatsApp con el mensaje listo: elige el grupo y envía.', msgGrupo(g));
+  if(ADMIN && ADMIN.role==='jefe' && pendDe(g).length){ const r=$('#modal .mrow'); if(r){ r.insertAdjacentHTML('beforebegin', `<button class="btn pri pshb" id="gPush">📲 Mandar aviso al celular</button><div class="hint" style="margin:-4px 2px 0;font-size:12.5px">Antes de enviar eliges: a todos o solo a quien puede tomarlo.</div>`); $('#gPush').onclick=()=>pushPendModal(g); } } }
+async function pushPendModal(g){
+  const G=pendDe(g), items=G.map(x=>({ym:x.ym, u:x.u, d:x.d, h:x.h, s:x.s||'', p:[...new Set(x.ps.flatMap(p=>p.p||[]))]}));
+  openModal(`<h3>📲 Aviso de turnos pendientes</h3><div class="sub">${GRUPOS[g].t} · calculando a quién le llega…</div><div class="sk" style="height:120px;border-radius:16px"></div>`);
+  let R0; try{ R0=await gsj('adminPushPend',PIN,items,false); }catch(e){ $('#modal').innerHTML=`<h3>📲 Aviso de turnos pendientes</h3><div class="card empty">${esc(errMsg(e))}</div><div class="mrow"><button class="btn" id="mX">Volver</button></div>`; $('#mX').onclick=()=>avisarGrupo(g); return; }
+  const pintar=()=>{ const M=S.pshModo||'todos', L=M==='todos'?R0.t:R0.a, con=L.filter(x=>x.push), sinPush=L.filter(x=>!x.push);
+  $('#modal').innerHTML=`<h3>📲 Aviso de turnos pendientes</h3><div class="sub">${GRUPOS[g].t} · ${R0.turnos.length} ${plural(R0.turnos.length,'turno','turnos')}</div>
+    <div class="card" style="padding:12px 14px">${R0.turnos.map(t=>`<div style="font-size:14px;padding:2px 0">🔴 ${esc(t)}</div>`).join('')}</div>
+    <div class="t-cap2">¿A quién?</div>
+    <div class="cseg"><button data-pm="todos" class="${M==='todos'?'on':''}">A todos · ${R0.t.length}</button><button data-pm="pueden" class="${M==='pueden'?'on':''}">Solo a quien puede · ${R0.a.length}</button></div>
+    <div class="card" style="padding:12px 14px"><b>Le llega a ${con.length} ${plural(con.length,'médico','médicos')}</b> <span class="hint">(los que activaron los avisos)</span>${con.length?`<div class="pshl">${con.map(x=>`<span>${avHtml(x.n)}${esc(x.nom)}</span>`).join('')}</div>`:''}
+      ${sinPush.length?`<div class="hint" style="margin-top:8px">📵 No activaron los avisos (mándales WhatsApp): ${esc(sinPush.map(x=>x.nom).join(', '))}</div>`:''}
+      ${M==='pueden'&&R0.sin.length?`<div class="hint" style="margin-top:6px">🚫 No les llega (ya anotados, ocupados a esa hora o pasarían de 24 h seguidas): ${esc(R0.sin.join(', '))}</div>`:''}</div>
+    <div class="mrow"><button class="btn" id="mX">Volver</button><button class="btn pri" id="pOk" ${con.length?'':'disabled'}>Enviar aviso</button></div>`;
+  $('#modal').querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{ S.pshModo=b.dataset.pm; pintar(); });
+  $('#mX').onclick=()=>avisarGrupo(g);
+  $('#pOk').onclick=async()=>{ const b=$('#pOk'); b.disabled=true; b.textContent='Enviando…';
+    try{ const r=await gsj('adminPushPend',PIN,items,true,M); closeModal(); toast(`📲 Aviso enviado · ${r.env} ${plural(r.env,'celular','celulares')}`); }
+    catch(e){ toast('No se envió: '+errMsg(e), true); b.disabled=false; b.textContent='Enviar aviso'; } }; };
+  pintar();
+}
 function pendCard(){
   const P=agruparPend((INIT.pend||[]).filter(p=>pendIso(p)>=todayIso())), urg=P.filter(p=>esUrgente(pendIso(p)));
   const n=g=>pendDe(g).length;
@@ -4601,6 +4652,7 @@ async function boot(){
     preloadNow();
     setTimeout(()=>avisoCuota(),600);
     setTimeout(()=>{ try{ pushIniciar(); }catch(e){} },3500);
+    try{ const q=new URLSearchParams(location.search), tb=q.get('tab'); if(tb && ['ini','cal','sign','mine','rec'].includes(tb)){ q.delete('tab'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash); S.tab=tb; await render(); } }catch(e){}
     try{ const q=new URLSearchParams(location.search); if(q.get('manual')==='1'){ q.delete('manual'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash); S.tab='rec'; await render(); setTimeout(()=>abrirManual(),300); } }catch(e){}
     setTimeout(()=>{ try{ if(!INIT.cuo) cuoCargar(); }catch(e){} },800);
     setTimeout(()=>cargarPremios(),900);
