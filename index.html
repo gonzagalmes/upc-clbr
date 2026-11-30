@@ -1150,6 +1150,45 @@ html.nosc, html.nosc body{overflow:hidden}
 .pshb{width:100%; min-height:46px; font-size:15px}
 .pshl{display:flex; flex-wrap:wrap; gap:6px 12px; margin-top:8px} .pshl span{display:inline-flex; align-items:center; gap:6px; font-size:13.5px; font-weight:600}
 .pshl .avt{width:22px; height:22px; font-size:9px}
+
+/* ===== deco con el rediseño ===== */
+.hbars .that{left:-12px; top:-21px; width:34px}
+.tsal{display:none!important}
+body[data-tab="ini"] .tsal{display:inline-flex!important; margin:10px 0 0; max-width:1220px; background:color-mix(in srgb, var(--surface) 85%, transparent); border:.5px solid var(--line); color:var(--fg); box-shadow:var(--sh); font-size:13.5px; padding:6px 14px 6px 8px; border-radius:999px}
+body[data-tab="ini"] .tsal small{color:var(--dim); opacity:1}
+.tsal.especial{background:color-mix(in srgb, #F7D046 14%, var(--surface))!important}
+/* árbol 3D */
+.t3d{width:40px; height:46px; border:0; background:none; padding:0; position:relative; perspective:220px; cursor:pointer; flex:none}
+.t3r{position:absolute; inset:6px 0 0; transform-style:preserve-3d; animation:t3gira 9s linear infinite}
+@keyframes t3gira{to{transform:rotateY(360deg)}}
+.t3t{position:absolute; left:50%; transform-style:preserve-3d}
+.t3t i{position:absolute; left:0; top:0; transform-origin:0 0; transform:rotateY(calc(var(--f) * 90deg)); clip-path:polygon(50% 0, 100% 100%, 0 100%); background:linear-gradient(180deg,#3FBF6B,#12804A 70%,#0B6338)}
+.t3t i:nth-child(odd){background:linear-gradient(180deg,#36AE5F,#0F7442 70%,#095A33)}
+.t3t0{top:0} .t3t0 i{width:18px; height:14px; margin-left:-9px}
+.t3t1{top:9px} .t3t1 i{width:26px; height:16px; margin-left:-13px}
+.t3t2{top:20px} .t3t2 i{width:34px; height:17px; margin-left:-17px}
+.t3t i b{position:absolute; width:4px; height:4px; border-radius:50%; background:#FFD84D; box-shadow:0 0 5px 1px #FFD84D; animation:tluz 1.4s ease-in-out infinite alternate}
+.t3t i b:first-child{left:30%; top:62%} .t3t i b:last-child{left:62%; top:78%; background:#FF4D4D; box-shadow:0 0 5px 1px #FF4D4D; animation-delay:.7s}
+.t3k{position:absolute; left:50%; top:36px; width:6px; height:6px; margin-left:-3px; background:#7A4A22; border-radius:1px}
+.t3s{position:absolute; left:50%; top:-3px; transform:translateX(-50%); font-size:13px; z-index:2; filter:drop-shadow(0 0 4px rgba(255,216,77,.8)); transition:transform .3s}
+.t3d.brilla .t3s{animation:t3star 1.1s ease}
+@keyframes t3star{0%{transform:translateX(-50%) scale(1)} 35%{transform:translateX(-50%) scale(2.1) rotate(25deg); filter:drop-shadow(0 0 12px #FFD84D)} 100%{transform:translateX(-50%) scale(1)}}
+.tquieta .t3r{animation:none; transform:rotateY(35deg)}
+#hc .t3d{display:none}
+/* nieve sobre las tarjetas */
+html.tnav main .card{position:relative}
+html.tnav main .card::after{content:""; position:absolute; left:14px; right:14px; top:-1px; height:9px; pointer-events:none; z-index:3; border-radius:9px 9px 0 0;
+  background:radial-gradient(circle at 7px 0, #fff 6.5px, transparent 7px) 0 0/16px 9px repeat-x, linear-gradient(#fff,#fff) 0 0/100% 3px no-repeat;
+  filter:drop-shadow(0 1.5px 1px rgba(40,80,140,.28)); opacity:.97}
+html.tnav main .stk:not(.open) > :nth-child(n+2)::after{display:none}
+/* estela del trineo */
+.tcruza.estela span{position:absolute}
+.tcruza .trail{position:absolute; left:100%; top:50%; width:150px; height:14px; margin-top:-6px; pointer-events:none;
+  background:radial-gradient(circle, rgba(255,240,170,.95) 0 1.4px, transparent 2px) 0 0/13px 7px, radial-gradient(circle, rgba(255,255,255,.8) 0 1px, transparent 1.6px) 6px 4px/17px 9px;
+  -webkit-mask:linear-gradient(90deg,#000,transparent); mask:linear-gradient(90deg,#000,transparent); animation:trailT 1.2s linear infinite}
+@keyframes trailT{50%{opacity:.55}}
+:root:not([data-theme="dark"]) .tcruza .trail{filter:drop-shadow(0 0 1px rgba(180,120,0,.6))}
+.tquieta .trail{animation:none}
 </style>
 </head>
 <body>
@@ -3151,8 +3190,10 @@ function decoBtn(){ const C=decoHoy(decoFecha()); if(!C.id) return ''; return `<
 function decoCiclo(){ const o=['','quieta','off'], p=o[(o.indexOf(decoPref())+1)%3]; try{ localStorage.setItem('upc-deco',p); }catch(e){} decoIniciar(); toast(decoTxt()); fillWho(); }
 function decoIniciar(){
   const hoy=decoFecha(), C=decoHoy(hoy), pref=decoPref(), band=document.querySelector('.band');
-  document.querySelectorAll('.tgar,.tsal,.tscene,.that,.tcruza,.tlogo').forEach(x=>x.remove()); decoParar(); band.classList.remove('tband','tquieta');
+  document.querySelectorAll('.tgar,.tsal,.tscene,.that,.tcruza,.tlogo,.t3d').forEach(x=>x.remove()); decoParar(); band.classList.remove('tband','tquieta');
+  document.documentElement.classList.remove('tnav');
   if(!C.id||pref==='off') return;
+  if(C.id==='navidad') document.documentElement.classList.add('tnav');
   band.classList.add('tband'); if(pref==='quieta') band.classList.add('tquieta');
   // guirnalda
   if(C.gar){ let g=''; if(C.gar==='luces') g=Array.from({length:40},(_,i)=>`<i style="--c:${['#FF4D4D','#FFD84D','#4DD2FF','#6CFF6C','#FF7AE5'][i%5]};--d:${(i%5)*.35}s"></i>`).join('');
@@ -3161,20 +3202,31 @@ function decoIniciar(){
     band.insertAdjacentHTML('afterbegin',`<div class="tgar ${C.gar==='luces'?'luces':C.gar==='banderines'?'band3':'emo'}" aria-hidden="true">${g}</div>`); }
   // escena de fondo y lo que cruza
   if(C.scene&&SCENE[C.scene]) band.insertAdjacentHTML('afterbegin',`<div class="tscene ts-${C.scene}" aria-hidden="true">${SCENE[C.scene].replace('{Y}', hoy.slice(5)>'06'?+hoy.slice(0,4)+1:hoy.slice(0,4))}</div>`);
-  if(C.cruza) band.insertAdjacentHTML('afterbegin',`<div class="tcruza${C.lento?' lento':''}${C.salta?' salta':''}${C.flota?' flota':''}" aria-hidden="true"><span>${C.cruza}</span></div>`);
+  if(C.cruza) band.insertAdjacentHTML('afterbegin',`<div class="tcruza${C.lento?' lento':''}${C.salta?' salta':''}${C.flota?' flota':''}${C.id==='navidad'?' estela':''}" aria-hidden="true"><span>${C.cruza}${C.id==='navidad'?'<i class="trail"></i>':''}</span></div>`);
+  // árbol 3D que gira (Navidad): tocarlo = brilla la estrella y caen regalos
+  if(C.id==='navidad'){ const hb=$('#hd .hbtns'); if(hb){ hb.insertAdjacentHTML('afterbegin',`<button class="t3d" id="t3d" aria-label="Árbol de Navidad"><span class="t3s">⭐</span><span class="t3r">${[0,1,2].map(k=>`<span class="t3t t3t${k}">${[0,1,2,3].map(f=>`<i style="--f:${f}"><b></b><b></b></i>`).join('')}</span>`).join('')}<span class="t3k"></span></span></button>`); $('#t3d').onclick=decoRegalos; } }
   // accesorio en el título
-  if(C.hat&&HAT[C.hat]) $('.brand h1').insertAdjacentHTML('afterbegin',`<span class="that th-${C.hat}" aria-hidden="true">${HAT[C.hat]}</span>`);
-  if(C.logo&&LOGO[C.logo]) $('.brand .logo').insertAdjacentHTML('beforeend',`<span class="tlogo" aria-hidden="true">${LOGO[C.logo]}</span>`);
+  const hbar=$('#hd .hbars'); if(hbar) hbar.style.position='relative';
+  if(C.hat&&HAT[C.hat]&&hbar) hbar.insertAdjacentHTML('afterbegin',`<span class="that th-${C.hat}" aria-hidden="true">${HAT[C.hat]}</span>`);
+  if(C.logo&&LOGO[C.logo]&&hbar) hbar.insertAdjacentHTML('beforeend',`<span class="tlogo" aria-hidden="true">${LOGO[C.logo]}</span>`);
   // saludo
   let cuenta=''; if(C.meta){ const [md,txt]=C.meta, y=+hoy.slice(0,4)+(hoy.slice(5)>md?1:0), d=dayNum(`${y}-${md}`)-dayNum(hoy); cuenta=d===0?`¡Hoy es ${txt}!`:d===1?`¡Mañana es ${txt}!`:d>1&&d<60?`Faltan ${d} días para ${txt}`:''; }
   const sub=[C.sub, cuenta, C.extra?`Feriado: ${C.extra}`:''].filter(Boolean).join(' · ');
-  $('.brand').insertAdjacentHTML('afterend',`<div class="tsal${C.art?' conart':''}${C.especial?' especial':''}">${C.art&&ART[C.art]?`<span class="tart">${ART[C.art]}</span>`:`<span class="tico">${C.ico}</span>`}<span><b>${esc(C.sal)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span></div>`);
+  ($('#hd .hdx')||band).insertAdjacentHTML('afterend',`<div class="tsal${C.art?' conart':''}${C.especial?' especial':''}">${C.art&&ART[C.art]?`<span class="tart">${ART[C.art]}</span>`:`<span class="tico">${C.ico}</span>`}<span><b>${esc(C.sal)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span></div>`);
   const reduce=(()=>{ try{ return matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } })();
   if(reduce) band.classList.add('tquieta');
   if(pref!=='quieta' && !reduce && C.fx) decoAnimar(C);
 }
 let DECO=null;
-function decoParar(){ if(DECO){ cancelAnimationFrame(DECO.raf); removeEventListener('resize',DECO.size); DECO.cv.remove(); DECO=null; } }
+function decoParar(){ if(DECO){ cancelAnimationFrame(DECO.raf); removeEventListener('resize',DECO.size); if(DECO.ori) removeEventListener('deviceorientation',DECO.ori); DECO.cv.remove(); DECO=null; } }
+// tocar el árbol: brilla la estrella y caen regalos 2 s (en iPhone, de paso pide permiso para mover la nieve al inclinar)
+function decoRegalos(){
+  const t=$('#t3d'); if(t){ t.classList.remove('brilla'); void t.offsetWidth; t.classList.add('brilla'); }
+  try{ if(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission==='function') DeviceOrientationEvent.requestPermission().catch(()=>{}); }catch(e){}
+  const c=document.createElement('div'); c.className='confeti cum'; c.setAttribute('aria-hidden','true');
+  c.innerHTML=Array.from({length:22},(_,i)=>`<span style="left:${Math.random()*96}%;animation-delay:${(Math.random()*.7).toFixed(2)}s;font-size:${20+Math.random()*16}px">${['🎁','🎁','🎄','⭐','🎁','❄️'][i%6]}</span>`).join('');
+  document.body.appendChild(c); setTimeout(()=>c.remove(),3200);
+}
 function decoAnimar(T){
   const cv=document.createElement('canvas'); cv.id='decoCv'; cv.setAttribute('aria-hidden','true'); document.body.appendChild(cv);
   const cx=cv.getContext('2d'), D=DECO={cv,raf:0,P:[],B:[],t:0,size:null};
@@ -3183,7 +3235,8 @@ function decoAnimar(T){
   const N=Math.round(Math.min(90, Math.max(32, W*H/15000)) * (T.fx==='emoji'||T.fx==='sube'?.45:T.fx==='fuegos'?.8:T.fx==='petalos'?.6:T.fx==='nieve'||T.fx==='confeti'?1.9:1));
   const R=(a,b)=>a+Math.random()*(b-a), pick=L=>L[Math.floor(Math.random()*L.length)];
   const nuevo=(arriba)=>{ const p={x:R(0,W), y:arriba?R(-H*.3,0):R(0,H), s:R(.6,1.4), ph:R(0,6.28), r:R(0,6.28), vr:R(-.04,.04)};
-    if(T.fx==='nieve'){ p.k=Math.random()<.3?'g':'c'; p.z=p.k==='g'?R(12,20):R(2,4.5); p.vy=R(.35,1.1)*(p.z/4+.5); }
+    if(T.fx==='nieve'){ p.L=Math.random()<.45?0:Math.random()<.6?1:2;   // 0 fondo (chico, lento, tenue) · 1 medio · 2 adelante (grande)
+      p.k=p.L===2&&Math.random()<.55?'g':'c'; p.z=p.L===0?R(1.2,2.2):p.L===1?R(2.4,3.6):(p.k==='g'?R(14,22):R(4,5.5)); p.vy=[R(.25,.45),R(.5,.9),R(1,1.6)][p.L]; p.a=[.45,.8,1][p.L]; }
     else if(T.fx==='confeti'||T.fx==='fuegos'){ const em=T.em&&Math.random()<.1; p.k=em?'e':'q'; p.e=em?pick(T.em):''; p.z=em?R(16,24):R(5,9); p.c=pick(T.col||['#FF4D4D','#FFD84D','#4DD2FF','#6CFF6C','#FF7AE5','#B57CFF']); p.vy=R(.8,1.8); p.vr=R(-.12,.12); }
     else if(T.fx==='burbujas'||T.fx==='sube'){ p.k=T.fx==='sube'?'e':'b'; p.e=T.em?pick(T.em):''; p.z=p.k==='b'?R(4,12):R(12,20); if(arriba) p.y=H+R(10,60); p.vy=-R(.3,.9); }
     else if(T.fx==='petalos'){ p.k='p'; p.z=R(4,7); p.c=pick(['#FFFFFF','#F6E7F0','#EFE6FF','#FFF4D6']); p.vy=R(.3,.7); p.vr=R(-.03,.03); }
@@ -3191,10 +3244,13 @@ function decoAnimar(T){
     return p; };
   for(let i=0;i<N;i++) D.P.push(nuevo(false));
   const oscuro=()=>document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);
+  D.tilt=0; D.tiltS=0; D.ori=e=>{ if(e.gamma!=null) D.tilt=Math.max(-30,Math.min(30,e.gamma)); }; addEventListener('deviceorientation', D.ori);
   const paso=()=>{ D.raf=requestAnimationFrame(paso); if(document.hidden) return; D.t++; cx.clearRect(0,0,W,H);
-    const dk=oscuro();
-    D.P.forEach((p,i)=>{ p.ph+=.02; p.x+=Math.sin(p.ph)*.5*p.s; p.y+=p.vy; p.r+=p.vr;
-      if(p.vy>0&&p.y>H+30 || p.vy<0&&p.y<-30 || p.x<-40 || p.x>W+40){ D.P[i]=nuevo(true); return; }
+    const dk=oscuro(); D.tiltS+=(D.tilt-D.tiltS)*.05;
+    D.P.forEach((p,i)=>{ p.ph+=.02; p.x+=Math.sin(p.ph)*.5*p.s+(p.L!=null?D.tiltS*[.02,.045,.09][p.L]:0); p.y+=p.vy; p.r+=p.vr;
+      if(p.x<-40) p.x+=W+60; else if(p.x>W+40) p.x-=W+60;
+      if(p.a!=null) cx.globalAlpha=p.a;
+      if(p.vy>0&&p.y>H+30 || p.vy<0&&p.y<-30 || p.x<-80 || p.x>W+80){ D.P[i]=nuevo(true); cx.globalAlpha=1; return; }
       cx.save(); cx.translate(p.x,p.y); cx.rotate(p.k==='q'||p.k==='p'?p.r:p.k==='e'?Math.sin(p.ph)*.35:0);
       if(p.k==='c'){ cx.beginPath(); cx.arc(0,0,p.z,0,6.283); cx.fillStyle=dk?'rgba(255,255,255,.95)':'rgba(214,230,255,.97)'; cx.shadowColor=dk?'rgba(255,255,255,.6)':'rgba(50,90,160,.6)'; cx.shadowBlur=dk?6:4; cx.fill(); if(!dk){ cx.shadowBlur=0; cx.lineWidth=1; cx.strokeStyle='rgba(80,120,185,.55)'; cx.stroke(); } }
       else if(p.k==='g'){ cx.globalAlpha=.85; cx.font=`${p.z}px serif`; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillStyle=dk?'#E8F2FF':'#7FA6D9'; cx.fillText('❄',0,0); }
