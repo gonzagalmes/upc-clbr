@@ -1118,17 +1118,17 @@ button.cp{cursor:pointer}
 @media (min-width:900px){ body:not([data-tab="admin"]) main.in{max-width:860px} body:not([data-tab="admin"]) .hdx{max-width:828px} }
 
 /* iPhone: dejar libre la zona de la hora y la batería (efecto vidrio) */
-.band.hd{padding-top:calc(env(safe-area-inset-top,0px) + 26px)!important}
-.band.hd.tband{padding-top:calc(env(safe-area-inset-top,0px) + 40px)!important}
-#hc{height:calc(52px + env(safe-area-inset-top,0px) + 8px); padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
-.cdh{top:calc(60px + env(safe-area-inset-top,0px))}
+.band.hd{padding-top:calc(env(safe-area-inset-top,0px) + 44px)!important}
+.band.hd.tband{padding-top:calc(env(safe-area-inset-top,0px) + 52px)!important}
+#hc{height:calc(52px + env(safe-area-inset-top,0px) + 18px); padding-top:calc(env(safe-area-inset-top,0px) + 18px)}
+.cdh{top:calc(70px + env(safe-area-inset-top,0px))}
 #ptr{top:calc(env(safe-area-inset-top,0px) + 14px)}
 </style>
 </head>
 <body>
 <header class="band hd" id="hd">
   <div class="hdx">
-    <div class="hdt"><div class="brand2" id="hdBrand"><span class="hbars" aria-hidden="true"><i></i><i></i><i></i></span><span id="hdBrandT">UPC CLBR</span></div><h1 id="hdT">UPC CLBR</h1><div class="hdS" id="hdS"></div></div>
+    <div class="hdt"><div class="brand2" id="hdBrand" hidden><span class="hbars" aria-hidden="true"><i></i><i></i><i></i></span><span id="hdBrandT">UPC CLBR</span></div><h1 id="hdT">UPC CLBR</h1><div class="hdS" id="hdS"></div></div>
     <div class="hbtns"><button class="ib" id="hdSearch" aria-label="Buscar" hidden><svg class="si" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button><button class="avb" id="hdMe" aria-label="Mi perfil"></button></div>
   </div>
   <div hidden id="legacyNow"><span id="nowWhen"></span><div id="nowCards"></div><div id="nowDots"></div><div id="whoBox"></div></div>
@@ -1350,7 +1350,7 @@ function hdrSet(){
   const ini=S.tab==='ini', d=new Date();
   const t=ini?(S.me&&INIT?`Hola, ${primerNom(S.me)}`:'UPC CLBR'):TAB_T[S.tab];
   $('#hdT').textContent=t; $('#hcT').textContent=ini?'Inicio':t;
-  $('#hdBrand').hidden=!ini;
+  $('#hdBrand').hidden=!ini || !INIT;
   $('#hdS').textContent=ini?`${WDL[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`:(S.tab==='admin'&&ADMIN?`Jefatura · ${WD[d.getDay()].toLowerCase()} ${d.getDate()}/${d.getMonth()+1}`:'');
   const bt=$('#hdBrandT'); if(bt) bt.textContent=document.title.includes('CLBR')?'UPC CLBR':'Turnos UPC';
   $('#tabAdmin').hidden=!ADMIN;
