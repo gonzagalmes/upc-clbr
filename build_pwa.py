@@ -3,7 +3,8 @@
 Uso: python3 build_pwa.py /ruta/a/turnos-upc/Index.html"""
 import sys, re
 src = open(sys.argv[1], encoding='utf-8').read()
-head = '''<meta name="theme-color" content="#151B23">
+head = '''<meta name="theme-color" content="#F3F4F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1015" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,12 +15,12 @@ head = '''<meta name="theme-color" content="#151B23">
 <script src="firebase-config.js"></script>
 <script src="pwa.js"></script>
 <style>/* iPhone con la app instalada: la banda oscura llega hasta arriba, detrás de la hora y la batería */
-html{background:#151B23} body{min-height:100vh; background-color:#151B23!important; background-image:linear-gradient(var(--bg),var(--bg)); background-repeat:no-repeat; background-position:0 240px; background-size:100% 100%} .band{padding-top:calc(env(safe-area-inset-top) + 18px)} .band.tband .tgar{top:calc(env(safe-area-inset-top) + 16px)} .tscene,.tcruza{margin-top:calc(env(safe-area-inset-top) + 18px)}</style>
+html{background:var(--bg)} .band.hd{padding-top:calc(env(safe-area-inset-top) + 10px)} .band.tband .tgar{top:env(safe-area-inset-top)} .tscene,.tcruza{margin-top:env(safe-area-inset-top)}</style>
 '''
 assert src.count('<title>Turnos UPC</title>') == 1
 out = src.replace('<title>Turnos UPC</title>', '<title>UPC CLBR</title>\n' + head, 1)
 out = out.replace('content="width=device-width, initial-scale=1.0"', 'content="width=device-width, initial-scale=1.0, viewport-fit=cover"', 1)
-for a, b in [('<div><h1>Turnos UPC</h1><p>Clínica Bupa Reñaca</p></div>', '<div><h1>UPC CLBR</h1><p>Turnos · Clínica Bupa Reñaca</p></div>'),
+for a, b in [('<span id="hdBrandT">Turnos UPC</span>', '<span id="hdBrandT">UPC CLBR</span>'),
              ("`Turnos UPC · versión ${APP_V}`", "`UPC CLBR · versión ${APP_V}`")]:
     assert out.count(a) == 1, a
     out = out.replace(a, b)
