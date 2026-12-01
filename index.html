@@ -1189,6 +1189,15 @@ html.tnav main .stk:not(.open) > :nth-child(n+2)::after{display:none}
 @keyframes trailT{50%{opacity:.55}}
 :root:not([data-theme="dark"]) .tcruza .trail{filter:drop-shadow(0 0 1px rgba(180,120,0,.6))}
 .tquieta .trail{animation:none}
+
+/* Navidad v2: trineo por toda la pantalla, luces nítidas, saludo que regala */
+.tcruza.estela{left:0!important; right:0; top:calc(env(safe-area-inset-top,0px) + 22px); height:32px; margin-top:0!important; z-index:1}
+.tcruza.estela span{font-size:20px; animation-duration:13s}
+:root:not([data-theme="dark"]) .tgar.luces{border-top-color:rgba(60,70,90,.35)}
+:root:not([data-theme="dark"]) .tgar.luces i{box-shadow:0 0 5px 0 var(--c), inset 0 -3px 0 rgba(0,0,0,.12); filter:saturate(1.35) brightness(.95)}
+.tsal.tregalo{cursor:pointer; -webkit-tap-highlight-color:transparent}
+.tsal.tregalo.brilla{animation:tregalo .6s ease}
+@keyframes tregalo{40%{transform:scale(1.06)}}
 </style>
 </head>
 <body>
@@ -3193,7 +3202,7 @@ function decoIniciar(){
   document.querySelectorAll('.tgar,.tsal,.tscene,.that,.tcruza,.tlogo,.t3d').forEach(x=>x.remove()); decoParar(); band.classList.remove('tband','tquieta');
   document.documentElement.classList.remove('tnav');
   if(!C.id||pref==='off') return;
-  if(C.id==='navidad') document.documentElement.classList.add('tnav');
+  // (nieve sobre las tarjetas: sacada el 1/12)
   band.classList.add('tband'); if(pref==='quieta') band.classList.add('tquieta');
   // guirnalda
   if(C.gar){ let g=''; if(C.gar==='luces') g=Array.from({length:40},(_,i)=>`<i style="--c:${['#FF4D4D','#FFD84D','#4DD2FF','#6CFF6C','#FF7AE5'][i%5]};--d:${(i%5)*.35}s"></i>`).join('');
@@ -3201,10 +3210,10 @@ function decoIniciar(){
     else g=Array.from({length:14},()=>`<span>${C.gar}</span>`).join('');
     band.insertAdjacentHTML('afterbegin',`<div class="tgar ${C.gar==='luces'?'luces':C.gar==='banderines'?'band3':'emo'}" aria-hidden="true">${g}</div>`); }
   // escena de fondo y lo que cruza
-  if(C.scene&&SCENE[C.scene]) band.insertAdjacentHTML('afterbegin',`<div class="tscene ts-${C.scene}" aria-hidden="true">${SCENE[C.scene].replace('{Y}', hoy.slice(5)>'06'?+hoy.slice(0,4)+1:hoy.slice(0,4))}</div>`);
-  if(C.cruza) band.insertAdjacentHTML('afterbegin',`<div class="tcruza${C.lento?' lento':''}${C.salta?' salta':''}${C.flota?' flota':''}${C.id==='navidad'?' estela':''}" aria-hidden="true"><span>${C.cruza}${C.id==='navidad'?'<i class="trail"></i>':''}</span></div>`);
+  if(C.scene&&SCENE[C.scene]&&C.id!=='navidad') band.insertAdjacentHTML('afterbegin',`<div class="tscene ts-${C.scene}" aria-hidden="true">${SCENE[C.scene].replace('{Y}', hoy.slice(5)>'06'?+hoy.slice(0,4)+1:hoy.slice(0,4))}</div>`);
+  if(C.cruza&&C.id!=='navidad') band.insertAdjacentHTML('afterbegin',`<div class="tcruza${C.lento?' lento':''}${C.salta?' salta':''}${C.flota?' flota':''}${C.id==='navidad'?' estela':''}" aria-hidden="true"><span>${C.cruza}${C.id==='navidad'?'<i class="trail"></i>':''}</span></div>`);
   // árbol 3D que gira (Navidad): tocarlo = brilla la estrella y caen regalos
-  if(C.id==='navidad'){ const hb=$('#hd .hbtns'); if(hb){ hb.insertAdjacentHTML('afterbegin',`<button class="t3d" id="t3d" aria-label="Árbol de Navidad"><span class="t3s">⭐</span><span class="t3r">${[0,1,2].map(k=>`<span class="t3t t3t${k}">${[0,1,2,3].map(f=>`<i style="--f:${f}"><b></b><b></b></i>`).join('')}</span>`).join('')}<span class="t3k"></span></span></button>`); $('#t3d').onclick=decoRegalos; } }
+  if(false){ const hb=$('#hd .hbtns'); if(hb){ hb.insertAdjacentHTML('afterbegin',`<button class="t3d" id="t3d" aria-label="Árbol de Navidad"><span class="t3s">⭐</span><span class="t3r">${[0,1,2].map(k=>`<span class="t3t t3t${k}">${[0,1,2,3].map(f=>`<i style="--f:${f}"><b></b><b></b></i>`).join('')}</span>`).join('')}<span class="t3k"></span></span></button>`); $('#t3d').onclick=decoRegalos; } }
   // accesorio en el título
   const hbar=$('#hd .hbars'); if(hbar) hbar.style.position='relative';
   if(C.hat&&HAT[C.hat]&&hbar) hbar.insertAdjacentHTML('afterbegin',`<span class="that th-${C.hat}" aria-hidden="true">${HAT[C.hat]}</span>`);
@@ -3213,6 +3222,7 @@ function decoIniciar(){
   let cuenta=''; if(C.meta){ const [md,txt]=C.meta, y=+hoy.slice(0,4)+(hoy.slice(5)>md?1:0), d=dayNum(`${y}-${md}`)-dayNum(hoy); cuenta=d===0?`¡Hoy es ${txt}!`:d===1?`¡Mañana es ${txt}!`:d>1&&d<60?`Faltan ${d} días para ${txt}`:''; }
   const sub=[C.sub, cuenta, C.extra?`Feriado: ${C.extra}`:''].filter(Boolean).join(' · ');
   ($('#hd .hdx')||band).insertAdjacentHTML('afterend',`<div class="tsal${C.art?' conart':''}${C.especial?' especial':''}">${C.art&&ART[C.art]?`<span class="tart">${ART[C.art]}</span>`:`<span class="tico">${C.ico}</span>`}<span><b>${esc(C.sal)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span></div>`);
+  if(C.id==='navidad'){ const ts=$('.tsal'); if(ts){ ts.classList.add('tregalo'); ts.onclick=decoRegalos; } }
   const reduce=(()=>{ try{ return matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } })();
   if(reduce) band.classList.add('tquieta');
   if(pref!=='quieta' && !reduce && C.fx) decoAnimar(C);
@@ -3221,7 +3231,7 @@ let DECO=null;
 function decoParar(){ if(DECO){ cancelAnimationFrame(DECO.raf); removeEventListener('resize',DECO.size); if(DECO.ori) removeEventListener('deviceorientation',DECO.ori); DECO.cv.remove(); DECO=null; } }
 // tocar el árbol: brilla la estrella y caen regalos 2 s (en iPhone, de paso pide permiso para mover la nieve al inclinar)
 function decoRegalos(){
-  const t=$('#t3d'); if(t){ t.classList.remove('brilla'); void t.offsetWidth; t.classList.add('brilla'); }
+  const t=$('.tsal.tregalo'); if(t){ t.classList.remove('brilla'); void t.offsetWidth; t.classList.add('brilla'); }
   try{ if(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission==='function') DeviceOrientationEvent.requestPermission().catch(()=>{}); }catch(e){}
   const c=document.createElement('div'); c.className='confeti cum'; c.setAttribute('aria-hidden','true');
   c.innerHTML=Array.from({length:22},(_,i)=>`<span style="left:${Math.random()*96}%;animation-delay:${(Math.random()*.7).toFixed(2)}s;font-size:${20+Math.random()*16}px">${['🎁','🎁','🎄','⭐','🎁','❄️'][i%6]}</span>`).join('');
@@ -3232,7 +3242,7 @@ function decoAnimar(T){
   const cx=cv.getContext('2d'), D=DECO={cv,raf:0,P:[],B:[],t:0,size:null};
   let W=0,H=0; const size=()=>{ const dpr=Math.min(2,devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; cx.setTransform(dpr,0,0,dpr,0,0); };
   D.size=size; size(); addEventListener('resize',size);
-  const N=Math.round(Math.min(90, Math.max(32, W*H/15000)) * (T.fx==='emoji'||T.fx==='sube'?.45:T.fx==='fuegos'?.8:T.fx==='petalos'?.6:T.fx==='nieve'||T.fx==='confeti'?1.9:1));
+  const N=Math.round(Math.min(90, Math.max(32, W*H/15000)) * (T.fx==='emoji'||T.fx==='sube'?.45:T.fx==='fuegos'?.8:T.fx==='petalos'?.6:T.fx==='nieve'?3.4:T.fx==='confeti'?1.9:1));
   const R=(a,b)=>a+Math.random()*(b-a), pick=L=>L[Math.floor(Math.random()*L.length)];
   const nuevo=(arriba)=>{ const p={x:R(0,W), y:arriba?R(-H*.3,0):R(0,H), s:R(.6,1.4), ph:R(0,6.28), r:R(0,6.28), vr:R(-.04,.04)};
     if(T.fx==='nieve'){ p.L=Math.random()<.45?0:Math.random()<.6?1:2;   // 0 fondo (chico, lento, tenue) · 1 medio · 2 adelante (grande)
