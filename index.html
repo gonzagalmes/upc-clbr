@@ -1211,6 +1211,13 @@ html.tnav main .stk:not(.open) > :nth-child(n+2)::after{display:none}
 .tbosque svg{width:100%; height:100%; display:block; fill:#1E7A45}
 :root[data-theme="dark"] .tbosque{opacity:.26} :root[data-theme="dark"] .tbosque svg{fill:#3BA866}
 main#view{position:relative; z-index:1}
+
+.umds{display:flex; flex-wrap:wrap; gap:4px; margin-top:4px}
+.umd{font-size:11px; font-weight:700; padding:2px 7px; border-radius:7px; background:var(--raised); color:var(--dim); white-space:nowrap}
+.umd.app{background:color-mix(in srgb, #16A34A 15%, transparent); color:#15803D} .umd.web{background:color-mix(in srgb, #F59E0B 18%, transparent); color:#B45309} .umd.nun{background:color-mix(in srgb, var(--rojo) 15%, transparent); color:var(--rojo)}
+:root[data-theme="dark"] .umd.app{color:#4ADE80} :root[data-theme="dark"] .umd.web{color:#FBBF24}
+.usowa{flex:none; align-self:center}
+.usok{grid-template-columns:repeat(4,1fr)!important}
 </style>
 </head>
 <body>
@@ -1240,7 +1247,7 @@ main#view{position:relative; z-index:1}
 
 <script>
 window.__appStarted=true;
-const APP_V='4.18.0';
+const APP_V='4.19.0';
 
 // ================= memoria en la planilla (v4.6) =================
 // En el iPhone, Safari borra la memoria del navegador de la app al cerrarse (la app vive dentro de un marco de Google).
@@ -2718,9 +2725,18 @@ function asadoExtraModal(n, medico){
 
 // ---------- uso de la app: quién entra y cada cuánto (solo jefe) ----------
 // Cada vez que alguien abre la app con su nombre elegido se cuenta un ingreso (máx. 1 cada 30 min por equipo).
-function pingUso(){ if(!S.me) return; try{ const k='upc-ping', v=(localStorage.getItem(k)||'').split('|'); if(v[0]===S.me && Date.now()-(+v[1]||0)<30*60e3) return; localStorage.setItem(k,S.me+'|'+Date.now()); }catch(e){} try{ gs('ping',S.me).catch(()=>{}); }catch(e){} }
+function modoApp(){ if(!window.UPC_PWA) return 'google'; try{ return (matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'app':'web'; }catch(e){ return 'web'; } }
+function permAvisos(){ try{ return ('Notification' in window)?Notification.permission:'na'; }catch(e){ return 'na'; } }
+function pingUso(){ if(!S.me) return; const md=modoApp(), av=permAvisos(); try{ const k='upc-ping', v=(localStorage.getItem(k)||'').split('|'); if(v[0]===S.me && v[2]===md+av && Date.now()-(+v[1]||0)<30*60e3) return; localStorage.setItem(k,S.me+'|'+Date.now()+'|'+md+av); }catch(e){} try{ gs('ping',S.me,md,av).catch(()=>{}); }catch(e){} }
 function usoFilas(){ const D=S.uso||{}, hoy=todayIso(); return ((ADMIN&&ADMIN.medicos)||INIT.medicos).filter(m=>m.on!==false).map(m=>{ const r=D[m.n]||{u:'',t:0,d:{}}, sum=n=>{ let s=0; for(let k=0;k<n;k++) s+=r.d[addDays(hoy,-k)]||0; return s; };
-  return {n:m.n, nom:nom(m.n), u:r.u, t:r.t, d:r.d, s7:sum(7), s30:sum(30), dias:r.u?dayNum(hoy)-dayNum(r.u.slice(0,10)):9999}; }); }
+  return {n:m.n, nom:nom(m.n), u:r.u, t:r.t, d:r.d||{}, m:r.m||'', av:r.av||'', disp:r.disp||0, s7:sum(7), s30:sum(30), dias:r.u?dayNum(hoy)-dayNum(r.u.slice(0,10)):9999}; }); }
+const APP_PUB='https://gonzagalmes.github.io/upc-clbr/';
+function usoModo(x){ return !x.u?'<span class="umd nun">🚫 Nunca entró</span>':x.m==='app'?'<span class="umd app">📱 App</span>':x.m==='web'?'<span class="umd web">🌐 Navegador</span>':x.m==='google'?'<span class="umd web">🔗 Link viejo</span>':'<span class="umd sd">❔ Sin dato aún</span>'; }
+function usoAvi(x){ return x.disp?'<span class="umd app">🔔 Avisos</span>':'<span class="umd web">🔕 Sin avisos</span>'; }
+function usoWa(x){ const tel=phoneOf(x.n); if(!tel) return '<span class="umd sd">sin celular</span>'; const pila=primerNom(x.n);
+  const t=x.m==='app'?`¡Hola, ${pila}! 👋 Vi que tienes UPC CLBR instalada 🙌 pero sin los avisos. Actívalos así te enteras al toque de los turnos disponibles: abre la app → Recursos → Avisos al celular → Activar 🔔`
+    :`¡Hola, ${pila}! 👋 Te paso la app de turnos de la UPC: *UPC CLBR*.\n📲 Instálala así te llegan los avisos de turnos disponibles:\n1. Abre este link en Safari (iPhone) o Chrome (Android): ${APP_PUB}\n2. Compartir ⬆️ → "Agregar a inicio"\n3. Ábrela desde el ícono → Recursos → Avisos al celular → Activar 🔔`;
+  return `<a class="btn sm wa usowa" target="_blank" rel="noopener" href="https://wa.me/${tel}?text=${encodeURIComponent(t)}">WhatsApp</a>`; }
 function usoResumen(){ if(!S.uso) return null; const F=usoFilas(); return {tot:F.length, sem:F.filter(x=>x.dias<7).length, mes:F.filter(x=>x.dias<30).length, nunca:F.filter(x=>!x.u).length}; }
 function usoHace(x){ if(!x.u) return 'nunca'; const h=x.u.slice(11); return x.dias<=0?`hoy ${h}`:x.dias===1?`ayer ${h}`:x.dias<7?`hace ${x.dias} días`:x.dias<14?'hace 1 semana':x.dias<60?`hace ${Math.floor(x.dias/7)} semanas`:'hace +2 meses'; }
 // ---------- 📣 v4.17: comunicados de la jefatura ----------
@@ -2852,16 +2868,16 @@ async function usoModal(){
 }
 function usoPintar(){
   const F=usoFilas(), R=usoResumen(), f=S.usoF||'todos', hoy=todayIso();
-  const L=F.filter(x=>f==='todos'||(f==='lejos'&&x.u&&x.dias>=7)||(f==='nunca'&&!x.u)).sort((a,b)=>(b.u||'').localeCompare(a.u||'')||a.nom.localeCompare(b.nom));
+  const L=F.filter(x=>f==='todos'||(f==='lejos'&&x.u&&x.dias>=7)||(f==='nunca'&&!x.u)||(f==='falta'&&!x.disp)).sort((a,b)=>(b.u||'').localeCompare(a.u||'')||a.nom.localeCompare(b.nom));
   const mx=Math.max(1,...F.flatMap(x=>Array.from({length:14},(_,k)=>x.d[addDays(hoy,-k)]||0)));
   const barras=x=>`<span class="usob" title="Últimos 14 días">${Array.from({length:14},(_,k)=>{ const v=x.d[addDays(hoy,k-13)]||0; return `<i class="${v?'':'z'}" style="height:${v?Math.max(4,Math.round(v/mx*22)):2}px"></i>`; }).join('')}</span>`;
   const col=x=>!x.u?'nun':x.dias<7?'ok':x.dias<30?'med':'mal';
   const lej=F.filter(x=>x.u&&x.dias>=7).length;
   openModal(`<h3>Uso de la app</h3><div class="sub" style="text-transform:none">Quién entra y cada cuánto · solo lo ves tú</div>
-    <div class="usok"><div><b>${R.sem}</b><span>de ${R.tot} entraron<br>en los últimos 7 días</span></div><div><b>${R.mes}</b><span>entraron en los<br>últimos 30 días</span></div><div class="${R.nunca?'al':''}"><b>${R.nunca}</b><span>no entraron<br>nunca</span></div></div>
-    <div class="dtabs" style="margin:2px 0 4px"><button class="dtab${f==='todos'?' on':''}" data-uf="todos">Todos (${F.length})</button><button class="dtab${f==='lejos'?' on':''}" data-uf="lejos">Hace +7 días (${lej})</button><button class="dtab${f==='nunca'?' on':''}" data-uf="nunca">Nunca (${R.nunca})</button></div>
-    <div class="usol">${L.length?L.map(x=>`<div class="usor"><span class="usod ${col(x)}"></span><span class="uson"><b>${esc(x.nom)}</b><small>${usoHace(x)}</small></span>${barras(x)}<span class="usoc"><b>${x.s7}</b><small>7 días</small></span><span class="usoc"><b>${x.s30}</b><small>30 días</small></span></div>`).join(''):'<div class="empty">Nadie en esta lista ✓</div>'}</div>
-    <p class="hint" style="margin:0">Se cuenta un ingreso cada vez que alguien abre la app con su nombre elegido (como mucho uno cada 30 minutos). Las barras son los últimos 14 días; la de la derecha es hoy. Empieza a contar desde que se instala esta versión.</p>
+    <div class="usok"><div><b>${F.filter(x=>x.disp).length}</b><span>con avisos<br>activados</span></div><div><b>${R.sem}</b><span>de ${R.tot} entraron<br>en los últimos 7 días</span></div><div><b>${R.mes}</b><span>entraron en los<br>últimos 30 días</span></div><div class="${R.nunca?'al':''}"><b>${R.nunca}</b><span>no entraron<br>nunca</span></div></div>
+    <div class="dtabs" style="margin:2px 0 4px"><button class="dtab${f==='todos'?' on':''}" data-uf="todos">Todos (${F.length})</button><button class="dtab${f==='lejos'?' on':''}" data-uf="lejos">Hace +7 días (${lej})</button><button class="dtab${f==='nunca'?' on':''}" data-uf="nunca">Nunca (${R.nunca})</button><button class="dtab${f==='falta'?' on':''}" data-uf="falta">🔕 Sin avisos (${F.filter(x=>!x.disp).length})</button></div>
+    <div class="usol">${L.length?L.map(x=>`<div class="usor"><span class="usod ${col(x)}"></span><span class="uson"><b>${esc(x.nom)}</b><small>${usoHace(x)}</small><span class="umds">${usoModo(x)}${x.u?usoAvi(x):''}</span></span>${f==='falta'?usoWa(x):barras(x)}<span class="usoc"><b>${x.s7}</b><small>7 días</small></span><span class="usoc"><b>${x.s30}</b><small>30 días</small></span></div>`).join(''):'<div class="empty">Nadie en esta lista ✓</div>'}</div>
+    <p class="hint" style="margin:0">Se cuenta un ingreso cada vez que alguien abre la app con su nombre elegido (como mucho uno cada 30 minutos). Las barras son los últimos 14 días; la de la derecha es hoy. Empieza a contar desde que se instala esta versión. 📱 App = la abrió desde el ícono instalado · 🌐 Navegador = entra por el link sin instalarla · ❔ = no volvió a entrar desde que se agregó este dato. 🔔 = tiene los avisos al celular activados.</p>
     <div class="mrow"><button class="btn" id="mX">Cerrar</button>${f!=='todos'&&L.length?'<button class="btn" id="usoCp">Copiar nombres</button>':''}</div>`, true);
   $('#mX').onclick=closeModal;
   $('#modal').querySelectorAll('[data-uf]').forEach(b=>b.onclick=()=>{ S.usoF=b.dataset.uf; usoPintar(); });
