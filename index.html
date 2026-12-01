@@ -1218,6 +1218,27 @@ main#view{position:relative; z-index:1}
 :root[data-theme="dark"] .umd.app{color:#4ADE80} :root[data-theme="dark"] .umd.web{color:#FBBF24}
 .usowa{flex:none; align-self:center}
 .usok{grid-template-columns:repeat(4,1fr)!important}
+
+.premio-card.phero{margin:4px 0 14px; animation:phIn .5s ease-out}
+@keyframes phIn{from{opacity:0; transform:translateY(-8px) scale(.98)}to{opacity:1; transform:none}}
+.phb{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap}
+.phb button{flex:1; min-width:120px; border:0; border-radius:12px; padding:11px 10px; font:700 14px var(--f-ui,inherit); cursor:pointer}
+.phb .phv{background:#FFD740; color:#2A1B4E} .phb .phx{background:rgba(255,255,255,.14); color:#fff; flex:0 0 auto; min-width:90px} .phb .phy{background:#fff; color:#4B2378; flex-basis:100%}
+.pyr{display:flex; align-items:center; justify-content:center; gap:14px; margin:-2px 0 8px} .pyr b{font-size:17px}
+.pyr button,.pmnav button{width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:var(--raised); color:var(--fg); font-size:20px; cursor:pointer} .pyr button:disabled,.pmnav button:disabled{opacity:.3}
+.pmnav{display:flex; align-items:center; justify-content:space-between; margin:0 0 6px} .pmnav b{font-size:18px}
+.pcamp{border-radius:18px; padding:16px 14px; margin-bottom:12px; text-align:center; color:#fff; background:linear-gradient(160deg,#2A1B4E,#4B2378 60%,#7A2A6E); box-shadow:inset 0 0 0 2px rgba(255,215,64,.5)}
+.pcamp .pk{font-size:11.5px; letter-spacing:.14em; color:#FFD740; font-weight:900; text-transform:uppercase}
+.pcamp .pw{font-size:22px; font-weight:900; margin-top:4px; line-height:1.2} .pcamp .pws{font-size:13px; opacity:.85}
+.pcamp .pnote{font-size:12px; opacity:.75; margin-top:12px}
+.pnote2{margin:6px 0 12px; padding:10px 12px; border-radius:12px; background:var(--raised); font-size:13.5px}
+.ph3{display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap} .ph3 small{font-size:11.5px; color:var(--dim); font-weight:600}
+.pmd{display:block; font-weight:600; font-size:12px; margin-top:1px} .pmd i{font-style:normal; margin-right:6px}
+.pmrow{display:grid; grid-template-columns:40px minmax(0,1fr) auto 16px; gap:8px; align-items:center; width:100%; padding:10px 2px; border:0; border-top:1px solid var(--line); background:none; color:var(--fg); text-align:left; font:inherit; cursor:pointer}
+.pmrow .pmm{font-weight:800; color:var(--dim); text-transform:uppercase; font-size:12.5px} .pmrow .pmw{font-size:14px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap} .pmrow .pmw small{color:var(--dim); font-weight:500}
+.pmrow .pmg{font-size:15px; letter-spacing:1px} .pmrow .ch{color:var(--dim)} .pmrow .ch svg{width:16px; height:16px}
+.pviv{display:inline-block; font-size:10px; font-weight:900; color:#fff; background:var(--rojo); border-radius:6px; padding:1px 5px; vertical-align:1px}
+.pimg{width:100%; max-width:420px; display:block; margin:4px auto 0; border-radius:14px; box-shadow:var(--sh)}
 </style>
 </head>
 <body>
@@ -1247,13 +1268,13 @@ main#view{position:relative; z-index:1}
 
 <script>
 window.__appStarted=true;
-const APP_V='4.19.0';
+const APP_V='4.20.0';
 
 // ================= memoria en la planilla (v4.6) =================
 // En el iPhone, Safari borra la memoria del navegador de la app al cerrarse (la app vive dentro de un marco de Google).
 // Lo que no debe repetirse (confeti, avisos, cumpleaños, tutorial, "!" ya vistos) se guarda también en la planilla
 // (pestaña Memoria), por médico. El resto (tema, nombre, clave) sigue solo en el dispositivo.
-const MEMO_RX=/^upc-(asado-luego|asado-av\||cumple|cuo-premio|cuo-aviso|tuto|mp-ok|rep-excl|cuo-rec\||anot-visto|disp-visto|finde-ok|sem-env|sem-visto)/;
+const MEMO_RX=/^upc-(asado-luego|asado-av\||cumple|cuo-premio|cuo-aviso|tuto|mp-ok|rep-excl|cuo-rec\||anot-visto|disp-visto|finde-ok|sem-env|sem-visto|prem-visto\|)/;
 let MEMO={}, MEMO_N='', MEMO_T=null, MEMO_CAMB={};
 function memoCargar(n){
   n=n||''; if(n===MEMO_N && n) return Promise.resolve();
@@ -1369,6 +1390,7 @@ function whenTxt(r){
   return {big:fmtD(r.i), cls:'', sub:`en ${d} días`};
 }
 function renderUpcoming(){
+  premHeroPintar();
   const box=$('#iniAv'); if(!box) return;
   if(!INIT){ box.innerHTML=''; return; }
   const L=[];
@@ -1379,7 +1401,6 @@ function renderUpcoming(){
   const cq=S.me?miCuota():null;
   if(cq&&cq.deudaTot) L.push(`<div class="cuoban alarma" role="alert"><span class="emo mal">${cuoMood(cq).e}</span><span style="flex:1;min-width:180px"><b>Debes ${cq.deudaTot} ${plural(cq.deudaTot,'cuota','cuotas')} del fondo</b> · ${money(cq.deudaTot*INIT.cuo.monto)}</span><button class="btn sm pay" id="cuoPayB">Pagar ahora</button><button class="btn sm" id="cuoGo">Ver detalle</button></div>`);
   else if(cq && !(cq.prev&&cq.prev.deuda)){ const md=cuoMood(cq); L.push(`<div class="cuoban premio"><span class="emo ok">${md.e}</span><span style="flex:1;min-width:180px"><b>${md.b}</b></span><button class="btn sm" id="cuoGo">Ver</button></div>`); }
-  if(+todayIso().slice(8)<=7){ const pc=premiosCard(); if(pc) L.push(pc); }
   if(!L.length){ box.innerHTML=''; return; }
   box.innerHTML=`<div class="isec"><span>Avisos · ${L.length}</span>${L.length>1?'<button id="iAvT">Ver todos</button>':''}</div><div class="stk" id="iStk" data-n="${L.length}">${L.join('')}</div>`;
   const st=$('#iStk'), tg=$('#iAvT'); if(tg) tg.onclick=()=>{ st.classList.toggle('open'); tg.textContent=st.classList.contains('open')?'Ver menos':'Ver todos'; };
@@ -1524,7 +1545,7 @@ function renderIni(){
   const v=$('#view'); v.classList.add('vini');
   const n=agruparPend(INIT.pend||[]).length, uu=[...new Set(agruparPend(INIT.pend||[]).map(g=>UNITS[g.u]||'').filter(Boolean))];
   const av=ADMIN?avisosJefe():null, nC=ADMIN?cambiosN():0;
-  v.innerHTML=`${heroHtml()}
+  v.innerHTML=`<div id="iniPrem"></div>${heroHtml()}
     <div class="isec"><span class="ilive"><i></i>Ahora en la UPC</span><button id="iVer">Ver el día</button></div>
     <div id="iniLive">${liveHtml()}</div>
     <div id="iniAv"></div>
@@ -3333,11 +3354,12 @@ function renderRec(){
       ${it('recAis','germ','#12A594','Aislamientos','Precaución y duración según el germen',RECURSOS.aisl)}
       ${it('recIC','phone','#F59E0B','Rol de llamado','Interconsultores de turno hoy')}</div>
     <div class="isec">La app</div><div class="card recl2">
+      ${it('recPrem','trophy','#D99A00','Premios UPC','Ranking de cada mes y el campeón del año')}
       ${it('recCom','bell','#E5484D','Comunicados',(S.coms||[]).length?`${S.coms.length} sin leer · y los anteriores para releer`:'Los avisos de la jefatura, para releer')}
       ${it('recBuz','chat','#A855F7','Escribirle a la jefatura','Sugerencias o problemas · puede ser anónimo')}
       ${it('recTut','info','#64748B','Tutorial','Cómo usar la app y qué significa cada color')}</div>
     ${pushCard()}`;
-  $('#recIC').onclick=()=>icModal(); $('#recTut').onclick=()=>tutorial(0); $('#recBuz').onclick=()=>buzMedModal(); $('#recCom').onclick=()=>comListaModal(); wirePushCard();
+  $('#recIC').onclick=()=>icModal(); $('#recTut').onclick=()=>tutorial(0); $('#recBuz').onclick=()=>buzMedModal(); $('#recCom').onclick=()=>comListaModal(); $('#recPrem').onclick=()=>premiosModal(); wirePushCard();
   if(window.UPC_PWA) $('#recMan').onclick=()=>abrirManual();
 }
 // el manual usa la sesión del PIN: antes de abrirlo se confirma que sigue vigente (si no, pide el PIN acá mismo)
@@ -3463,9 +3485,9 @@ function pushIniciar(){
 async function cargarPremios(force){ if(!S.me) return; if(S.prem && S.prem.who===S.me && !force) return;
   try{ const P=await gsj('getPremios',S.me); P.who=S.me; S.prem=P; if(S.tab==='mine') render(); else renderUpcoming(); }catch(e){} }
 const yJ=L=>L.length<=1?L.join(''):L.slice(0,-1).join(', ')+' y '+L[L.length-1];
-function premiosCard(){
-  const P=S.prem&&S.prem.prev; if(!P || !(P.podio||[]).length) return '';
-  const ms=MESES[+P.ym.slice(5)-1], N=L=>esc(yJ(L));
+function premiosCard(P0,extra){
+  const P=P0||(S.prem&&S.prem.prev); if(!P || !(P.podio||[]).length) return '';
+  const ms=MesC(P.ym), N=L=>esc(yJ(L));
   const esp=[P.revelacion&&P.revelacion.length&&['🌟','Revelación',P.revelacion.map(o=>`${esc(o.n)} · de ${o.prev} h a ${o.h} h`).join('<br>')],
     P.todoterreno&&['🧭','Todoterreno',`${N(P.todoterreno.ns)} · UCI, UTI A y UTI B`],
     P.buho&&['🦉','Búho',`${N(P.buho.ns)} · ${P.buho.noches} noches`],
@@ -3473,7 +3495,7 @@ function premiosCard(){
   const pos=j=>P.podio[j]; const orden=[[1,'🥈','g2'],[0,'🥇','g1'],[2,'🥉','g3']].filter(([j])=>pos(j));
   return `<div class="premio-card"><div class="pt">🏆 PREMIOS UPC</div><h3>${ms} ${P.ym.slice(0,4)}</h3>
     <div class="pod">${orden.map(([j,md,c])=>`<div class="pd2 ${c}"><span class="md">${md}</span><b class="pn">${pos(j).ns.map(esc).join('<br>')}</b><small>${pos(j).h} h${pos(j).ns.length>1?' · empate':''}</small><div class="base">${j+1}</div></div>`).join('')}</div>
-    ${esp.length?`<div class="esp">${esp.map(([e,t,d])=>`<div><i>${e}</i><b>${t}</b>${d}</div>`).join('')}</div>`:''}</div>`;
+    ${esp.length?`<div class="esp">${esp.map(([e,t,d])=>`<div><i>${e}</i><b>${t}</b>${d}</div>`).join('')}</div>`:''}${extra||''}</div>`;
 }
 function rankingCard(k){
   const P=S.prem&&S.prem.cur; if(!P || k!==P.ym || !(P.ranking||[]).length) return '';
@@ -3488,6 +3510,159 @@ function rankingCard(k){
     <div class="sm-dim" style="margin-top:6px">${excl?'No participas en el ranking (continuidad o jefatura).':falta?falta+` · el mes cierra el ${new Date(+k.slice(0,4),+k.slice(5),0).getDate()}/${+k.slice(5)}`:'Todavía no tienes horas este mes.'}</div>
     ${M.length?`<div class="medal"><b>🎖️ Tus medallas</b><div class="mm2">${M.map(x=>`<span title="${MESES[+x.ym.slice(5)-1]} ${x.ym.slice(0,4)}">${x.m}<small>${MESES[+x.ym.slice(5)-1].slice(0,3)}</small></span>`).join('')}</div></div>`:''}</div>`;
 }
+
+// ================= 🏆 v4.20: Premios UPC =================
+Object.assign(SVG,{ trophy:'<path d="M7 4h10v4.5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.5 4.2M17 6h2.5a2.5 2.5 0 0 1-2.5 4.2M12 13.5V17M8.5 20.5h7M9.5 17h5v3.5h-5z"/>' });
+const MesC=k=>{ const m=MESES[+k.slice(5)-1]; return m[0].toUpperCase()+m.slice(1); };
+// Inicio: la tarjeta del mes que cerró queda arriba de todo hasta que cada médico la abre o la cierra
+function premVistoK(ym){ return 'upc-prem-visto|'+ym; }
+function premHeroPintar(){
+  const box=$('#iniPrem'); if(!box) return;
+  const P=S.prem&&S.prem.prev; let v='';
+  if(P) try{ v=localStorage.getItem(premVistoK(P.ym)); }catch(e){}
+  if(!P || !(P.podio||[]).length || P.ym!==ymAdd(INIT.ymNow,-1) || v){ box.innerHTML=''; return; }
+  const enero=INIT.ymNow.slice(5)==='01';
+  box.innerHTML=premiosCard(P,`<div class="phb">${enero?`<button class="phy" id="phAnio">👑 Los campeones de ${+INIT.ymNow.slice(0,4)-1}</button>`:''}<button class="phv" id="phVer">Ver el ranking completo</button><button class="phx" id="phX">Cerrar</button></div>`).replace('class="premio-card"','class="premio-card phero"');
+  const cerrar=()=>{ lsSet(premVistoK(P.ym),todayIso()); box.innerHTML=''; };
+  $('#phVer').onclick=()=>{ cerrar(); premiosModal({ym:P.ym, vista:'mes'}); };
+  $('#phX').onclick=cerrar;
+  const a=$('#phAnio'); if(a) a.onclick=()=>{ cerrar(); premiosModal({y:String(+INIT.ymNow.slice(0,4)-1), vista:'anio'}); };
+  if(S.premConf!==P.ym){ S.premConf=P.ym; try{ if(matchMedia('(prefers-reduced-motion: no-preference)').matches) setTimeout(confeti,350); }catch(e){} }
+}
+// posiciones con empates (1, 1, 2…)
+function premPos(L,f){ const vals=[...new Set(L.map(f))]; return o=>vals.indexOf(f(o))+1; }
+async function premiosModal(o){
+  o=o||{}; const y=String(o.y||(o.ym?o.ym.slice(0,4):INIT.ymNow.slice(0,4)));
+  S.premV={y, ym:o.ym||null, vista:o.vista||(o.ym?'mes':'anio')}; S.premA=S.premA||{};
+  if(!S.premA[y]){ openModal('<h3>🏆 Premios UPC</h3><div class="loading">Cargando… la primera vez puede tardar unos segundos</div>',true);
+    try{ S.premA[y]=await gsj('getPremiosAnio',y); }catch(e){ closeModal(); toast('No se pudo cargar: '+errMsg(e),true); return; } }
+  premPintar();
+}
+function premPintar(){
+  const V=S.premV, A=S.premA[V.y], M=A.meses||[], jefe=!!(ADMIN&&ADMIN.role==='jefe'), MED=['🥇','🥈','🥉'];
+  const cerr=M.filter(m=>!m.vivo);
+  if(!V.ym || !M.some(m=>m.ym===V.ym)) V.ym=(cerr.slice(-1)[0]||M.slice(-1)[0]||{}).ym;
+  const yMax=+INIT.ymNow.slice(0,4), nm=n=>esc(nom(n));
+  let body='';
+  if(!M.length) body='<div class="sm-dim" style="padding:14px 0">No hay meses publicados ese año.</div>';
+  else if(V.vista==='anio'){
+    const P=A.puntos||[], H=A.horas||[], pP=premPos(P,o=>o.p), pH=premPos(H,o=>o.h), viv=M.find(m=>m.vivo);
+    const meds=o=>[['🥇',o.o],['🥈',o.pl],['🥉',o.b],['🎖️',o.g]].filter(x=>x[1]).map(x=>`<i>${x[0]}${x[1]>1?'×'+x[1]:''}</i>`).join('');
+    const filas=(L,pos,val,extra)=>{ const top=L.slice(0,10), i=L.findIndex(o=>o.n===S.me);
+      const f=o=>{ const q=pos(o); return `<div class="rk${o.n===S.me?' yo':''}"><span>${MED[q-1]||q}</span><b>${nm(o.n)}${extra?`<small class="pmd">${extra(o)}</small>`:''}</b><span class="h">${val(o)}</span></div>`; };
+      return top.map(f).join('')+(i>-1&&!top.includes(L[i])?`<div class="rk sep">…</div>${f(L[i])}`:''); };
+    const c1=P.filter(o=>pP(o)===1), h1=H.filter(o=>pH(o)===1);
+    const ult=cerr.length?MesC(cerr.slice(-1)[0].ym).toLowerCase():'';
+    body=`<div class="pcamp">
+        <div class="pk">👑 Campeón por puntos ${A.cerrado?V.y:'· adelanto'}</div>
+        ${c1.length?`<div class="pw">${c1.map(o=>nm(o.n)).join(' y ')}</div><div class="pws">${c1[0].p} puntos ${c1.length>1?'· empate':''}</div>`:'<div class="pws">Todavía no cerró ningún mes</div>'}
+        <div class="pk" style="margin-top:12px">🏆 Más horas del año</div>
+        ${h1.length?`<div class="pw">${h1.map(o=>nm(o.n)).join(' y ')}</div><div class="pws">${h1[0].h} horas</div>`:''}
+        <div class="pnote">${A.cerrado?`Año ${V.y} cerrado.`:`Puntos hasta ${ult||'—'}${viv?` · horas hasta hoy`:''}. El resultado final sale el 1 de enero.`}</div></div>
+      ${P.length?`<div class="card"><h3 class="ph3">👑 Puntos <small>🥇 3 · 🥈 2 · 🥉 1 · 🎖️ galardón 1</small></h3>${filas(P,pP,o=>o.p+' pts',meds)}</div>`:''}
+      ${H.length?`<div class="card"><h3 class="ph3">🏆 Horas del año</h3>${filas(H,pH,o=>o.h+' h')}</div>`:''}
+      <div class="card"><h3 class="ph3">📅 Mes a mes</h3>${M.slice().reverse().map(m=>{ const P1=m.P, g1=(P1.podio||[])[0];
+        const gal=[P1.revelacion&&P1.revelacion.length&&'🌟',P1.todoterreno&&'🧭',P1.buho&&'🦉',P1.maraton&&'💪'].filter(Boolean).join('');
+        const R0=P1.ranking||[], top=R0.filter(o=>o.h===(R0[0]||{}).h);
+        return `<button class="pmrow" data-pm="${m.ym}"><span class="pmm">${MesC(m.ym).slice(0,3)}</span><span class="pmw">${m.vivo?`<small class="pviv">EN CURSO</small> ${top.length?'va primero '+top.map(o=>nm(o.n)).join(' y '):'sin horas todavía'}`:g1?`🥇 ${g1.ns.map(nm).join(' y ')} <small>${g1.h} h</small>`:'—'}</span><span class="pmg">${m.vivo?'':gal}</span><span class="ch">${si('right')}</span></button>`; }).join('')}</div>`;
+  } else {
+    const k=M.findIndex(m=>m.ym===V.ym), m=M[k], P=m.P, R0=P.ranking||[], pR=premPos(R0,o=>o.h);
+    body=`<div class="pmnav"><button data-pmv="-1" ${k<=0?'disabled':''}>‹</button><b>${MesC(m.ym)} ${m.ym.slice(0,4)}</b><button data-pmv="1" ${k>=M.length-1?'disabled':''}>›</button></div>
+      ${m.vivo?`<div class="pnote2">🔴 Mes en curso · los premios se entregan el 1/${(+m.ym.slice(5))%12+1}</div>`:premiosCard(P)}
+      <div class="card"><h3 class="ph3">${m.vivo?'Ranking en vivo':'Ranking final'} <small>${R0.length} médicos</small></h3>
+        ${R0.map(o=>{ const q=pR(o); return `<div class="rk${o.n===S.me?' yo':''}"><span>${MED[q-1]||q}</span><b>${nm(o.n)}</b><span class="h">${o.h} h</span></div>`; }).join('')||'<div class="sm-dim">Sin horas.</div>'}
+        <div class="sm-dim" style="margin-top:8px">No compiten la jefatura${(P.cont||[]).length?' ni quienes hacen continuidad':''}.${m.vivo?'':' Los premios de cada mes quedan guardados como salieron el día 1.'}</div></div>`;
+  }
+  const share=jefe&&M.length&&(V.vista==='anio'?(A.puntos||[]).length||(A.horas||[]).length:!M.find(m=>m.ym===V.ym).vivo);
+  openModal(`<h3>🏆 Premios UPC</h3>
+    <div class="pyr"><button data-py="-1" ${+V.y<=2023?'disabled':''}>‹</button><b>${V.y}</b><button data-py="1" ${+V.y>=yMax?'disabled':''}>›</button></div>
+    <div class="dtabs" style="margin:2px 0 10px"><button class="dtab${V.vista==='anio'?' on':''}" data-pv="anio">👑 El año</button><button class="dtab${V.vista==='mes'?' on':''}" data-pv="mes">📅 Cada mes</button></div>
+    ${body}
+    <div class="mrow"><button class="btn" id="mX">Cerrar</button>${share?'<button class="btn pri" id="pShare">📤 Imagen para WhatsApp</button>':''}</div>`, true);
+  const Mo=$('#modal');
+  $('#mX').onclick=closeModal;
+  Mo.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{ V.vista=b.dataset.pv; premPintar(); });
+  Mo.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{ V.ym=b.dataset.pm; V.vista='mes'; premPintar(); Mo.scrollTop=0; });
+  Mo.querySelectorAll('[data-pmv]').forEach(b=>b.onclick=()=>{ const i=M.findIndex(m=>m.ym===V.ym)+ +b.dataset.pmv; if(M[i]){ V.ym=M[i].ym; premPintar(); } });
+  Mo.querySelectorAll('[data-py]').forEach(b=>b.onclick=()=>premiosModal({y:String(+V.y+ +b.dataset.py), vista:V.vista}));
+  const sh=$('#pShare'); if(sh) sh.onclick=()=>premShareModal();
+}
+
+// ---------- 📤 imagen para WhatsApp (solo jefe) ----------
+function premTexto(){
+  const V=S.premV, A=S.premA[V.y], MED=['🥇','🥈','🥉'], N=L=>yJ(L.map(nom));
+  if(V.vista==='anio'){ const P=A.puntos||[], H=A.horas||[], pP=premPos(P,o=>o.p), pH=premPos(H,o=>o.h);
+    return `🏆 *Premios UPC ${V.y}${A.cerrado?'':' · adelanto'}*\n\n👑 Campeón por puntos: *${N(P.filter(o=>pP(o)===1).map(o=>o.n))}* (${(P[0]||{}).p||0} pts)\n🏆 Más horas del año: *${N(H.filter(o=>pH(o)===1).map(o=>o.n))}* (${(H[0]||{}).h||0} h)\n\n👉 El ranking completo está en UPC CLBR → Recursos → Premios UPC\n${APP_PUB}`; }
+  const P=S.premA[V.y].meses.find(m=>m.ym===V.ym).P;
+  const L=(P.podio||[]).map(q=>`${MED[q.pos-1]} ${N(q.ns)} · ${q.h} h`);
+  if(P.revelacion&&P.revelacion.length) L.push(`🌟 Revelación: ${N(P.revelacion.map(o=>o.n))}`);
+  if(P.todoterreno) L.push(`🧭 Todoterreno: ${N(P.todoterreno.ns)}`);
+  if(P.buho) L.push(`🦉 Búho: ${N(P.buho.ns)} · ${P.buho.noches} noches`);
+  if(P.maraton) L.push(`💪 Maratonista: ${N(P.maraton.ns)}`);
+  return `🏆 *Premios UPC · ${MesC(V.ym)} ${V.ym.slice(0,4)}*\n\n${L.join('\n')}\n\n👉 El ranking completo está en UPC CLBR → Recursos → Premios UPC\n${APP_PUB}`;
+}
+function premCanvas(){
+  const V=S.premV, A=S.premA[V.y], W=1080, H=1350, cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  const c=cv.getContext('2d'), F='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"';
+  const g=c.createLinearGradient(0,0,W,H); g.addColorStop(0,'#2A1B4E'); g.addColorStop(.6,'#4B2378'); g.addColorStop(1,'#7A2A6E'); c.fillStyle=g; c.fillRect(0,0,W,H);
+  const rr=(x,y,w,h,r)=>{ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); };
+  // destellos
+  c.globalAlpha=.08; c.fillStyle='#FFD740'; for(let k=0;k<26;k++){ const x=(k*397)%W, y=(k*263)%H, r=4+(k*7)%14; c.beginPath(); c.arc(x,y,r,0,6.283); c.fill(); } c.globalAlpha=1;
+  c.strokeStyle='rgba(255,215,64,.55)'; c.lineWidth=6; rr(28,28,W-56,H-56,44); c.stroke();
+  const T=(t,x,y,sz,col,w,al)=>{ c.font=`${w||800} ${sz}px ${F}`; c.fillStyle=col||'#fff'; c.textAlign=al||'center'; c.textBaseline='alphabetic'; c.fillText(t,x,y); };
+  const fit=(t,max,sz,w)=>{ let z=sz; c.font=`${w||800} ${z}px ${F}`; while(c.measureText(t).width>max && z>18){ z-=2; c.font=`${w||800} ${z}px ${F}`; } return z; };
+  const wrap=(t,max,sz,w)=>{ c.font=`${w||800} ${sz}px ${F}`; const out=[]; let ln=''; String(t).split(' ').forEach(p=>{ const q=ln?ln+' '+p:p; if(c.measureText(q).width>max && ln){ out.push(ln); ln=p; } else ln=q; }); if(ln) out.push(ln); return out; };
+  c.save(); c.font=`900 34px ${F}`; c.fillStyle='#FFD740'; c.textAlign='center'; if('letterSpacing' in c) c.letterSpacing='10px'; c.fillText('🏆 PREMIOS UPC',W/2,130); c.restore();
+  const MED=['🥇','🥈','🥉'];
+  if(V.vista==='anio'){
+    const P=A.puntos||[], Hh=A.horas||[], pP=premPos(P,o=>o.p), pH=premPos(Hh,o=>o.h);
+    T(A.cerrado?`Campeones ${V.y}`:`Adelanto ${V.y}`,W/2,230,88,'#fff',900);
+    const c1=P.filter(o=>pP(o)===1), h1=Hh.filter(o=>pH(o)===1);
+    rr(90,290,W-180,330,36); c.fillStyle='rgba(255,215,64,.14)'; c.fill();
+    T('👑',W/2,390,86); T('CAMPEÓN POR PUNTOS',W/2,450,30,'#FFD740',900);
+    const n1=c1.map(o=>nom(o.n)).join(' y ')||'—'; T(n1,W/2,535,fit(n1,W-260,70,900),'#fff',900);
+    T(c1.length?`${c1[0].p} puntos`:'',W/2,588,34,'rgba(255,255,255,.8)',600);
+    rr(90,650,W-180,220,36); c.fillStyle='rgba(255,255,255,.09)'; c.fill();
+    T('🏆 MÁS HORAS DEL AÑO',W/2,715,30,'#FFD740',900);
+    const n2=h1.map(o=>nom(o.n)).join(' y ')||'—'; T(n2,W/2,790,fit(n2,W-260,58,900),'#fff',900);
+    T(h1.length?`${h1[0].h} horas`:'',W/2,840,32,'rgba(255,255,255,.8)',600);
+    let y=935; P.slice(0,5).forEach(o=>{ const q=pP(o); T(MED[q-1]||String(q),150,y,40,'#fff',800,'left'); const t=nom(o.n); T(t,230,y,fit(t,560,40,700),'#fff',700,'left'); T(o.p+' pts',W-150,y,38,'#FFD740',800,'right'); y+=58; });
+    if(!A.cerrado) T('El resultado final sale el 1 de enero',W/2,H-115,30,'rgba(255,255,255,.75)',600);
+  } else {
+    const P=A.meses.find(m=>m.ym===V.ym).P;
+    T(`${MesC(V.ym)} ${V.ym.slice(0,4)}`,W/2,235,92,'#fff',900);
+    const cols=[[1,W/2-330,'🥈',230,['#EEF1F4','#B9C2CC']],[0,W/2,'🥇',320,['#FFE37A','#F5B700']],[2,W/2+330,'🥉',170,['#F4C9A0','#C98A55']]];
+    const base=820;
+    cols.forEach(([j,x,md,h,gc])=>{ const q=(P.podio||[])[j]; if(!q) return;
+      const gg=c.createLinearGradient(0,base-h,0,base); gg.addColorStop(0,gc[0]); gg.addColorStop(1,gc[1]); c.fillStyle=gg; rr(x-140,base-h,280,h,22); c.fill();
+      T(String(j+1),x,base-h/2+30,84,'#2A1B4E',900);
+      let ty=base-h-40; c.textBaseline='alphabetic';
+      T(`${q.h} h${q.ns.length>1?' · empate':''}`,x,ty,30,'rgba(255,255,255,.85)',600); ty-=48;
+      const lines=q.ns.flatMap(n=>wrap(nom(n),300,38,800)).slice(0,4); for(let k=lines.length-1;k>=0;k--){ T(lines[k],x,ty,fit(lines[k],300,38),'#fff',800); ty-=46; }
+      T(md,x,ty-8,j===0?96:78); });
+    const esp=[P.revelacion&&P.revelacion.length&&['🌟','Revelación',yJ(P.revelacion.map(o=>nom(o.n)))],P.todoterreno&&['🧭','Todoterreno',yJ(P.todoterreno.ns.map(nom))],
+      P.buho&&['🦉','Búho',`${yJ(P.buho.ns.map(nom))} · ${P.buho.noches} noches`],P.maraton&&['💪','Maratonista',yJ(P.maraton.ns.map(nom))]].filter(Boolean);
+    esp.forEach((e,k)=>{ const col=k%2, row=k>>1, x=90+col*460, y=870+row*170, w=440;
+      rr(x,y,w,150,26); c.fillStyle='rgba(255,255,255,.1)'; c.fill();
+      T(e[0],x+52,y+92,58,'#fff',400); T(e[1],x+100,y+58,32,'#FFD740',900,'left');
+      wrap(e[2],w-120,28,600).slice(0,2).forEach((l,i)=>T(l,x+100,y+98+i*34,28,'#fff',600,'left')); });
+  }
+  T('UPC CLBR · Clínica Bupa Reñaca',W/2,H-62,28,'rgba(255,255,255,.6)',600);
+  return cv;
+}
+function premShareModal(){
+  const cv=premCanvas(), V=S.premV, nombre=V.vista==='anio'?`Premios UPC ${V.y}.png`:`Premios UPC ${MesC(V.ym)} ${V.ym.slice(0,4)}.png`, txt=premTexto();
+  openModal(`<h3>📤 Imagen para WhatsApp</h3><img class="pimg" src="${cv.toDataURL('image/png')}" alt="Imagen de los premios">
+    <div class="sub" style="text-transform:none;margin:10px 0 4px">Mensaje que va con la imagen</div><textarea id="pTxt" rows="7" style="width:100%">${esc(txt)}</textarea>
+    <div class="mrow"><button class="btn" id="pBack">‹ Volver</button><button class="btn" id="pCopy">📋 Copiar mensaje</button><button class="btn pri" id="pGo">📤 Compartir</button></div>`, true);
+  $('#pBack').onclick=()=>premPintar();
+  $('#pCopy').onclick=()=>copy($('#pTxt').value);
+  $('#pGo').onclick=()=>cv.toBlob(async b=>{ const t=$('#pTxt').value, f=new File([b],nombre,{type:'image/png'});
+    try{ if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], text:t}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
+    const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=nombre; document.body.appendChild(a); a.click(); a.remove();
+    try{ await navigator.clipboard.writeText(t); toast('Imagen descargada y mensaje copiado: pégalo en WhatsApp'); }catch(e){ toast('Imagen descargada'); } },'image/png');
+}
+
 // ---------- tutorial (❓) ----------
 function tutoVisto(){ try{ return !!localStorage.getItem('upc-tuto'); }catch(e){ return true; } }
 function tutorial(k){
@@ -3693,6 +3868,7 @@ function toolTiles(k,W,drafts){
   if(jefe && window.UPC_PWA) t(1,'pins','PIN de los médicos','Quién creó su PIN · códigos');
   if(jefe) t(1,'com','Comunicado','Avisar algo a los médicos al instante');
   if(jefe){ const nb=INIT.buzN||0; t(1,'buz','Buzón', nb?`${nb} ${plural(nb,'mensaje nuevo','mensajes nuevos')}`:'Mensajes de los médicos', nb?'warn':'', !!nb); }
+  if(jefe) t(1,'prem','Premios UPC','Ranking del mes y del año · imagen para WhatsApp');
   if(jefe){ const U=usoResumen(); t(1,'uso','Uso de la app', U?`${U.sem} de ${U.tot} entraron esta semana${U.nunca?` · ${U.nunca} nunca`:''}`:'Quién entra y cada cuánto'); }
   if(jefe){ const a=ADMIN.auto||{}, ok=['autoRespaldo','autoResumenLunes','autoAvisoFinde','autoAvisoCambios'].every(h=>(a.triggers||[]).includes(h));
     t(1,'auto','Respaldos y avisos', ok?`Último respaldo: ${a.ultimo||'—'}`:'Falta activarlos', ok?'':'warn', !ok); }
@@ -3711,6 +3887,7 @@ function abrirTool(id){
   const A=S.adm||{}, k=A.k, W=A.W, M=()=>$('#modal');
   if(id==='chk'){ S.showIssues=true; S.dockMin=false; S.showSeen=false; S.dockYm=k; renderDock(k); return; }
   if(id==='eq') return equidadModal();
+  if(id==='prem') return premiosModal();
   if(id==='log') return verRegistro();
   if(id==='uso') return usoModal();
   if(id==='com') return comModal();
