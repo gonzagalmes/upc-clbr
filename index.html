@@ -1239,6 +1239,7 @@ main#view{position:relative; z-index:1}
 .pmrow .pmg{font-size:15px; letter-spacing:1px} .pmrow .ch{color:var(--dim)} .pmrow .ch svg{width:16px; height:16px}
 .pviv{display:inline-block; font-size:10px; font-weight:900; color:#fff; background:var(--rojo); border-radius:6px; padding:1px 5px; vertical-align:1px}
 .pimg{width:100%; max-width:420px; display:block; margin:4px auto 0; border-radius:14px; box-shadow:var(--sh)}
+.pushay{margin:12px 0 0 0; padding-left:22px; display:flex; flex-direction:column; gap:8px; font-size:15px; line-height:1.35}
 </style>
 </head>
 <body>
@@ -3454,20 +3455,33 @@ async function pushToken(paso){ paso=paso||(()=>{});
   await gs('pushRegistrar', S.me, t, (navigator.userAgent||'').replace(/^Mozilla\/5\.0 /,'').slice(0,110)); lsSet('upc-push-ok', todayIso()+'|'+S.me); return t; }
 async function pushActivar(btn){
   if(btn){ btn.disabled=true; btn.textContent='Activando…'; }
-  try{ const p=await Notification.requestPermission();
-    if(p!=='granted'){ toast('No diste permiso. Puedes activarlo después en Ajustes del celular → UPC CLBR → Notificaciones.',1); document.getElementById('pushBar')?.remove(); return; }
+  try{ let p; try{ p=await conTope(Notification.requestPermission(),15e3,'PERM'); }catch(e){ if(String(e&&e.message)==='PERM'){ if(btn){ btn.disabled=false; btn.textContent='Activar'; } document.getElementById('pushBar')?.remove(); pushAyuda(); return; } throw e; }
+    if(p!=='granted'){ document.getElementById('pushBar')?.remove(); if(btn){ btn.disabled=false; btn.textContent='Activar'; } pushAyuda(); return; }
     const lab=t=>{ if(btn) btn.textContent=t; }; await conPin(()=>pushToken(lab)); document.getElementById('pushBar')?.remove(); toast('🔔 ¡Avisos activados! Te mandé uno de prueba'); gs('pushProbar', S.me).catch(()=>{}); renderUpcoming&&renderUpcoming();
   }catch(e){ toast('No se pudieron activar los avisos: '+errMsg(e),1); if(btn){ btn.disabled=false; btn.textContent='Activar'; } }
+}
+// el celular no mostró (o bloqueó) el permiso: pasos para darlo a mano
+function pushAyuda(){
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent||'');
+  const pasos=ios?['Abre <b>Ajustes</b> del iPhone → <b>Notificaciones</b>.','Busca <b>UPC CLBR</b> y activa <b>Permitir notificaciones</b>.','Vuelve a la app y toca <b>Activar</b> otra vez.']
+    :['Mantén apretado el <b>ícono de UPC CLBR</b> en tu pantalla → <b>ⓘ Información de la app</b> (o Ajustes → Aplicaciones → UPC CLBR).','Toca <b>Notificaciones</b> y actívalas.','Vuelve a la app y toca <b>Activar</b> otra vez.'];
+  openModal(`<div style="text-align:center;font-size:40px;line-height:1">🔔</div><h3 style="text-align:center">Falta darle permiso a la app</h3>
+    <p class="hint" style="text-align:center">${ios?'El iPhone':'Chrome'} no mostró la pregunta de los avisos (o quedaron bloqueados). Actívalos a mano, es un minuto:</p>
+    <ol class="pushay">${pasos.map(t=>`<li>${t}</li>`).join('')}</ol>
+    ${ios?'':`<p class="sm-dim" style="margin-top:10px">¿No aparece UPC CLBR en Aplicaciones? Abre <b>Chrome</b> → ⋮ → <b>Configuración</b> → <b>Configuración de sitios</b> → <b>Notificaciones</b> → busca <b>gonzagalmes.github.io</b> y elige <b>Permitir</b>. Si ves "Usar mensajes más discretos", apágalo.</p>`}
+    <div class="mrow"><button class="btn pri" id="mX">Entendido</button></div>`);
+  $('#mX').onclick=closeModal;
 }
 // tarjeta en Mis turnos (solo app instalable)
 function pushCard(){
   if(!pushOK()) return '';
-  const p=Notification.permission;
-  const txt=p==='granted'?'✅ Activados en este celular':p==='denied'?'⛔ Bloqueados. Actívalos en Ajustes del celular → Notificaciones → UPC CLBR.':'Te avisamos de turnos disponibles, cambios aprobados y novedades.';
-  const bt=p==='granted'?(JEFE_YO.includes(S.me)?'<button class="btn" id="pushTest">🔒 Probar con el celular bloqueado</button>':''):p==='default'?'<button class="btn pri" id="pushOn">Activar</button>':'';
+  const p0=Notification.permission, reg=String(lsGet('upc-push-ok')||'').endsWith('|'+S.me), p=p0==='granted'&&!reg?'falta':p0;
+  const txt=p==='falta'?'⚠️ Falta un paso: toca Terminar para que te lleguen.':p==='granted'?'✅ Activados en este celular':p==='denied'?'⛔ Bloqueados. Actívalos en Ajustes del celular → Notificaciones → UPC CLBR.':'Te avisamos de turnos disponibles, cambios aprobados y novedades.';
+  const bt=p==='granted'?(JEFE_YO.includes(S.me)?'<button class="btn" id="pushTest">🔒 Probar con el celular bloqueado</button>':''):p==='default'?'<button class="btn pri" id="pushOn">Activar</button>':p==='falta'?'<button class="btn pri" id="pushOn">Terminar</button>':'<button class="btn" id="pushAy">¿Cómo los activo?</button>';
   return `<div class="card pushc"><div><b>🔔 Avisos al celular</b><span class="sm-dim">${txt}</span></div>${bt}</div>`;
 }
 function wirePushCard(){
+  const ay=$('#pushAy'); if(ay) ay.onclick=pushAyuda;
   const a=$('#pushOn'); if(a) a.onclick=async()=>{ await pushActivar(a); if(S.tab==='mine'||S.tab==='rec') render(); };
   const t=$('#pushTest'); if(t) t.onclick=async()=>{ t.disabled=true; t.textContent='Programando…';
     try{ await conPin(pushToken); await gs('pushProbarLuego', S.me); toast('🔒 Bloquea el celular ahora: en unos 30 segundos te llega un aviso de prueba'); t.textContent='✓ Prueba en camino'; }
