@@ -55,7 +55,21 @@
     var g=document.createElement('div'); g.id='instGuia'; g.innerHTML='<div class="c"><h3>📲 Instala UPC CLBR</h3><div style="color:#5A6573">Queda como una app más en tu celular, recuerda tu sesión y te avisa de turnos nuevos.</div>'+pasos+'<button class="si ok">Entendido</button></div>';
     g.onclick=function(e){ if(e.target===g || e.target.classList.contains('ok')) g.remove(); }; document.body.appendChild(g);
   }
+  // Samsung Internet (🪐): la app instalada desde ahí no recibe avisos → que la abran e instalen desde Chrome
+  var samsung = android && /SamsungBrowser/.test(ua);
+  function samsungBar(){
+    var k='upc-sam-luego'; try{ if(+localStorage.getItem(k) > Date.now()) return; }catch(e){}
+    if (document.getElementById('instBar')) return;
+    css(); var b=document.createElement('div'); b.id='instBar'; b.style.flexWrap='wrap';
+    var chrome='intent://gonzagalmes.github.io/upc-clbr/#Intent;scheme=https;package=com.android.chrome;end';
+    b.innerHTML='<span style="font-size:34px;line-height:1">🪐</span><div style="flex:1;min-width:0"><b>Estás en Samsung Internet</b><span style="color:#5A6573">Así no te llegan los avisos. Abre UPC CLBR en <b style="display:inline">Chrome</b> e instálala desde ahí.'+(instalada()?' Después borra este ícono (mantenlo apretado → Desinstalar).':'')+'</span></div>'+
+      '<div style="width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px"><a class="si" href="'+chrome+'" style="grid-column:1/-1;text-align:center;text-decoration:none;font-weight:700;border-radius:10px;padding:11px 12px;background:#0064B0;color:#fff">Abrir en Chrome</a><button class="no">Ahora no</button><button class="cp" style="background:#EEF1F4;color:#151B23">Copiar link</button></div>';
+    b.querySelector('.no').onclick=function(){ try{ localStorage.setItem(k, Date.now()+864e5); }catch(e){} b.remove(); };
+    b.querySelector('.cp').onclick=function(){ var t='https://gonzagalmes.github.io/upc-clbr/', bt=this; (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){ bt.textContent='Copiado ✓'; },function(){ prompt('Copia este link y ábrelo en Chrome:', t); }); };
+    document.body.appendChild(b);
+  }
   function mostrar(){
+    if (samsung) return samsungBar();
     if (instalada() || luego() || document.getElementById('instBar') || !(ios || android)) return;
     css(); var b=document.createElement('div'); b.id='instBar';
     b.innerHTML='<img src="icons/apple-touch-icon.png" alt=""><div><b>Instala UPC CLBR</b><span style="color:#5A6573">Ábrela como una app y recibe avisos</span></div><div class="x"><button class="no">Ahora no</button><button class="si">'+(promptAndroid?'Instalar':'Cómo')+'</button></div>';
