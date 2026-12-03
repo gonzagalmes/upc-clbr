@@ -3246,7 +3246,7 @@ function decoHoy(iso){
   return C;
 }
 function decoFecha(){ const f=new URLSearchParams(location.search).get('decofecha'); return /^\d{4}-\d{2}-\d{2}$/.test(f||'')?f:todayIso(); }
-function decoPref(){ try{ return localStorage.getItem('upc-deco')||''; }catch(e){ return ''; } }   // '' animada · 'quieta' · 'off'
+function decoPref(){ try{ if(!localStorage.getItem('upc-deco-r1')){ localStorage.removeItem('upc-deco'); localStorage.setItem('upc-deco-r1','1'); } return localStorage.getItem('upc-deco')||''; }catch(e){ return ''; } }   // '' animada · 'quieta' · 'off'
 function decoTxt(){ const p=decoPref(); return p==='off'?'Decoración apagada':p==='quieta'?'Decoración sin animación':'Decoración con animación'; }
 function decoBtn(){ const C=decoHoy(decoFecha()); if(!C.id) return ''; return `<button class="whoref" id="whoDeco" title="${decoTxt()} (toca para cambiar)" aria-label="${decoTxt()}">${decoPref()==='off'?'⚪':C.ico}</button>`; }
 function decoCiclo(){ const o=['','quieta','off'], p=o[(o.indexOf(decoPref())+1)%3]; try{ localStorage.setItem('upc-deco',p); }catch(e){} decoIniciar(); toast(decoTxt()); fillWho(); }
