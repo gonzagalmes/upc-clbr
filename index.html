@@ -1049,6 +1049,11 @@ button.cp{cursor:pointer}
 .calcta .ca{color:var(--dim2); font-size:0} .calcta .ca .si{width:18px; height:18px}
 .swh{font-size:12px; font-weight:600; color:var(--dim); text-transform:none; letter-spacing:0}
 .mlist{padding:0; overflow:hidden}
+.cuodr{display:flex; align-items:center; gap:10px; padding:6px 0; border-top:.5px solid var(--line); font-size:14px} .cuodr>span{flex:1; text-align:right}
+.mlh{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin:18px 6px 8px} .mlh b{font-family:var(--f-disp); font-size:19px; font-weight:800; letter-spacing:-.01em} .mlh span{white-space:nowrap; font-size:13px; color:var(--dim); font-weight:600}
+.swf .dt em{display:block; font-style:normal; font-size:10px; font-weight:700; color:var(--dim); text-transform:uppercase; letter-spacing:.04em; opacity:.8}
+.sw.rep .swf{background:repeating-linear-gradient(135deg,transparent 0 10px,rgba(127,127,127,.06) 10px 20px)} .sw.rep .bd b{color:var(--dim); font-weight:650} .sw.rep .dt b{color:var(--dim)} .sw.rep s{color:var(--dim)}
+.tag.repl{background:rgba(127,127,127,.14); color:var(--dim)} .tag.porq{background:rgba(234,179,8,.18); color:#A16207}
 .sw{position:relative; overflow:hidden}
 .sw+.sw{border-top:.5px solid var(--line)}
 .swa{position:absolute; right:0; top:0; bottom:0; display:flex}
@@ -1263,6 +1268,12 @@ main#view{position:relative; z-index:1}
 .accc code,.accr code{font-family:inherit!important; font-variant-numeric:tabular-nums; letter-spacing:.03em}
 .accb{border:0; background:none; font-size:17px; padding:4px; cursor:pointer; border-radius:8px} .accb:active{background:var(--raised)}
 .accadd{display:block; width:100%; border:0; border-top:1px dashed var(--line); background:none; color:var(--acc); font:700 14px inherit; padding:11px; cursor:pointer}
+
+.drp{margin-top:8px; display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; font-size:13.5px}
+.drp label{font-weight:700} .drp select{flex:1 1 180px; min-width:0} .drp.pub{display:block; color:var(--dim); line-height:1.4} .drp.pub .btn{display:block; margin-top:8px}
+.rvok{color:#15803D; font-weight:700; font-size:12.5px} .rvno{color:var(--rojo); font-weight:700; font-size:12.5px} .rvpe{color:#B45309; font-size:12.5px}
+.rpl{padding:2px 12px} .rpf{display:flex; gap:10px; align-items:center; justify-content:space-between; padding:11px 0; border-top:1px solid var(--line)} .rpf:first-child{border-top:0}
+.rpf small{display:block; color:var(--dim); font-size:12.5px; margin-top:2px} .rpf small.rvok{color:#15803D} .rpa{display:flex; gap:6px; flex:none}
 </style>
 </head>
 <body>
@@ -1292,7 +1303,7 @@ main#view{position:relative; z-index:1}
 
 <script>
 window.__appStarted=true;
-const APP_V='4.22.0';
+const APP_V='4.23.0';
 
 // ================= memoria en la planilla (v4.6) =================
 // En el iPhone, Safari borra la memoria del navegador de la app al cerrarse (la app vive dentro de un marco de Google).
@@ -1599,13 +1610,13 @@ function miFila(k,x,j,esProx,F){
   const rq=reemplazoHtml(k,x,j), puede=/data-rq/.test(rq), tagR=puede?'':rq;
   const fr=x.horas>=20?(x.horas>=24?'24 h':'Día y noche'):(x.a>=19||x.a<5)?'Noche':x.a>=12?(x.horas>10?'Tarde y noche':'Tarde'):(x.horas<=8?'Mañana':'Día');
   return `<div class="sw${x.past?' past':''}${esProx?' next':''}"><div class="swa">${puede?`<button class="swr" data-rq="${j}">${si('swap')}Reemplazo</button>`:''}<button class="swc" data-swcal="1">${si('calp')}Calendario</button><button class="swq" data-swq="${x.i}">${si('users')}Quién más</button></div>
-    <div class="swf"><div class="dt"><b>${+x.i.slice(8)}</b><span>${WD[dow(x.i)]}</span></div>
-      <div class="bd"><b>${fr}${x.s?` · sector ${esc(x.s)}`:''}</b><span><span class="uchip" style="--u:var(--${x.u})">${UNITS[x.u]}</span> ${pad(x.a)} → ${pad(x.fin)} · ${x.horas} h ${faltaTag(x, esProx)}${F[x.i]?'<span class="tag fest">festivo</span>':''}${x.ref?'<span class="tag ref">refuerzo</span>':''}${tagR}</span></div>
+    <div class="swf"><div class="dt"><b>${+x.i.slice(8)}</b><span>${WD[dow(x.i)]}</span><em>${MESES[+x.i.slice(5,7)-1].slice(0,3)}</em></div>
+      <div class="bd"><b>${fr}${x.s?` · sector ${esc(x.s)}`:''}</b><span><span class="uchip" style="--u:var(--${x.u})">${UNITS[x.u]}</span> ${pad(x.a)} → ${pad(x.fin)} · ${x.horas} h ${faltaTag(x, esProx)}${F[x.i]?'<span class="tag fest">festivo</span>':''}${x.ref?'<span class="tag ref">refuerzo</span>':''}${x.porQ?`<span class="tag porq">por ${esc(nom(x.porQ))}</span>`:''}${tagR}</span></div>
       <button class="swm" aria-label="Opciones">${si('more')}</button></div></div>`;
 }
 function swCerrar(ex){ document.querySelectorAll('.sw.open').forEach(w=>{ if(w!==ex){ w.classList.remove('open'); w.querySelector('.swf').style.transform=''; } }); }
 function swWire(){
-  document.querySelectorAll('#view .sw').forEach(w=>{ const f=w.querySelector('.swf'), A=()=>w.querySelector('.swa').offsetWidth; let x0=null,y0=null,dx=0,mov=false;
+  document.querySelectorAll('#view .sw:not(.rep)').forEach(w=>{ const f=w.querySelector('.swf'), A=()=>w.querySelector('.swa').offsetWidth; let x0=null,y0=null,dx=0,mov=false;
     w.querySelector('.swm').onclick=e=>{ e.stopPropagation(); const op=!w.classList.contains('open'); swCerrar(); if(op){ w.classList.add('open'); f.style.transform=`translateX(-${A()}px)`; } };
     f.addEventListener('touchstart',e=>{ x0=e.touches[0].clientX; y0=e.touches[0].clientY; dx=0; mov=false; f.style.transition='none'; },{passive:true});
     f.addEventListener('touchmove',e=>{ if(x0==null) return; const ddx=e.touches[0].clientX-x0, ddy=e.touches[0].clientY-y0; if(!mov && Math.abs(ddy)>Math.abs(ddx)){ x0=null; f.style.transition=''; return; } mov=true; const base=w.classList.contains('open')?-A():0; dx=Math.max(-A()-30,Math.min(0,base+ddx)); f.style.transform=`translateX(${dx}px)`; },{passive:true});
@@ -1619,11 +1630,12 @@ function tableroHtml(){
   let pc=0, vac=0; try{ pc=agruparPend((INIT.pend||[]).filter(p=>pendIso(p)>=todayIso())).length; }catch(e){} try{ vac=vaciosCalc().length; }catch(e){}
   const cb=cambiosN(), bz=INIT.buzN||0;
   const k=(id,n,t,cls)=>`<button class="card kp ${cls}" data-kp="${id}"><b>${n}</b><span>${t}</span></button>`;
-  return `<div class="kpi">${k('pc',pc,plural(pc,'Turno por cubrir','Turnos por cubrir'),pc?'bad':'ok')}${k('vac',vac,plural(vac,'Bloque sin médico','Bloques sin médico'),vac?'bad':'ok')}${k('cb',cb,plural(cb,'Cambio para visar','Cambios para visar'),cb?'warn':'')}${k('bz',bz,plural(bz,'Mensaje en el buzón','Mensajes en el buzón'),bz?'warn':'')}</div>`;
+  return `<div class="kpi">${k('pc',pc,plural(pc,'Turno por cubrir','Turnos por cubrir'),pc?'bad':'ok')}${k('vac',vac,plural(vac,'Bloque sin médico','Bloques sin médico'),vac?'bad':'ok')}${k('cb',cb,plural(cb,'Cambio para visar','Cambios para visar'),cb?'warn':'')}${k('bz',bz,plural(bz,'Mensaje en el buzón','Mensajes en el buzón'),bz?'warn':'')}${(()=>{ const rp=repAcordados().filter(z=>!z.rv).length; return rp?k('rp',rp,plural(rp,'Reemplazo acordado','Reemplazos acordados'),'warn'):''; })()}</div>`;
 }
 function tableroWire(){
   const v=$('#view'); v.querySelectorAll('[data-kp]').forEach(b=>b.onclick=()=>{ const id=b.dataset.kp;
     if(id==='bz') return abrirTool('buz');
+    if(id==='rp') return repAcModal();
     const sel={pc:'.pcount', vac:'.vacc', cb:'.card.revisar'}[id]; const el=sel&&v.querySelector(sel); if(el){ (el.closest('.card')||el).scrollIntoView({behavior:'smooth',block:'center'}); } else toast('No hay nada pendiente ahí ✓'); });
   v.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{ const g=b.dataset.tg; S.tgOpen=S.tgOpen||{}; if(S.tgOpen[g]) delete S.tgOpen[g]; else S.tgOpen[g]=1; const y=scrollY; render().then(()=>scrollTo(0,y)); });
 }
@@ -1966,6 +1978,31 @@ function myRuns(k,who){
     const bl=L0.filter(x=>x.u===r.u && (x.s||null)===(r.s||null) && dayNum(x.i)*24+x.a>=A-.01 && dayNum(x.i)*24+x.a<Z-.01);
     return {...r, bl, ref:L0.some(x=>x.i===r.i&&x.u===r.u&&x.ref), past:Z<=nowAbs, cur:A<=nowAbs&&Z>nowAbs}; });
 }
+// turnos donde "X por YO" figura en Cambios del mes (y ya no estoy en ese horario)
+function notaRepParse(t){ const m=String(t).match(/^\s*[A-Za-zÁÉÍÓÚáéíóú]+\s+(\d{1,2})\s*[:;.\-]\s*(.+?)\s+por\s+(.+?)\s*(?:\(\s*(\d{1,2})\s*[-–a]+\s*(\d{1,2})\s*\))?\s*$/i); if(!m) return null;
+  let a=m[4]!=null?+m[4]:null, z=m[5]!=null?+m[5]:null; if(a!=null&&z!=null&&z<=a) z+=24; return {d:+m[1], quien:m[2].trim(), de:m[3].trim(), a, z}; }
+function esYo(t, who){ const a=normTxt(t), b=normTxt(who); if(a===b) return true; const base=b.replace(/\s*\(.*\)\s*$/,''); if(base!==b) return false;
+  const L=((INIT&&INIT.medicos)||[]).filter(m=>normTxt(m.n).replace(/\s*\(.*\)\s*$/,'')===a); return a===base && L.length<=1; }
+function misReemplazos(k, who, L0){
+  if(k<'2026-10') return [];   // solo desde octubre 2026 (las notas viejas tienen nombres escritos de varias formas)
+  const out=[], nowAbs=dayNum(todayIso())*24+new Date().getHours()+new Date().getMinutes()/60;
+  UL.forEach(u=>{ const M=MONTHS[k]&&MONTHS[k][u]; if(!M||M.estado!=='publicado') return;
+    (M.notes||[]).forEach(t=>{ const n=notaRepParse(t); if(!n||!esYo(n.de, who)||esYo(n.quien, who)) return;
+      const i=k+'-'+String(n.d).padStart(2,'0'); if(n.d<1||n.d>31) return;
+      if(n.a!=null){ if(L0.some(x=>x.i===i&&x.u===u&&x.a<n.z&&n.a<x.z)) return; }
+      else if(L0.some(x=>x.i===i&&x.u===u)) return;
+      const q=((INIT&&INIT.medicos)||[]).find(m=>esYo(n.quien, m.n));
+      const A=dayNum(i)*24+(n.a||0);
+      out.push({rep:true, i, u, a:n.a, z:n.z, fin:n.z!=null?n.z%24:null, horas:n.a!=null?n.z-n.a:0, quien:q?q.n:n.quien, past:A+(n.a!=null?n.z-n.a:12)<=nowAbs}); }); });
+  return out.sort((p,q)=>p.i.localeCompare(q.i)||(p.a||0)-(q.a||0));
+}
+function porQuien(k, x, who){ const M=MONTHS[k]&&MONTHS[k][x.u]; if(!M||k<'2026-10') return ''; let r='';
+  (M.notes||[]).forEach(t=>{ const n=notaRepParse(t); if(!n||r||!esYo(n.quien, who)||esYo(n.de, who)) return; if(k+'-'+String(n.d).padStart(2,'0')!==x.i) return; if(n.a!=null&&!(x.a<n.z&&n.a<x.a+x.horas)) return; r=n.de; });
+  return r; }
+function miFilaRep(x){
+  return `<div class="sw rep${x.past?' past':''}"><div class="swf"><div class="dt"><b>${+x.i.slice(8)}</b><span>${WD[dow(x.i)]}</span><em>${MESES[+x.i.slice(5,7)-1].slice(0,3)}</em></div>
+    <div class="bd"><b>🔁 ${x.past?'Te reemplazó':'Te reemplaza'} ${esc(nom(x.quien))}</b><span><span class="uchip" style="--u:var(--${x.u})">${UNITS[x.u]}</span> ${x.a!=null?`<s>${pad(x.a)} → ${pad(x.fin)} · ${x.horas} h</s>`:''} <span class="tag repl">no suma a tus horas</span></span></div></div></div>`;
+}
 async function renderMine(){
   if(!S.me){ $('#view').innerHTML=`<div class="card empty">Elige tu nombre arriba, en "Soy", para ver tus turnos.<br><br><button class="btn pri" id="pk">Elegir mi nombre</button></div>`; $('#pk').onclick=()=>pickName(()=>render()); return; }
   const list=allYms();
@@ -1983,12 +2020,18 @@ async function renderMine(){
   const mimes=`<div class="card mimes"><div class="mmh"><h3>📊 Mi ${MESES[+k.slice(5)-1].toLowerCase()}</h3><span id="mmPrev"></span></div>
       <div class="mmk"><div><b>${tot} h</b><span>en ${L.length} ${L.length===1?'turno':'turnos'}</span></div><div><b>${noches}</b><span>${noches===1?'noche':'noches'}</span></div><div><b>${findes}</b><span>${findes===1?'día de finde':'días de finde'}</span></div></div>
       ${tot?`<div class="mmu">${UL.filter(u=>porU[u]).map(u=>`<i style="flex:${porU[u]};background:var(--${u})" title="${UNITS[u]} ${porU[u]} h"></i>`).join('')}</div><div class="mml">${UL.filter(u=>porU[u]).map(u=>`<span><i style="background:var(--${u})"></i>${UNITS[u]} <b>${porU[u]} h</b></span>`).join('')}${fest?`<span>⭐ festivo <b>${fest} h</b></span>`:''}</div>`:''}
+      ${(()=>{ const RP=misReemplazos(k,S.me,L0); if(!RP.length) return ''; const h=RP.reduce((t,x)=>t+x.horas,0); return `<div class="mmd">🔁 <b>${RP.length}</b> ${plural(RP.length,'turno','turnos')} con reemplazo${h?` · <b>${h} h</b>`:''} (no suman)</div>`; })()}
       ${hechas>0&&hechas<tot?`<div class="mmd">✅ Hechas <b>${hechas} h</b> · ⏳ te faltan <b>${tot-hechas} h</b></div>`:''}
-    </div>
-    <button class="calcta" id="calGo"><span class="ce">${si('calp')}</span><span><b>Agregar mis turnos a mi calendario</b><small>iPhone o Google: se actualizan solos</small></span><span class="ca">${si('right')}</span></button>`;
-  $('#view').innerHTML=head+miDispCard()+mimes+rankingCard(k)+cuotaCard()+`
-    <div class="isec" style="margin:4px 4px -6px"><span>${L.length?`${L.length} ${plural(L.length,'turno','turnos')}`:'Turnos'}</span>${L.some(x=>!x.past&&/data-rq/.test(reemplazoHtml(k,x,0)))?'<span class="swh">👈 desliza un turno para más opciones</span>':''}</div>
-    <div class="card mlist">${L.length?L.map((x,j)=>miFila(k,x,j,x===nx,F)).join(''):'<div class="empty">No tienes turnos este mes.</div>'}</div>
+    </div>`;
+  const calcta=`<button class="calcta" id="calGo"><span class="ce">${si('calp')}</span><span><b>Agregar mis turnos a mi calendario</b><small>iPhone o Google: se actualizan solos</small></span><span class="ca">${si('right')}</span></button>`;
+  const REP=misReemplazos(k,S.me,L0); L.forEach(x=>{ x.porQ=porQuien(k,x,S.me); });
+  const filas=[...L.map((x,j)=>({x,j})), ...REP.map(x=>({x,j:-1}))].sort((p,q)=>p.x.i.localeCompare(q.x.i)||(p.x.a||0)-(q.x.a||0));
+  const mesT=monthName(k).replace(/^./,c=>c.toUpperCase());
+  $('#view').innerHTML=head+mimes+`
+    <div class="mlh"><b>📅 Turnos de ${esc(MESES[+k.slice(5)-1].toLowerCase())}</b><span>${L.length?`${L.length} ${plural(L.length,'turno','turnos')}`:'Sin turnos'}${REP.length?` · 🔁 ${REP.length}`:''}</span></div>
+    ${L.some(x=>!x.past&&/data-rq/.test(reemplazoHtml(k,x,0)))?'<div class="swh" style="margin:-4px 6px 6px">👈 desliza un turno para más opciones</div>':''}
+    <div class="card mlist">${filas.length?filas.map(({x,j})=>x.rep?miFilaRep(x):miFila(k,x,j,x===nx,F)).join(''):'<div class="empty">No tienes turnos este mes.</div>'}</div>
+    `+calcta+miDispCard()+rankingCard(k)+cuotaCard()+`
     ${calCard(k)}
     <div class="card"><h3>Horas por mes en ${y}</h3><div id="yearBox" class="loading" style="padding:10px 0">Calculando…</div></div>`;
   wireYm('mm',list,v=>{S.mineYm=v; render();});
@@ -2027,7 +2070,7 @@ function cuoCalc(r,y){
   const est=[]; for(let m=1;m<=12;m++){ if(m<ini) est.push('na'); else if(m-ini<pag) est.push('ok'); else if(y<cy||(y===cy&&m<cm)) est.push('debe'); else est.push('fut'); }
   return {ini,total,pag,venc,deuda:Math.max(0,venc-pag),falta:Math.max(0,total-pag),est,mesesDebe:est.map((e,j)=>e==='debe'?MES3[j]:null).filter(Boolean),hasta:pag?Math.min(12,ini+pag-1):0};
 }
-function miCuota(){ const C=INIT&&INIT.cuo; if(!C||!S.me||!C.m||!C.m[S.me]) return null; const r=C.m[S.me], q=cuoCalc(r,C.y), pv=r.prev&&r.prev.deuda||0; return Object.assign(q,{r,y:C.y,prev:pv?r.prev:null,deudaTot:q.deuda+pv}); }
+function miCuota(){ const C=INIT&&INIT.cuo; if(!C||!S.me||!C.m||!C.m[S.me]) return null; const r=C.m[S.me], q=cuoCalc(r,C.y), pv=r.prev&&r.prev.deuda||0; if(r.desc) return Object.assign(q,{r,y:C.y,prev:null,desc:true,deuda:0,deudaTot:0,mesesDebe:[]}); return Object.assign(q,{r,y:C.y,prev:pv?r.prev:null,deudaTot:q.deuda+pv}); }
 const MP_TXT={activa:['Suscripción Mercado Pago activa','ok'],pausada:['Suscripción Mercado Pago pausada','warn'],vencida:['Suscripción Mercado Pago vencida','bad'],cancelada:['Suscripción Mercado Pago cancelada','dim'],completa:['Suscripción completó sus 12 cobros','ok'],'':['Sin suscripción · pagas por transferencia','dim']};
 function cuo12(est,mini){ return `<div class="cuo12${mini?' mini':''}">${est.map((e,j)=>`<span class="${e}" title="${MESES[j]}">${mini?'':MES3[j]}</span>`).join('')}</div>`; }
 function plural(n,s,p){ return n===1?s:(p||s+'s'); }
@@ -2035,7 +2078,7 @@ function plural(n,s,p){ return n===1?s:(p||s+'s'); }
 function pozoDatos(){
   const C=INIT.cuo; if(!C||!C.m) return null; let pag=0, tot=0;
   if(C.agg) return {pag:C.agg.pag, tot:C.agg.tot, monto:C.monto, y:C.y};
-  Object.values(C.m).forEach(r=>{ try{ const q=cuoCalc(r,C.y); pag+=q.pag; tot+=q.total; }catch(e){} });
+  Object.values(C.m).forEach(r=>{ if(r.desc) return; try{ const q=cuoCalc(r,C.y); pag+=q.pag; tot+=q.total; }catch(e){} });
   return {pag, tot, monto:C.monto, y:C.y};
 }
 function pozoHtml(){
@@ -2062,6 +2105,9 @@ function cuoMood(q){
 function cuotaCard(){
   const q=miCuota(); if(!q) return '';
   const M=INIT.cuo.monto, mp=MP_TXT[q.r.mp]||MP_TXT[''], P=q.r.p||[];
+  if(q.desc) return `<div class="card cuo" id="cuoCard"><h3>Tu cuota ${q.y}</h3>${pozoHtml()}
+    <div class="cuomood ok"><span class="emo ok">🎄</span><div><b class="tt">Se descuenta del reparto</b>Tu cuota de ${q.y} no se cobra mes a mes: se descuenta de tu parte del reparto de las noches del 24 y 31.${q.falta?` Hoy serían <b>${q.falta} ${plural(q.falta,'cuota')}</b> · <b>${money(q.falta*M)}</b>.`:''}</div></div>
+    ${P.length?`<details class="cuodet"><summary>Tus pagos (${P.length})</summary>${P.map(p=>`<div class="cuop"><span>${fdate(p.f)}</span><span>${p.c} ${plural(p.c,'cuota')}</span><span class="sm-dim">${p.t==='s'?'suscripción':'transferencia'}</span></div>`).join('')}</details>`:''}</div>`;
   return `<div class="card cuo" id="cuoCard"><h3>Tu cuota ${q.y}</h3>${pozoHtml()}
     ${(()=>{ const md=cuoMood(q); return `<div class="cuomood ${md.c}"><span class="emo ${md.c}">${md.e}</span><div><b class="tt">${md.t}</b>${q.deuda?`Debes <b>${q.deuda} ${plural(q.deuda,'cuota','cuotas')}</b> (${q.mesesDebe.join(', ')}) · <b>${money(q.deuda*M)}</b>`:q.prev?'':md.s}</div></div>`; })()}
     ${q.prev?`<div class="cuoal">Además te ${plural(q.prev.deuda,'queda','quedan')} <b>${q.prev.deuda} ${plural(q.prev.deuda,'cuota')} de ${q.prev.y}</b> · <b>${money(q.prev.deuda*M)}</b></div>`:''}
@@ -2150,7 +2196,7 @@ function avisoCuota(){
   if(cambiosPop()) return;
   if(cumplePop()) return;
   if(asadoPop()) return;
-  const q0=miCuota(); if(q0&&!q0.deudaTot&&!ADMIN&&$('#ovl').hidden) return premioCuota(q0);
+  const q0=miCuota(); if(q0&&q0.desc) return; if(q0&&!q0.deudaTot&&!ADMIN&&$('#ovl').hidden) return premioCuota(q0);
   const q=q0; if(!q||!q.deudaTot||ADMIN||!$('#ovl').hidden) return;
   const k='upc-cuo-aviso', hoy=todayIso()+'|'+S.me; try{ if(localStorage.getItem(k)===hoy) return; localStorage.setItem(k,hoy); }catch(e){}
   openModal(`<div class="cuopop"><div class="big"><span class="emo mal">${cuoMood(q).e}</span></div><div style="font-weight:700;color:var(--rojo);margin-bottom:4px">${cuoMood(q).t}</div><h3>Tienes ${q.deudaTot} ${plural(q.deudaTot,'cuota pendiente','cuotas pendientes')}</h3>
@@ -2178,7 +2224,8 @@ function netoDe(L){ return L.reduce((s,p)=>s+(+p.c||1)*(p.t==='s'?S.cuoD.neto:S.
 function mpTag(mp){ const t={activa:['MP','ok'],pausada:['MP pausada','warn'],vencida:['MP vencida','bad'],cancelada:['MP cancelada','dim'],completa:['MP 12/12','ok']}[mp]; return t?`<span class="cuomp ${t[1]} mini">${t[0]}</span>`:''; }
 function cuotasVista(){
   const D=S.cuoD, y=S.cuoY, f=S.cuoF||'todos';
-  const rows=porApellido(D.nombres).map(n=>{ const r=cuoRec(n); return {n,r,q:cuoCalc({ini:r.ini,p:r.pagos},y)}; });
+  const DESC=new Set(D.cfg.desc||[]), todas=porApellido(D.nombres).map(n=>{ const r=cuoRec(n); return {n,r,q:cuoCalc({ini:r.ini,p:r.pagos},y)}; });
+  const rows=todas.filter(x=>!DESC.has(x.n)), rowsD=todas.filter(x=>DESC.has(x.n));
   const rec=rows.reduce((s,x)=>s+netoDe(x.r.pagos),0), deuda=rows.reduce((s,x)=>s+x.q.deuda,0), falta=rows.reduce((s,x)=>s+x.q.falta,0), nDeben=rows.filter(x=>x.q.deuda).length;
   const L=rows.filter(x=>f==='deben'?x.q.deuda>0:f==='aldia'?!x.q.deuda:true);
   const years=[...new Set([...Object.keys(D.cfg.anios),D.y,String(+D.y+1)])].sort();
@@ -2188,6 +2235,7 @@ function cuotasVista(){
     <div class="row"><div class="chips">${[['todos','Todos'],['deben',`Deben (${nDeben})`],['aldia','Al día']].map(([v,l])=>`<button data-cf="${v}" class="${v===f?'on':''}">${l}</button>`).join('')}</div><span class="row" style="gap:6px">${nDeben?`<button class="btn sm" id="cuoMails">📧 Mail a deudores (${nDeben})</button>`:''}<button class="btn sm" id="cuoGrp">📣 Mensaje al grupo</button><button class="btn sm" id="cuoCie">Cierre de ${y}</button><button class="btn sm" id="cuoSus">＋ Cobro de suscripción</button></span></div>
     <div class="cuol">${L.map(x=>`<div class="cuorw"><button class="cuor" data-cn="${esc(x.n)}"><span class="cn"><span class="nm">${esc(apeNom(x.n))}</span>${mpTag(x.r.mp)}</span>${cuo12(x.q.est,true)}<span class="cc">${x.q.pag}/${x.q.total}</span><span class="cd">${x.q.deuda?`<b>debe ${x.q.deuda}</b>`:'<span style="color:var(--verde)">al día</span>'}</span></button>${cuoWaIco(x.n,x.q,y)}${cuoMailIco(x.n,x.q)}</div>`).join('')||'<div class="empty">Nadie en este filtro.</div>'}</div>
     <p class="hint" style="margin:0">Toca un médico para cargar pagos, cambiar desde qué mes paga o el estado de Mercado Pago. El ícono verde le manda el recordatorio por WhatsApp y el azul ✉️ por mail (quedan ✓ por hoy).</p>
+    ${rowsD.length?`<div class="box cuodesc"><div class="t">🎄 Se descuenta del reparto</div><p class="hint" style="margin:0 0 6px">No se les cobra ni se les recuerda. Al repartir, descuéntales lo que falte.</p>${rowsD.map(x=>`<div class="cuodr"><button class="lnk" data-cn="${esc(x.n)}">${esc(apeNom(x.n))}</button><span>${x.q.falta?`descontar <b>${x.q.falta} ${plural(x.q.falta,'cuota')} · ${money(x.q.falta*D.monto)}</b>`:'<span style="color:var(--verde)">pagó todo</span>'}</span><button class="lnk sm-dim" data-undesc="${esc(x.n)}">deshacer</button></div>`).join('')}</div>`:''}
     ${(D.cfg.excl||[]).length?`<p class="hint" style="margin:0">🙅 No pagan cuota: ${D.cfg.excl.map(n=>`<b>${esc(nom(n))}</b> <button class="lnk" data-incl="${esc(n)}">volver a incluir</button>`).join(' · ')}</p>`:''}
     <div class="mrow"><button class="btn" id="mX">Cerrar</button></div>`, true);
   const M=$('#modal');
@@ -2199,6 +2247,7 @@ function cuotasVista(){
   M.querySelectorAll('[data-wan]').forEach(a=>a.addEventListener('click',()=>{ try{ localStorage.setItem(cuoRecKey(a.dataset.wan),'1'); }catch(e){} setTimeout(()=>{ a.classList.add('hecho'); a.innerHTML='✓'; a.title='Ya le recordaste hoy'; },300); }));
   M.querySelectorAll('[data-cn]').forEach(b=>b.onclick=()=>cuoEditar(b.dataset.cn));
   $('#cuoSus').onclick=cuoSusModal; $('#cuoCie').onclick=cuoCierre; $('#cuoGrp').onclick=()=>cuoGrupo(rows);
+  M.querySelectorAll('[data-undesc]').forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ S.cuoD=await gsj('adminCuotaDesc',PIN,b.dataset.undesc,false); toast('Vuelve a pagar mes a mes ✓'); cuotasVista(); }catch(e){ toast(errMsg(e),true); b.disabled=false; } });
   M.querySelectorAll('[data-incl]').forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ S.cuoD=await gsj('adminCuotaExcl',PIN,b.dataset.incl,false); toast('Vuelve a pagar cuota ✓'); cuotasVista(); }catch(e){ toast(errMsg(e),true); b.disabled=false; } });
 }
 function cuoEditar(n){ const r=cuoRec(n); S.cuoE={n,ini:r.ini,mp:r.mp,mp0:r.mp,mpDesde:(S.cuoD.cfg.mpDesde||{})[n]||'',pagos:r.pagos.map(p=>Object.assign({},p))}; cuoEdVista(); }
@@ -2287,13 +2336,15 @@ function cuoEdVista(){
       <div class="t" style="margin-top:6px">Nuevo pago</div>
       <div class="cuoadd"><label>Fecha<input type="date" id="pF" class="inp" value="${todayIso()}"></label><label>Medio<select id="pT" class="inp"><option value="t">Transferencia</option><option value="s">Suscripción</option></select></label><label>Cuotas<span class="cuostep"><button type="button" id="pCm" aria-label="Menos">−</button><input type="number" id="pC" min="1" max="12" value="1" inputmode="numeric" aria-label="Cuotas"><button type="button" id="pCp" aria-label="Más">＋</button></span></label><button class="btn pri" id="pAdd">＋ Agregar</button></div>
       <p class="hint" style="margin:0">Cuotas = cuántos meses cubre el pago (ej.: transfirió $45.000 → 3).</p></div>
-    <details class="cuodet"><summary>Más opciones</summary><button class="btn sm" id="ceExcl" style="margin-top:8px">🙅 No paga cuota (sacarlo del fondo)</button></details>
+    <details class="cuodet"><summary>Más opciones</summary>${(S.cuoD.cfg.desc||[]).includes(E.n)?'':`<button class="btn sm" id="ceDesc" style="margin-top:8px">🎄 Se descuenta del reparto de fiestas</button> `}<button class="btn sm" id="ceExcl" style="margin-top:8px">🙅 No paga cuota (sacarlo del fondo)</button></details>
     <div class="mrow cuoedm">${q.deuda&&tel?`<a class="btn wa ico" target="_blank" rel="noopener" onclick="try{localStorage.setItem(cuoRecKey(S.cuoE.n),'1')}catch(e){}" href="https://wa.me/${tel}?text=${encodeURIComponent(cuoWaMsg(E.n,q,y))}" title="Recordar por WhatsApp" aria-label="Recordar por WhatsApp">${WA_SVG}</a>`:''}<button class="btn" id="mX">Volver</button><button class="btn pri" id="ceOk">Guardar</button></div>`, true);
   const M=$('#modal');
   $('#mX').onclick=cuotasVista;
   $('#ceIni').onchange=e=>{ E.ini=+e.target.value; cuoEdVista(); };
   $('#ceExcl').onclick=async()=>{ if(!confirm(`${nom(E.n)} deja de pagar cuota: sale de la lista, de lo que se debe y del pozo. Se puede deshacer desde la lista.`)) return;
     try{ S.cuoD=await gsj('adminCuotaExcl',PIN,E.n,true); toast(`${nom(E.n)} ya no paga cuota ✓`); cuotasVista(); }catch(e){ toast(errMsg(e),true); } };
+  const cds=$('#ceDesc'); if(cds) cds.onclick=async()=>{ if(!confirm(`${nom(E.n)}: su cuota se descuenta de su parte del reparto de fiestas. No se le cobra ni se le recuerda, y sale de los deudores. Se puede deshacer.`)) return;
+    try{ S.cuoD=await gsj('adminCuotaDesc',PIN,E.n,true); toast(`${nom(E.n)}: se descuenta del reparto ✓`); cuotasVista(); }catch(e){ toast(errMsg(e),true); } };
   $('#ceMp').onchange=e=>{ E.mp=e.target.value; cuoEdVista(); };
   const cd=$('#ceDesde'); if(cd) cd.onchange=e=>{ E.mpDesde=e.target.value; };
   M.querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>{ E.pagos.splice(+b.dataset.pdel,1); cuoEdVista(); });
@@ -2402,7 +2453,9 @@ function miDispPintar(ym){
     const ops=multi?[['','✅ Puedo'],['nd',`☀️ No ${lbl(r.b[0])}${r.b.length>2?'…':''}`],['nn',`🌙 No ${lbl(r.b[r.b.length-1])}`],['no','❌ Nada']]:[['','✅ Puedo'],['no','❌ No puedo']];
     return `<div class="trow" id="tr-${r.i.slice(8)}-${r.u}-${r.a}"><div class="tt"><span>${fmtD(r.i)} · ${UNITS[r.u]}${r.s?' '+r.s:''}</span><span>${r.a} a ${r.z%24} · ${franja(r.a,r.z)}</span></div>
       <div class="opts">${ops.map(([v,t])=>`<button data-k="${k}" data-v="${v}" class="${st===v?'on'+(v==='no'?' no':v?' pa':''):''}">${t}</button>`).join('')}</div>
-      ${st?`<input data-c="${k}" maxlength="200" placeholder="Comentario (opcional): vacaciones, un compromiso…" value="${esc(runCom(r,x))}">`:''}</div>`; };
+      ${st?`<input data-c="${k}" maxlength="200" placeholder="Comentario (opcional): vacaciones, un compromiso…" value="${esc(runCom(r,x))}">`:''}
+      ${st?(M.pub?`<div class="drp pub">🔁 Este mes ya está publicado: si ya tienes reemplazo, pide el cambio en <b>Mis turnos</b>. <button class="btn sm" data-mt="${ym}">Ir a Mis turnos · ${MESES[+ym.slice(5)-1].toLowerCase()}</button></div>`
+        :(()=>{ const e0=runRep(r,x); return `<div class="drp"><label>🔁 ¿Ya tienes reemplazo?</label><select class="inp" data-r="${k}"><option value="">— Todavía no —</option>${colegasOpc(e0.r)}</select>${e0.r?(e0.rv==='ok'?`<span class="rvok">✅ Visado por la jefatura${e0.rvts?' · '+esc(e0.rvts):''}</span>`:e0.rv==='no'?`<span class="rvno">✕ La jefatura no lo aprobó</span>`:(runRep(r,(M.d&&M.d.x)||[]).r===e0.r?'<span class="rvpe">⏳ Aguarda el visado de la jefatura. Te avisamos cuando lo vise.</span>':'<span class="rvpe">⏳ Al guardar, le llega a la jefatura para visar.</span>')):''}</div>`; })()):''}</div>`; };
   openModal(`<h3>🗓️ Mi disponibilidad</h3>
     <div class="dtabs">${tabs}</div>
     <div class="sub" style="margin-top:8px">${M.pub?'<b>Este mes ya está publicado:</b> si marcas algo, le avisamos a la jefatura. ':''}Estos son <b>tus turnos ${M.pub?'del calendario':'habituales'}</b> de ${monthName(ym)}${M.pub?'':' (semanales + tu rotativa de fin de semana)'}. Marca solo los que <b>no vas a poder</b>${pedido&&!conf?'; si puedes todos, confirma igual ✅':''}.</div>
@@ -2414,6 +2467,10 @@ function miDispPintar(ym){
   const mo=$('#modal');
   mo.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ guardarComs(ym); miDispPintar(b.dataset.tab); });
   mo.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ const el=mo.querySelector(`[id^="tr-${pad(b.dataset.go)}-"]`); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); });
+  mo.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{ S.mineYm=b.dataset.mt; closeModal(); S.tab='mine'; render(); });
+  mo.querySelectorAll('[data-r]').forEach(sel=>sel.onchange=()=>{ guardarComs(ym); const r=R.find(z=>runKey(z)===sel.dataset.r); if(!r) return;
+    S.miEd[ym].forEach(e=>{ if(e.i===r.i&&e.u===r.u&&(e.s||'')===(r.s||'')&&e.a>=r.a&&e.a<r.z){ if(sel.value){ if(e.r!==sel.value){ e.r=sel.value; delete e.rv; } } else { delete e.r; delete e.rv; } } });
+    const sc=mo.scrollTop; miDispPintar(ym); $('#modal').scrollTop=sc; });
   mo.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ guardarComs(ym); const r=R.find(z=>runKey(z)===b.dataset.k); S.miEd[ym]=runMarcar(r,S.miEd[ym],b.dataset.v,runCom(r,S.miEd[ym])); const sc=mo.scrollTop; miDispPintar(ym); $('#modal').scrollTop=sc; });
   $('#mX').onclick=closeModal;
   $('#mdOk').onclick=async()=>{ guardarComs(ym); const b=$('#mdOk'); b.disabled=true; b.textContent='Guardando…';
@@ -3799,6 +3856,53 @@ function accEditar(x){
   $('#aOk').onclick=()=>go(false); const d=$('#aDel'); if(d) d.onclick=()=>{ if(confirm('¿Borrar "'+x.t+'"?')) go(true); };
 }
 
+
+// ================= 🔁 v4.23: reemplazos acordados por adelantado =================
+function runRep(r,x){ const e=x.find(e=>e.i===r.i&&e.u===r.u&&(e.s||'')===(r.s||'')&&e.a>=r.a&&e.a<r.z&&e.r); return e||{}; }
+function colegasOpc(sel){ return ((INIT&&INIT.medicos)||[]).filter(m=>m.n!==S.me).map(m=>[m.n, apeNom(m.n)]).sort((a,b)=>a[1].localeCompare(b[1],'es')).map(([n,t])=>`<option value="${esc(n)}"${n===sel?' selected':''}>${esc(t)}</option>`).join(''); }
+function apeNom(n){ const f=nom(n).split(' '); return f.length>1?`${f.slice(-1)[0]}, ${f.slice(0,-1).join(' ')}`:nom(n); }
+// lista para el jefe: un ítem por médico + reemplazante + día/unidad/sector (agrupa los tramos seguidos)
+function repAcordados(){
+  const out=[]; if(!(ADMIN&&ADMIN.dispData)) return out;
+  Object.entries(ADMIN.dispData).forEach(([ym,D])=>Object.entries(D||{}).forEach(([n,v])=>{ if(v.v!==2) return;
+    (v.x||[]).filter(e=>e.r).sort((a,b)=>a.i<b.i?-1:a.i>b.i?1:a.a-b.a).forEach(e=>{
+      const g=out.find(z=>z.ym===ym&&z.n===n&&z.r===e.r&&z.i===e.i&&z.u===e.u&&(z.s||'')===(e.s||'')&&Math.abs(z.z-e.a)<.01);
+      const key=[e.i,e.u,e.s||'',e.a].join('|');
+      if(g){ g.z=e.z; g.keys.push(key); if(e.rv!==g.rv) g.rv=''; } else out.push({ym,n,r:e.r,i:e.i,u:e.u,s:e.s||'',a:e.a,z:e.z,q:e.q,c:e.c||'',rv:e.rv||'',rvts:e.rvts||'',keys:[key]}); }); }));
+  return out.sort((a,b)=>a.i<b.i?-1:a.i>b.i?1:a.a-b.a);
+}
+function repAcModal(){
+  const L=repAcordados(), pend=L.filter(z=>!z.rv), hech=L.filter(z=>z.rv);
+  const fila=z=>`<div class="rpf"><div><b>${esc(nom(z.r))}</b> reemplaza a <b>${esc(nom(z.n))}</b><small>${fmtD(z.i)} · ${UNITS[z.u]}${z.s?' '+esc(z.s):''} · ${z.a} a ${z.z%24}${z.c?` · "${esc(z.c)}"`:''}</small>
+      ${z.rv==='ok'?`<small class="rvok">✅ Visado${z.rvts?' '+esc(z.rvts):''} · se aplica solo al crear ${MESES[+z.ym.slice(5)-1].toLowerCase()}</small>`:z.rv==='no'?'<small class="rvno">✕ Rechazado</small>':''}</div>
+    ${z.rv?'':`<div class="rpa"><button class="btn sm" data-rno="${esc(JSON.stringify([z.ym,z.n,z.keys]))}">✕</button><button class="btn sm pri" data-rok="${esc(JSON.stringify([z.ym,z.n,z.keys]))}">✓ Visar</button></div>`}</div>`;
+  openModal(`<h3>🔁 Reemplazos acordados</h3><p class="hint" style="margin:0 0 10px">Los médicos los marcan en <b>Mi disponibilidad</b> para meses que todavía no están armados. Al visarlo, cuando crees el mes el turno sale asignado al reemplazante (en amarillo, con su renglón en el registro).</p>
+    ${pend.length?`<h4 style="margin:4px 0 6px">⏳ Para visar (${pend.length})</h4><div class="card rpl">${pend.map(fila).join('')}</div>`:'<p class="sm-dim">No hay reemplazos para visar ✓</p>'}
+    ${hech.length?`<h4 style="margin:14px 0 6px">Ya resueltos</h4><div class="card rpl">${hech.map(fila).join('')}</div>`:''}
+    <div class="mrow"><button class="btn" id="mX">Cerrar</button></div>`, true);
+  $('#mX').onclick=closeModal;
+  const go=async(b,ok)=>{ const [ym,n,keys]=JSON.parse(b.dataset.rok||b.dataset.rno); b.disabled=true;
+    try{ const v=JSON.parse(await gsj('adminDispRepVisar',PIN,ym,n,keys,ok)); (ADMIN.dispData[ym]=ADMIN.dispData[ym]||{})[n]=Object.assign(ADMIN.dispData[ym][n]||{},v); toast(ok?'Visado ✓':'Rechazado'); repAcModal(); if(S.tab==='admin') render(); }
+    catch(e){ toast('No se pudo: '+errMsg(e),1); b.disabled=false; } };
+  $('#modal').querySelectorAll('[data-rok]').forEach(b=>b.onclick=()=>go(b,true));
+  $('#modal').querySelectorAll('[data-rno]').forEach(b=>b.onclick=()=>go(b,false));
+}
+// al crear el mes: aplica los reemplazos visados (bloques del médico en ese tramo → reemplazante, amarillo, renglón "X por Y")
+function aplicarRepVisados(k){
+  const L=repAcordados().filter(z=>z.ym===k && z.rv==='ok'); let n=0;
+  L.forEach(z=>{ const m=MONTHS[k]&&MONTHS[k][z.u]; if(!m) return; const d=String(+z.i.slice(8)), bl=m.days[d]||[];
+    bl.forEach(b=>{ if((b.s||'')!==(z.s||'')) return; const h=hrs(b.h); if(!h||h[0]<z.a-.01||h[1]>z.z+.01) return; (b.m||[]).forEach(q=>{ if(q.n===z.n){ q.n=z.r; b.e=b.r?'verde':'amarillo'; n++;
+      const t=`${['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][new Date(z.i+'T12:00:00').getDay()]} ${+z.i.slice(8)}: ${z.r} por ${z.n} (${h[0]}-${h[1]%24})`; if(!m.notes.includes(t)) m.notes.push(t); } }); }); });
+  return n;
+}
+// mañanas de las UTI: quién se va a las 13 (el otro se queda hasta las 14). Viernes UTI B alternado: el 4/12/2026 se quedó Silva.
+function seVaA13(u,i){ const w=new Date(i+'T12:00:00').getDay();
+  if(u==='utia') return {1:'Bonaldy',2:'López',4:'Bonaldy'}[w]||'';
+  if(u==='utib'){ if(w===5){ const k=Math.round((dayNum(i)-dayNum('2026-12-04'))/7); return ((k%2)+2)%2===0?'Sandoval':'Silva'; } return {1:'Sandoval',4:'Silva'}[w]||''; }
+  return ''; }
+function manana1314(u,i,list){ const sale=seVaA13(u,i); if(!sale) return; const B=(list||[]).filter(b=>b.h==='8 a 14'); if(B.length!==2) return;
+  const t=B.find(b=>(b.m||[]).length===1&&b.m[0].n===sale); if(t) t.h='8 a 13'; }
+
 // ---------- tutorial (❓) ----------
 function tutoVisto(){ try{ return !!localStorage.getItem('upc-tuto'); }catch(e){ return true; } }
 function tutorial(k){
@@ -4844,9 +4948,10 @@ async function crearMes(k){
     MONTHS[k]=MONTHS[k]||{};
     for(const u of UL){
       const days={};
-      for(let d=1; d<=nd; d++){ days[String(d)]=JSON.parse(JSON.stringify(plantillaDia(u, isoOf(k,d)))).map(b=>libreARojo({...b,p:[]})); }
+      for(let d=1; d<=nd; d++){ days[String(d)]=JSON.parse(JSON.stringify(plantillaDia(u, isoOf(k,d)))).map(b=>libreARojo({...b,p:[]})); manana1314(u,isoOf(k,d),days[String(d)]); }
       MONTHS[k][u]={estado:'borrador', days, notes:[]};
     }
+    let nRep=0; try{ if(!(ADMIN.dispData&&ADMIN.dispData[k])) (ADMIN.dispData=ADMIN.dispData||{})[k]=await gsj('adminDisp',PIN,k); nRep=aplicarRepVisados(k); }catch(e){}
     await loadMonth(ymAdd(k,-1)).catch(()=>{});
     // festivos del mes: entrada a las 9 y noche anterior hasta las 9
     const extra=[];
@@ -4854,10 +4959,12 @@ async function crearMes(k){
       if(a.k===k) Object.entries(a.changes).forEach(([d,ch])=>ch.forEach((h,j)=>{ if(h) MONTHS[k][a.u].days[d][j].h=h; }));
       else extra.push(a);
     }));
+    const notasRep={}; UL.forEach(u=>{ notasRep[u]=(MONTHS[k][u].notes||[]).slice(); });
     for(const u of UL) Object.assign(MONTHS[k], await gsj('adminPutMonth',PIN,k,u,MONTHS[k][u].days,false));
+    for(const u of UL) if(notasRep[u].length) try{ Object.assign(MONTHS[k], await gsj('adminSaveNotes',PIN,k,u,notasRep[u])); }catch(e){}
     for(const a of extra){ try{ Object.assign(MONTHS[a.k], await gsj('adminPutDays',PIN,a.k,a.u,a.changes)); }catch(e){} }
     ADMIN=Object.assign(ADMIN, await gsj('login',PIN));
-    S.editYm=k; render(); toast(`${monthName(k)} creado en borrador`);
+    S.editYm=k; render(); toast(`${monthName(k)} creado en borrador${nRep?` · ${nRep} ${plural(nRep,'reemplazo visado aplicado','reemplazos visados aplicados')}`:''}`);
   }catch(e){ delete MONTHS[k]; toast('No se creó: '+errMsg(e), true); render(); }
 }
 async function publicar(k){
