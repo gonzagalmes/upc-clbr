@@ -22,7 +22,7 @@ html{background:var(--bg)} .band.hd{padding-top:calc(env(safe-area-inset-top) + 
 /* Si algo falla al arrancar, mostrarlo en pantalla (para diagnóstico) */
 window.__bootErr=function(msg){ try{ var v=document.getElementById('view'); var t='⚠️ Error al iniciar: '+msg; if(v){ v.innerHTML='<div style="background:#fff;border:2px solid #E5484D;border-radius:12px;padding:16px;font:14px system-ui;color:#151B23;word-break:break-word">'+t.replace(/</g,'&lt;')+'<br><br>Mándale una captura de esto a quien administra la app.</div>'; } else { document.title=t; } }catch(e){} };
 window.addEventListener('error',function(e){ window.__bootErr((e.message||'error')+' (línea '+(e.lineno||'?')+', col '+(e.colno||'?')+')'); });
-window.addEventListener('unhandledrejection',function(e){ window.__bootErr('promesa: '+((e.reason&&e.reason.message)||e.reason)); });
+window.addEventListener('unhandledrejection',function(e){ var m=String((e.reason&&e.reason.message)||e.reason||''); if(/transition/i.test(m)||(e.reason&&e.reason.name==='AbortError')) return; window.__bootErr('promesa: '+((e.reason&&e.reason.message)||e.reason)); });
 setTimeout(function(){ if(!window.__appStarted) window.__bootErr('el código principal no arrancó en 20 s'); },20000);
 </script>
 <script>
@@ -1833,7 +1833,9 @@ function cpHtml(b,x,u,i,src,dd,hasS){
   return b.m.map(p=>`<${tg} class="cp${p.n===S.me?' yo':''}${b.e==='celeste'?' cel':''}"${at}>${sx}${avHtml(p.n)}<span class="nm">${esc(p.n)}</span>${p.h&&hshort(p.h)!==hshort(b.h)?`<span class="ph">${esc(hshort(p.h))}</span>`:''}${tag}</${tg}>`).join('');
 }
 // transición suave (si el navegador la soporta)
-function trans(fn, dir){ if(document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches){ document.documentElement.dataset.vt=dir||''; return document.startViewTransition(()=>fn()); } return fn(); }
+function trans(fn, dir){ if(document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches){ document.documentElement.dataset.vt=dir||'';
+    let r; const t=document.startViewTransition(()=>{ r=Promise.resolve().then(fn); return Promise.race([r.catch(()=>{}), new Promise(ok=>setTimeout(ok,300))]); });
+    [t.ready,t.finished,t.updateCallbackDone].forEach(p=>p&&p.catch&&p.catch(()=>{})); return t.updateCallbackDone.then(()=>r,()=>r); } return fn(); }
 // ¿Quién está? — las 3 unidades de un día
 function bloquesDia(u,i){
   const k=i.slice(0,7), d=String(+i.slice(8));
