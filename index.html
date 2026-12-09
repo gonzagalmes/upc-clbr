@@ -1306,7 +1306,7 @@ main#view{position:relative; z-index:1}
 
 <script>
 window.__appStarted=true;
-const APP_V='4.24.0';
+const APP_V='4.24.1';
 
 // ================= memoria en la planilla (v4.6) =================
 // En el iPhone, Safari borra la memoria del navegador de la app al cerrarse (la app vive dentro de un marco de Google).
@@ -1995,6 +1995,9 @@ function misReemplazos(k, who, L0){
       if(n.a!=null){ if(L0.some(x=>x.i===i&&x.u===u&&x.a<n.z&&n.a<x.z)) return; }
       else if(L0.some(x=>x.i===i&&x.u===u)) return;
       const q=((INIT&&INIT.medicos)||[]).find(m=>esYo(n.quien, m.n));
+      // renglón viejo: solo vale si esa persona está en el calendario ese día, en ese horario
+      const esta=(M.days[String(n.d)]||[]).some(b=>(b.m||[]).some(y=>{ if(!esYo(n.quien, y.n)) return false; if(n.a==null) return true; const h=hrs(y.h||b.h); return h && h[0]<n.z && n.a<h[1]; }));
+      if(!esta) return;
       const A=dayNum(i)*24+(n.a||0);
       out.push({rep:true, i, u, a:n.a, z:n.z, fin:n.z!=null?n.z%24:null, horas:n.a!=null?n.z-n.a:0, quien:q?q.n:n.quien, past:A+(n.a!=null?n.z-n.a:12)<=nowAbs}); }); });
   return out.sort((p,q)=>p.i.localeCompare(q.i)||(p.a||0)-(q.a||0));
@@ -2060,8 +2063,8 @@ async function renderMine(){
   const calcta=`<button class="calcta" id="calGo"><span class="ce">${si('calp')}</span><span><b>Agregar mis turnos a mi calendario</b><small>iPhone o Google: se actualizan solos</small></span><span class="ca">${si('right')}</span></button>`;
   const REP=misReemplazos(k,S.me,L0); L.forEach(x=>{ x.porQ=porQuien(k,x,S.me); });
   { const nowA=dayNum(todayIso())*24+new Date().getHours();
-    VAC.forEach(e=>{ const r=REP.find(x=>x.i===e.i&&x.u===e.u&&(x.a==null||(e.a<x.z&&x.a<e.z)));
-      if(r){ Object.assign(r,{vac:true,a:e.a,z:e.z,fin:e.z%24,horas:e.z-e.a}); return; }
+    VAC.forEach(e=>{ const ov=x=>!x.vac&&x.i===e.i&&x.u===e.u&&(x.a==null||(e.a<x.z&&x.a<e.z));
+      for(let j=REP.length-1;j>=0;j--) if(ov(REP[j])) REP.splice(j,1);
       REP.push({rep:true,vac:true,i:e.i,u:e.u,a:e.a,z:e.z,fin:e.z%24,horas:e.z-e.a,quien:(e.q||'').split(' / ')[0],past:dayNum(e.i)*24+e.z<=nowA}); }); }
   const filas=[...L.map((x,j)=>({x,j})), ...REP.map(x=>({x,j:-1}))].sort((p,q)=>p.x.i.localeCompare(q.x.i)||(p.x.a||0)-(q.x.a||0));
   const mesT=monthName(k).replace(/^./,c=>c.toUpperCase());
