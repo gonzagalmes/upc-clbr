@@ -1049,6 +1049,10 @@ button.cp{cursor:pointer}
 .calcta .ca{color:var(--dim2); font-size:0} .calcta .ca .si{width:18px; height:18px}
 .swh{font-size:12px; font-weight:600; color:var(--dim); text-transform:none; letter-spacing:0}
 .mlist{padding:0; overflow:hidden}
+#updPill{position:fixed; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top) + 8px); z-index:60; background:var(--card,#fff); color:var(--dim); border:1px solid var(--line); border-radius:20px; padding:5px 12px 5px 10px; font-size:12.5px; font-weight:650; display:flex; align-items:center; gap:7px; box-shadow:0 4px 14px rgba(0,0,0,.12)}
+#updPill span{width:10px; height:10px; border-radius:50%; border:2px solid var(--acc); border-right-color:transparent; animation:updg .8s linear infinite} @keyframes updg{to{transform:rotate(360deg)}}
+.vest{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px} .vest button{border:1.5px solid var(--line); background:none; border-radius:14px; padding:10px 12px; text-align:left; color:var(--fg); cursor:pointer} .vest button b{display:block; font-size:14px} .vest button small{display:block; color:var(--dim); font-size:12px; margin-top:2px} .vest button.on{border-color:var(--acc); background:color-mix(in srgb,var(--acc) 9%,transparent)}
+label.vacf{cursor:pointer} label.vacf input{width:20px; height:20px; flex:none} .f1{display:block; font-size:13px; color:var(--dim); font-weight:600} .f1 select{display:block; width:100%; margin-top:4px}
 .vacbar{display:flex; align-items:center; gap:10px; margin:-2px 6px 10px} .vacbar span{font-size:12.5px; color:var(--dim); line-height:1.3} .vacbar .btn{white-space:nowrap; flex:none}
 .sw.rep.vac .swf{background:color-mix(in srgb,#0EA5E9 9%,transparent)} .sw.rep.vac .bd b{color:var(--fg)} .sw.rep.vac .dt b{color:var(--fg)} .tag.vacs{background:rgba(14,165,233,.16); color:#0369A1}
 .vacl{display:flex; flex-direction:column; gap:6px} .vacf{display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--line); border-radius:12px} .vacf>div{flex:1; min-width:0} .vacf small{display:block; color:var(--dim); font-size:12.5px; margin-top:2px} .vacf.on{border-color:#0EA5E9; background:color-mix(in srgb,#0EA5E9 8%,transparent)}
@@ -1306,7 +1310,7 @@ main#view{position:relative; z-index:1}
 
 <script>
 window.__appStarted=true;
-const APP_V='4.24.1';
+const APP_V='4.25.0';
 
 // ================= memoria en la planilla (v4.6) =================
 // En el iPhone, Safari borra la memoria del navegador de la app al cerrarse (la app vive dentro de un marco de Google).
@@ -1356,8 +1360,10 @@ const $ = s=>document.querySelector(s);
 function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 // llamadas al servidor: si Google no contesta en 60 s, se corta con un error claro (antes quedaba "Cargando…" para siempre)
 const GS_PEND=new Map(); let GS_ID=0;
+const TIEMPOS={}, T0=Date.now(), BOOTT={};
+function tiemposRes(){ const o={b:BOOTT, c:(navigator.connection&&navigator.connection.effectiveType)||''}; Object.entries(TIEMPOS).forEach(([k,L])=>{ o[k]=[Math.round(L.reduce((a,b)=>a+b,0)/L.length), Math.max(...L), L.length]; }); return o; }
 function gs(fn,...args){ return new Promise((res,rej)=>{ const id=++GS_ID; GS_PEND.set(id,{fn,t:Date.now()});
-  const fin=f=>v=>{ if(!GS_PEND.has(id)) return; GS_PEND.delete(id); clearTimeout(to); f(v); };
+  const fin=f=>v=>{ if(!GS_PEND.has(id)) return; const t=GS_PEND.get(id); GS_PEND.delete(id); clearTimeout(to); try{ const L=(TIEMPOS[fn]=TIEMPOS[fn]||[]); L.push(Date.now()-t.t); if(L.length>20) L.shift(); }catch(e){} f(v); };
   const to=setTimeout(fin(rej).bind(null,new Error(`el servidor no respondió a "${fn}" en 60 s`)),60000);
   google.script.run.withSuccessHandler(fin(res)).withFailureHandler(fin(e=>{ if(/^(Error: )?PIN:/.test(String((e&&e.message)||e)) && window.UPC_PWA && !PIN_FONDO.includes(fn)) pinPedir().then(()=>gs(fn,...args).then(res,rej), rej); else rej(e); }))[fn](...args); }); }
 const PIN_FONDO=['misComunicados','comLeido','getMemo','setMemo','misAvisos','getMiDisp','getCuo','pushRegistrar','avisoVisto'];   // llamadas de fondo: no abren la ventana del PIN
@@ -2037,6 +2043,40 @@ async function vacModal(n, k, jefe){
     M.querySelectorAll('[data-vm]').forEach(b=>b.onclick=()=>{ if(b.dataset.vm) vacModal(n,b.dataset.vm,jefe); });
     M.querySelectorAll('[data-vn]').forEach(b=>b.onclick=()=>vacModal(b.dataset.vn,k,jefe)); };
   pintar();
+}
+// ---------- 📦 varios turnos a disposición con un solo aviso (v4.25) ----------
+async function variosModal(n, sel, est){
+  sel=sel||new Set(); est=est||'rojo';
+  const meds=porApellido(((ADMIN&&ADMIN.medicos)||INIT.medicos).filter(m=>m.on!==false).map(m=>m.n));
+  const ks=[INIT.ymNow, ymAdd(INIT.ymNow,1), ymAdd(INIT.ymNow,2)].filter(k=>['uci','utia','utib'].some(u=>(idxNow()[u]||[]).includes(k)));
+  openModal(`<h3>📦 Poner turnos a disposición</h3><div class="loading">Cargando turnos…</div>`);
+  await Promise.all(ks.map(k=>loadMonth(k).catch(()=>{})));
+  const hoy=todayIso(), L=[];
+  if(n) ks.forEach(k=>['uci','utia','utib'].forEach(u=>{ const M=MONTHS[k]&&MONTHS[k][u]; if(!M) return;
+    Object.keys(M.days||{}).forEach(d=>{ const i=isoOf(k,d); if(i<hoy) return; (M.days[d]||[]).forEach((b,x)=>{ if((b.m||[]).some(p=>p.n===n)) L.push({k,u,d,x,i,b,pub:M.estado==='publicado'}); }); }); }));
+  L.sort((a,b)=>a.i.localeCompare(b.i)||UL.indexOf(a.u)-UL.indexOf(b.u)||(hrs(a.b.h)||[0])[0]-(hrs(b.b.h)||[0])[0]);
+  const key=r=>`${r.k}|${r.u}|${r.d}|${r.x}`, nSel=L.filter(r=>sel.has(key(r))).length;
+  openModal(`<h3>📦 Poner turnos a disposición</h3>
+    <p class="hint" style="margin:0 0 10px">Eliges varios turnos de un médico y sale <b>un solo aviso</b> a todos con la lista.</p>
+    <label class="fl">Médico<select id="vMed"><option value="">— elegir —</option>${meds.map(m=>`<option value="${esc(m)}" ${m===n?'selected':''}>${esc(apeNom(m))}</option>`).join('')}</select></label>
+    <div class="vest"><button data-est="rojo" class="${est==='rojo'?'on':''}"><b>🔴 Por cubrir</b><small>No puede hacerlo: sale del turno</small></button><button data-est="celeste" class="${est==='celeste'?'on':''}"><b>🔵 Busca reemplazo</b><small>Prefiere que lo reemplacen, pero podría hacerlo</small></button></div>
+    ${n?(L.length?`<div class="vacl" style="margin-top:10px">${L.map(r=>{ const on=sel.has(key(r)), e=r.b.e; return `<label class="vacf${on?' on':''}"><input type="checkbox" data-vk="${esc(key(r))}" ${on?'checked':''}><div><b>${fmtD(r.i)} · ${UNITS[r.u]}${r.b.s?' '+esc(r.b.s):''}</b><small>${esc(r.b.h)} h${e==='rojo'?' · ya por cubrir':e==='celeste'?' · ya busca reemplazo':''}${r.pub?'':' · borrador'}</small></div></label>`; }).join('')}</div>`
+      :'<div class="empty">No tiene turnos desde hoy en los meses cargados.</div>'):''}
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="vAv" checked> Avisar a todos con un solo aviso al celular</label>
+    <div class="mrow"><button class="btn" id="mX">Cancelar</button><button class="btn pri" id="vGo" ${nSel?'':'disabled'}>Aplicar (${nSel})</button></div>`);
+  $('#mX').onclick=closeModal;
+  $('#vMed').onchange=e=>variosModal(e.target.value, new Set(), est);
+  document.querySelectorAll('[data-est]').forEach(b=>b.onclick=()=>variosModal(n, sel, b.dataset.est));
+  document.querySelectorAll('[data-vk]').forEach(c=>c.onchange=()=>{ c.checked?sel.add(c.dataset.vk):sel.delete(c.dataset.vk); variosModal(n, sel, est); });
+  $('#vGo').onclick=async()=>{ const it=L.filter(r=>sel.has(key(r))), b=$('#vGo'); b.disabled=true; b.textContent='Aplicando…';
+    try{ const r=await gsj('adminDisponer', PIN, it.map(z=>({ym:z.k,u:z.u,d:z.d,x:z.x})), est, $('#vAv').checked);
+      (r.months||[]).forEach(o=>{ MONTHS[o.ym]=o.m; }); if(r.pend) INIT.pend=r.pend;
+      const gr=[...new Set(it.map(z=>z.u==='uci'?'uci':'uti'))];
+      openModal(`<h3>✅ Listo</h3><p>${r.n} ${plural(r.n,'turno','turnos')} de ${esc(nom(n))} ${est==='rojo'?'quedaron <b>por cubrir</b>':'quedaron en <b>busca reemplazo</b>'}.${$('#vAv')?'':''}</p>
+        <p class="hint">${r.env?`📲 Aviso enviado a ${r.env} ${plural(r.env,'celular','celulares')} (a ti también).`:'Sin aviso al celular (no se pidió, o el mes es borrador).'}</p>
+        <div class="mrow" style="flex-wrap:wrap">${gr.map(g=>`<button class="btn wa wai" data-grp2="${g}">${WA_SVG}<span>Avisar grupo ${g==='uci'?'UCI':'UTI'}</span></button>`).join('')}<button class="btn" id="mX">Cerrar</button></div>`);
+      $('#mX').onclick=()=>{ closeModal(); render(); }; document.querySelectorAll('[data-grp2]').forEach(x=>x.onclick=()=>avisarGrupo(x.dataset.grp2));
+    }catch(e){ toast(errMsg(e),true); b.disabled=false; b.textContent=`Aplicar (${nSel})`; } };
 }
 async function renderMine(){
   if(!S.me){ $('#view').innerHTML=`<div class="card empty">Elige tu nombre arriba, en "Soy", para ver tus turnos.<br><br><button class="btn pri" id="pk">Elegir mi nombre</button></div>`; $('#pk').onclick=()=>pickName(()=>render()); return; }
@@ -2875,7 +2915,7 @@ function asadoExtraModal(n, medico){
 // Cada vez que alguien abre la app con su nombre elegido se cuenta un ingreso (máx. 1 cada 30 min por equipo).
 function modoApp(){ if(!window.UPC_PWA) return 'google'; try{ return (matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'app':'web'; }catch(e){ return 'web'; } }
 function permAvisos(){ try{ return ('Notification' in window)?Notification.permission:'na'; }catch(e){ return 'na'; } }
-function pingUso(){ if(!S.me) return; const md=modoApp(), av=permAvisos(); try{ const k='upc-ping', v=(localStorage.getItem(k)||'').split('|'); if(v[0]===S.me && v[2]===md+av && Date.now()-(+v[1]||0)<30*60e3) return; localStorage.setItem(k,S.me+'|'+Date.now()+'|'+md+av); }catch(e){} try{ gs('ping',S.me,md,av).catch(()=>{}); }catch(e){} }
+function pingUso(){ if(!S.me) return; const md=modoApp(), av=permAvisos(); try{ const k='upc-ping', v=(localStorage.getItem(k)||'').split('|'); if(v[0]===S.me && v[2]===md+av && Date.now()-(+v[1]||0)<30*60e3) return; localStorage.setItem(k,S.me+'|'+Date.now()+'|'+md+av); }catch(e){} try{ gs('ping',S.me,md,av,tiemposRes()).catch(()=>{}); }catch(e){} }
 function usoFilas(){ const D=S.uso||{}, hoy=todayIso(); return ((ADMIN&&ADMIN.medicos)||INIT.medicos).filter(m=>m.on!==false).map(m=>{ const r=D[m.n]||{u:'',t:0,d:{}}, sum=n=>{ let s=0; for(let k=0;k<n;k++) s+=r.d[addDays(hoy,-k)]||0; return s; };
   return {n:m.n, nom:nom(m.n), u:r.u, t:r.t, d:r.d||{}, m:r.m||'', av:r.av||'', disp:r.disp||0, s7:sum(7), s30:sum(30), dias:r.u?dayNum(hoy)-dayNum(r.u.slice(0,10)):9999}; }); }
 const APP_PUB='https://gonzagalmes.github.io/upc-clbr/';
@@ -3435,7 +3475,8 @@ function decoAnimar(T){
   const cx=cv.getContext('2d'), D=DECO={cv,raf:0,P:[],B:[],t:0,size:null};
   let W=0,H=0; const size=()=>{ const dpr=Math.min(2,devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; cx.setTransform(dpr,0,0,dpr,0,0); };
   D.size=size; size(); addEventListener('resize',size);
-  const N=Math.round(Math.min(90, Math.max(32, W*H/15000)) * (T.fx==='emoji'||T.fx==='sube'?.45:T.fx==='fuegos'?.8:T.fx==='petalos'?.6:T.fx==='nieve'?3.4:T.fx==='confeti'?1.9:1));
+  const lento=((navigator.hardwareConcurrency||8)<=4)||((navigator.deviceMemory||8)<=3);
+  const N=Math.round((lento?.35:1) * Math.min(90, Math.max(32, W*H/15000)) * (T.fx==='emoji'||T.fx==='sube'?.45:T.fx==='fuegos'?.8:T.fx==='petalos'?.6:T.fx==='nieve'?3.4:T.fx==='confeti'?1.9:1));
   const R=(a,b)=>a+Math.random()*(b-a), pick=L=>L[Math.floor(Math.random()*L.length)];
   const nuevo=(arriba)=>{ const p={x:R(0,W), y:arriba?R(-H*.3,0):R(0,H), s:R(.6,1.4), ph:R(0,6.28), r:R(0,6.28), vr:R(-.04,.04)};
     if(T.fx==='nieve'){ p.L=Math.random()<.45?0:Math.random()<.6?1:2;   // 0 fondo (chico, lento, tenue) · 1 medio · 2 adelante (grande)
@@ -4124,7 +4165,7 @@ const TICON={
   rep:'<circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M2 20c0-3 2.2-5 5-5s5 2 5 5M12 20c0-3 2.2-5 5-5s5 2 5 5"/>',
   disp:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M9 15l2 2 4-4"/>'
 };
-const TEMO={vac:'🏖️',com:'📣',buz:'💬',asado:'🔥',uso:'👀',ic:'📞',hrs:'📊',cum:'🎂',sem:'🔁',mes:'📅',finde:'🔔',cuo:'💰',eq:'⚖️',fest:'⭐',nav:'🎄',rot:'🔄',log:'📜',auto:'💾',rep:'👥',disp:'🗓️',prem:'🏆'};
+const TEMO={varios:'📦',vac:'🏖️',com:'📣',buz:'💬',asado:'🔥',uso:'👀',ic:'📞',hrs:'📊',cum:'🎂',sem:'🔁',mes:'📅',finde:'🔔',cuo:'💰',eq:'⚖️',fest:'⭐',nav:'🎄',rot:'🔄',log:'📜',auto:'💾',rep:'👥',disp:'🗓️',prem:'🏆'};
 function toolTiles(k,W,drafts){
   const jefe=ADMIN.role==='jefe', G=[[],[]];
   const t=(g,id,tit,sub,cls,bang)=>G[g].push(`<button class="tool" data-tool="${id}"><span class="ti" aria-hidden="true">${TEMO[id]||'🔧'}</span><span class="tt"><b>${tit}${bang?BANG:''}</b><span class="${cls||''}">${sub}</span></span></button>`);
@@ -4132,6 +4173,7 @@ function toolTiles(k,W,drafts){
   const BG=jefe?bangsJefe():{};
   if(jefe) t(0,'mes','Mes nuevo', BG.mes?`Falta publicar ${MESES[+ymAdd(INIT.ymNow,1).slice(5)-1]}`:drafts.length?`${drafts.map(x=>MESES[+x.slice(5)-1]).join(', ')} en borrador`:'Crear el próximo mes', (BG.mes||drafts.length)?'warn':'', BG.mes);
   if(jefe){ let nA=0; try{ nA=agruparPend((INIT.pend||[]).filter(p=>pendIso(p)>=todayIso())).filter(g=>g.ps.some(p=>(p.p||[]).length)).length; }catch(e){}
+    t(1,'varios','Poner turnos a disposición','Varios turnos de un médico con un solo aviso');
     t(0,'rep','Asignar turnos', BG.rep?`${anotNuevos().length} ${anotNuevos().length>1?'anotados nuevos':'anotado nuevo'}`:nA?`${nA} ${nA>1?'turnos con anotados':'turno con anotados'}`:'Propuesta de reparto justo', nA?'warn':'', BG.rep); }
   t(0,'finde','Recordatorio del finde', BG.finde?`Falta avisar · ${fmtD(W.sat)} y ${fmtD(W.sun)}`:`${fmtD(W.sat)} y ${fmtD(W.sun)}`, BG.finde?'warn':'', BG.finde);
   if(jefe){ const WK=(S.adm||{}).WK; let nR=0, nN=0; try{ nR=WK.runs.length; nN=semNuevos(WK).length; }catch(e){}
@@ -4161,7 +4203,7 @@ function toolTiles(k,W,drafts){
     t(0,'disp','Disponibilidad', nN?`${nN} ${nN>1?'cambios nuevos':'cambio nuevo'} · ${txt}`:txt, nN?'warn':'', BG.disp); }
   // v5: grupos que se despliegan (Mes y turnos · Comunicación · Médicos · Plata y eventos)
   const all=[...G[0],...G[1]], id=x=>(x.match(/data-tool="(\w+)"/)||[])[1];
-  const GR=[['mes','Mes y turnos','cal','var(--acc)',['mes','rep','disp','eq','fest','nav','rot','hrs','log']],['com','Comunicación','chat','#A855F7',['com','buz','finde','sem','auto']],['med','Médicos','users','#12A594',['pins','uso','vac','cum','ic']],['plata','Plata y eventos','coin','#16A34A',['cuo','asado','prem']]];
+  const GR=[['mes','Mes y turnos','cal','var(--acc)',['mes','rep','varios','disp','eq','fest','nav','rot','hrs','log']],['com','Comunicación','chat','#A855F7',['com','buz','finde','sem','auto']],['med','Médicos','users','#12A594',['pins','uso','vac','cum','ic']],['plata','Plata y eventos','coin','#16A34A',['cuo','asado','prem']]];
   const usados=new Set(GR.flatMap(g=>g[4])); const resto=all.filter(x=>!usados.has(id(x))); if(resto.length) GR[0][4].push(...resto.map(id));
   if(!S.tgOpen){ S.tgOpen={}; GR.forEach(g=>{ if(all.some(x=>g[4].includes(id(x))&&x.includes('class="bang"'))) S.tgOpen[g[0]]=1; }); if(!Object.keys(S.tgOpen).length) S.tgOpen.mes=1; }
   return GR.map(([gk,tit,ic,c,ids])=>{ const L=ids.map(t=>all.find(x=>id(x)===t)).filter(Boolean); if(!L.length) return ''; const op=!!S.tgOpen[gk], bang=L.some(x=>x.includes('class="bang"'));
@@ -4174,6 +4216,7 @@ function abrirTool(id){
   if(id==='prem') return premiosModal();
   if(id==='log') return verRegistro();
   if(id==='uso') return usoModal();
+  if(id==='varios') return variosModal();
   if(id==='vac') return vacModal((INIT.contr||[])[0], INIT.ymNow, true);
   if(id==='com') return comModal();
   if(id==='buz') return buzModal();
@@ -5208,23 +5251,31 @@ async function refrescar(manual){
 setInterval(()=>refrescar(false), 300000);   // cada 5 min (además, al volver a la app)
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) refrescar(false); });
 
+function updPill(on){ let el=$('#updPill'); if(!on){ if(el) el.remove(); return; } if(el) return; el=document.createElement('div'); el.id='updPill'; el.innerHTML='<span></span>Actualizando…'; document.body.appendChild(el); }
 async function boot(){
   const slow=setTimeout(()=>{ if(!INIT) $('#view').innerHTML='<div class="card empty">Está tardando más de lo normal… Si sigues viendo esto, recarga la página o prueba desde el celular con datos móviles (algunas redes bloquean Google).<br><br><button class="btn pri" onclick="location.reload()">Recargar</button></div>'; }, 25000);
+  let cache=null, decoOk=false; try{ cache=JSON.parse(localStorage.getItem('upc-cache')||'null'); }catch(e){}
+  if(cache && cache.v===APP_V && cache.INIT && Date.now()-cache.t<14*864e5){
+    try{ INIT=cache.INIT; Object.entries(INIT.months||{}).forEach(([k,v])=>{ MONTHS[k]=v; }); clearTimeout(slow); fillWho(); try{ decoIniciar(); decoOk=true; }catch(e){}
+      updPill(true); await render(); BOOTT.cache=Date.now()-T0; }catch(e){ console.warn('cache',e); }
+  }
   try{
-    INIT=await gsj('getInit'); clearTimeout(slow);
+    INIT=await gsj('getInit'); clearTimeout(slow); BOOTT.init=Date.now()-T0;
+    try{ localStorage.setItem('upc-cache', JSON.stringify({v:APP_V, t:Date.now(), INIT})); }catch(e){ try{ localStorage.removeItem('upc-cache'); }catch(_){} }
     Object.entries(INIT.months).forEach(([k,v])=>{ MONTHS[k]=v; });
     if(!S.me){ const y=await leerUrlYo(); if(y && INIT.medicos.some(m=>m.n===y)){ S.me=y; try{ localStorage.setItem('upc-soy',y); }catch(e){} } }
     else urlYo(S.me);
     fillWho();
-    try{ decoIniciar(); }catch(e){ console.warn('deco',e); }
+    if(!decoOk) try{ decoIniciar(); }catch(e){ console.warn('deco',e); }
+    await render(); BOOTT.primera=BOOTT.primera||Date.now()-T0;
     const memoP=memoCargar(S.me);
     const avP=S.me?Promise.race([gsj('misAvisos',S.me).catch(()=>[]), new Promise(r=>setTimeout(()=>r([]),5000))]):Promise.resolve([]);
     const comP=S.me?Promise.race([gsj('misComunicados',S.me).catch(()=>[]), new Promise(r=>setTimeout(()=>r([]),5000))]):Promise.resolve([]);
     $('#foot').textContent=`UPC CLBR · versión ${APP_V}`+(INIT.v===APP_V?'':` · ⚠️ Index.html y Code.gs no coinciden (servidor ${INIT.v||'anterior a 2.7'}): pega los dos de la misma versión e implementa de nuevo`);
-    await cargarMiDisp(); await memoP; S.avisos=await avP; S.coms=await comP;
+    await Promise.all([cargarMiDisp().catch(()=>{}), memoP]); S.avisos=await avP; S.coms=await comP;
     let pin=leerPin();
     if(pin){ try{ ADMIN=await gsj('login',pin); PIN=pin; Object.keys(MONTHS).forEach(k=>delete MONTHS[k]); INIT.festivos=Object.fromEntries(ADMIN.festAll.filter(f=>f.on).map(f=>[f.f,f.n])); await preloadNow(); }catch(e){ ADMIN=null; PIN=null; } }
-    render();
+    await render(); updPill(false); BOOTT.lista=Date.now()-T0;
     preloadNow();
     setTimeout(()=>avisoCuota(),600);
     setTimeout(()=>{ try{ pushIniciar(); }catch(e){} },3500);
@@ -5237,6 +5288,7 @@ async function boot(){
     let skip=false; try{ skip=!!localStorage.getItem('upc-soy-skip'); }catch(e){}
     if(!S.me && !skip) pickName();
   }catch(e){
+    updPill(false); if(cache && INIT){ toast('Sin conexión: muestro lo último guardado',true); return; }
     $('#view').innerHTML=`<div class="card empty">No se pudieron cargar los turnos: ${esc(errMsg(e))}<br><br><button class="btn pri" onclick="location.reload()">Reintentar</button></div>`;
   }
 }
