@@ -1067,7 +1067,7 @@ button.cp{cursor:pointer}
 .fscroll{flex:none; overflow-x:auto} .fesc td,.fesc th{text-align:center; padding:5px 6px; white-space:nowrap} .fesc td:first-child{text-align:left; white-space:normal; min-width:110px; font-weight:650}
 .ecard{border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin:8px 0} .ecard summary{cursor:pointer; list-style:none} .ecard summary b{display:block; font-size:15px} .ecard summary small{color:var(--dim); font-size:12.5px}
 .erow{display:grid; grid-template-columns:96px 1fr; gap:8px; padding:7px 0; border-top:1px solid var(--line); font-size:13.5px} .erow:first-of-type{border-top:0} .erow>b{font-size:12.5px; color:var(--dim)} .erow span{display:block; margin-bottom:2px} .erow em{display:block; font-style:normal; font-weight:700; color:var(--acc)} .erow>div:only-child{grid-column:1/-1}
-.fol{font-size:13.5px; padding-left:20px; margin:10px 0}
+.fol{font-size:13.5px; padding-left:20px; margin:10px 0} .fexc{border:2px solid #DC2626; background:rgba(220,38,38,.08); border-radius:12px; padding:10px 12px; margin:8px 0 4px; font-size:13.5px} .fexc>b{display:block; color:#DC2626; font-size:14.5px; letter-spacing:.03em; margin-bottom:3px} .fexc span{display:block; margin-top:2px} .fextra{font-style:normal; font-size:10.5px; font-weight:700; color:#7C3AED; background:rgba(124,58,237,.12); border-radius:8px; padding:1px 6px; vertical-align:2px}
 .frango ul{margin:4px 0 0; padding-left:18px} .frango li{margin:2px 0}
 .modal.fsheet{max-width:640px; height:calc(100dvh - env(safe-area-inset-top) - 10px); max-height:none; padding-top:0} @media (min-width:761px){ .modal.fsheet{height:90vh} }
 .fhead{position:sticky; top:0; z-index:3; background:var(--surface); margin:0 -18px; padding:14px 18px 4px; flex:none} :root[data-theme="dark"] .fhead{background:#1A1F27} .fhrow{display:flex; align-items:center; justify-content:space-between} .fhrow h3{margin:0} .fhead .ftabs{margin-top:10px}
@@ -2141,7 +2141,13 @@ const FARMA=[
 ];
 const DIL_T={SF:'SF 0,9 %',SG:'SG 5 %',puro:'Sin diluir',lista:'Lista para usar'};
 const ELEC=[
- {n:'Cloruro de potasio 10 % (KCl)',pres:'Ampolla 1 g/10 ml (13,4 mEq K⁺)',sol:'Agua para inyectables, SF, SG 5 %',vvp:['3 g/500 ml (0,08 mEq/ml) · la más concentrada tolerable','3 g/1000 ml'],vvpV:'6,7–10 mEq/h · en 4–6 h',cvc:['3 g/100 ml (0,4 mEq/ml)','1,5 g/50 ml lista para usar (en 1 h)'],cvcV:'20–40 mEq/h · en 1–2 h'},
+ {n:'Cloruro de potasio 10 % (KCl)',pres:'1 ampolla (10 ml) = 1 g de KCl = 13,4 mEq de K⁺',sol:'Agua para inyectables, SF, SG 5 %',star:1,
+  alerta:'Por VVP importa la velocidad y también la concentración.',
+  vvp:['Habitual: hasta 40 mEq/l → 3 g (3 ampollas) por litro, ej. 3 g/1000 ml','Casos muy especiales: hasta 60 mEq/l (≈ 4,5 g por litro), absolutamente vigilado y por vena gruesa'],
+  vvpV:'Máximo 10 mEq/h (≈ 0,75 ampolla por hora). Podría ser 20 mEq/h, pero evitarlo por VVP',
+  cvc:['Habitual: hasta 200 mEq/l → ej. 3 g/200 ml'],
+  cvcV:'20–40 mEq/h · 60 mEq/h solo en casos extremos',
+  exc:['VVP: 3 g/500 ml (80 mEq/l)','CVC: 3 g/100 ml o 1,5 g/50 ml, bolsas listas para usar de farmacia (400 mEq/l)']},
  {n:'Cloruro de sodio 3 % (NaCl)',pres:'Se prepara a partir de NaCl 10 %',sol:'Agua para inyectables',prep:['150 ml de NaCl 10 % hasta 500 ml con agua bidestilada (3 %)','120 ml de NaCl 10 % hasta 500 ml con suero fisiológico (3,08 %)'],vel:['Hiponatremia aguda (BIC, VVP o CVC): 0,5–1 ml/kg/h','TEC: bolo en 10 min · BIC 0,1–1 ml/kg/h']},
  {n:'Fosfato monopotásico 15 % (KH₂PO₄)',pres:'Ampolla 1,5 g/10 ml (11,02 mEq K⁺ y 11,02 mEq H₂PO₄⁻)',sol:'SF, SG 5 %',vvp:['1,5 g/250 ml (0,04 mEq/ml)'],vvpV:'5 mEq/h · en 2 h',cvc:['1,5–3 g/100 ml (0,11–0,22 mEq/ml)'],cvcV:'11–22 mEq/h · 1 ampolla por hora',alerta:'No mezclar con calcio.'},
  {n:'Sulfato de magnesio 25 % (MgSO₄)',pres:'Ampolla 1,25 g/5 ml (10,1 mEq Mg²⁺)',sol:'SF, SG 5 %',vvp:['1,25 g/5 ml sin diluir','1,25–2,5 g/100 ml (0,1–0,2 mEq/ml)'],cvc:['Igual que VVP'],vel:['Asma: 1,25–2,5 g en 15–30 min','Hipomagnesemia: 1,25 g en 10–60 min según severidad','Taquicardia ventricular: bolo 2,5 g','Preeclampsia y eclampsia: ver Protocolos → Sulfato de magnesio en obstetricia']},
@@ -2188,9 +2194,9 @@ function farmaLista(){
 function farmaItems(){
   const q=normTxt(FST.q), L=FARMA.filter(d=>(FST.todo||d.res||q) && (!q||normTxt(d.n).includes(q)));
   const grupos={}; L.forEach(d=>(grupos[d.cat]=grupos[d.cat]||[]).push(d));
-  return `${Object.keys(FCAT).filter(c=>grupos[c]).map(c=>`<details class="fgrp" data-fg="${c}" ${q||FST.abiertos.has(c)?'open':''}><summary class="fcat" style="--c:${FCAT[c][1]}"><b>${FCAT[c][0]}</b>${FCAT[c][2]?`<span>${FCAT[c][2]}</span>`:''}<i>${grupos[c].length}</i></summary>
-      <div class="flist">${grupos[c].map(d=>`<button class="fit" data-fd="${d.id}"><span><b>${esc(d.n)}</b><small>${d.u.map((u,i)=>i?u:`${u}${d.u.length>1?' ⭐':''}`).join(' · ')}</small></span><span class="fres">${esc(d.rs||[...new Set(d.p.map(fPrepTxt))].slice(0,2).join(' · '))}</span>${si('right')}</button>`).join('')}</div></details>`).join('')||'<div class="empty">No encontré ese fármaco.</div>'}
-    ${q?'':`<button class="btn" id="fTodo" style="width:100%;margin-top:10px">${FST.todo?'Ver solo el resumen de la UPC':'📚 Ver farmacoteca completa'}</button>`}`;
+  return `${Object.keys(FCAT).filter(c=>grupos[c]).map(c=>`<details class="fgrp" data-fg="${c}" ${q||FST.abiertos.has(c)||(FST.todo&&grupos[c].some(d=>!d.res))?'open':''}><summary class="fcat" style="--c:${FCAT[c][1]}"><b>${FCAT[c][0]}</b>${FCAT[c][2]?`<span>${FCAT[c][2]}</span>`:''}<i>${grupos[c].length}</i></summary>
+      <div class="flist">${grupos[c].map(d=>`<button class="fit" data-fd="${d.id}"><span><b>${esc(d.n)}${d.res?'':' <i class="fextra">farmacoteca</i>'}</b><small>${d.u.map((u,i)=>i?u:`${u}${d.u.length>1?' ⭐':''}`).join(' · ')}</small></span><span class="fres">${esc(d.rs||[...new Set(d.p.map(fPrepTxt))].slice(0,2).join(' · '))}</span>${si('right')}</button>`).join('')}</div></details>`).join('')||'<div class="empty">No encontré ese fármaco.</div>'}
+    ${q?'':`<button class="btn" id="fTodo" style="width:100%;margin-top:10px">${FST.todo?'Ver solo el resumen de la UPC':`📚 Ver farmacoteca completa (+${FARMA.filter(d=>!d.res).length} fármacos)`}</button>${FST.todo?'':'<p class="fnote">Las preparaciones de la farmacoteca de cada fármaco del resumen ya están adentro de cada uno. Potasio, calcio y magnesio están en Electrolitos.</p>'}`}`;
 }
 function farmaDet(){
   const d=FARMA.find(x=>x.id===FST.d), dils=['SF','SG','puro','lista'].filter(k=>d.p.some(p=>p.dil.includes(k)));
@@ -2233,9 +2239,10 @@ function farmaDet(){
 function farmaElec(){
   const fila=(t,L,v)=>L?`<div class="erow"><b>${t}</b><div>${L.map(x=>`<span>${esc(x)}</span>`).join('')}${v?`<em>${esc(v)}</em>`:''}</div></div>`:'';
   return `<div class="falerta">⚠️ No mezclar calcio (gluconato o cloruro) con fosfatos: precipita.</div>
-    ${ELEC.map(e=>`<details class="ecard"${e.star?' open':''}><summary><b>${esc(e.n)}</b><small>${esc(e.pres)}</small></summary>
+    ${ELEC.map((e,i)=>`<details class="ecard"${i===0?' open':''}><summary><b>${esc(e.n)}</b><small>${esc(e.pres)}</small></summary>
       ${e.alerta?`<div class="falerta">⚠️ ${esc(e.alerta)}</div>`:''}
       ${e.prep?fila('Preparación',e.prep):''}${fila('VVP',e.vvp,e.vvpV)}${fila('CVC',e.cvc,e.cvcV)}${e.vel?fila('Velocidad',e.vel):''}
+      ${e.exc?`<div class="fexc"><b>🚨 EXCEPCIONALMENTE</b><span>Solo con <b>restricción de volumen</b>, bajo <b>monitorización y vigilancia</b>. Es lo más extremo:</span>${e.exc.map(x=>`<span>• ${esc(x)}</span>`).join('')}</div>`:''}
       <div class="erow"><b>Solvente</b><div><span>${esc(e.sol)}</span></div></div></details>`).join('')}
     <p class="hint">Fuente: División de Farmacia Clínica SOCHIMI 2022, adaptado UPC.</p>`;
 }
