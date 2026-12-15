@@ -1049,6 +1049,28 @@ button.cp{cursor:pointer}
 .calcta .ca{color:var(--dim2); font-size:0} .calcta .ca .si{width:18px; height:18px}
 .swh{font-size:12px; font-weight:600; color:var(--dim); text-transform:none; letter-spacing:0}
 .mlist{padding:0; overflow:hidden}
+.ftabs{flex:none; display:flex; gap:6px; overflow-x:auto; margin:0 0 12px; scrollbar-width:none} .ftabs button{flex:none; border:1px solid var(--line); background:none; color:var(--fg); border-radius:20px; padding:7px 12px; font-size:13.5px; font-weight:650; cursor:pointer} .ftabs button.on{background:var(--acc); border-color:var(--acc); color:#fff} .ftabs.sub button{font-size:12.5px; padding:6px 10px}
+.fbus{display:flex; align-items:center; gap:8px; border:1.5px solid var(--line); border-radius:14px; padding:0 12px; margin-bottom:6px} .fbus input{flex:1; border:0; background:none; font-size:16px; padding:11px 0; color:var(--fg); outline:none} .fbus .si{width:18px; height:18px; opacity:.6}
+.fgrp{margin:8px 0} .fcat{display:flex; align-items:center; gap:8px; padding:11px 12px 11px 12px; border:1px solid var(--line); border-left:5px solid var(--c); border-radius:12px; cursor:pointer; list-style:none} .fcat::-webkit-details-marker{display:none} .fcat b{font-size:14.5px} .fcat span{font-size:11.5px; color:var(--dim); font-weight:650} .fcat i{margin-left:auto; font-style:normal; font-size:12px; font-weight:700; color:var(--dim); background:color-mix(in srgb,var(--fg) 7%,transparent); border-radius:10px; padding:1px 8px} .fcat::after{content:'›'; font-size:20px; color:var(--dim); transform:rotate(90deg); transition:transform .15s} .fgrp[open]>.fcat::after{transform:rotate(-90deg)} .fgrp[open]>.flist{margin-top:6px}
+.flist{display:flex; flex-direction:column; border:1px solid var(--line); border-radius:14px; overflow:hidden} .fit{display:flex; align-items:center; gap:10px; padding:11px 12px; background:none; border:0; border-top:1px solid var(--line); text-align:left; color:var(--fg); cursor:pointer} .fit:first-child{border-top:0} .fit>span:first-child{flex:1; min-width:0} .fit b{display:block; font-size:15px} .fit small{color:var(--dim); font-size:12px} .fres{font-size:12px; color:var(--dim); text-align:right; max-width:42%} .fit .si{width:16px; height:16px; opacity:.4}
+.fhd{border-left:5px solid var(--c); padding:2px 0 2px 10px; margin:8px 0 10px} .fhd b{display:block; font-size:21px; font-weight:800} .fhd small{color:var(--dim); font-size:12.5px}
+.frango{background:color-mix(in srgb,var(--acc) 9%,transparent); border-radius:12px; padding:9px 12px; font-size:13.5px; margin-bottom:8px}
+.falerta{background:rgba(245,158,11,.15); color:#92400E; border-radius:12px; padding:9px 12px; font-size:13.5px; font-weight:600; margin:6px 0} html.dark .falerta,[data-theme=dark] .falerta{color:#FCD34D}
+.fpaso{display:flex; align-items:center; gap:8px; font-weight:750; font-size:14px; margin:14px 0 6px} .fpaso span{width:22px; height:22px; border-radius:50%; background:var(--acc); color:#fff; display:grid; place-items:center; font-size:12px}
+.fchips{display:flex; flex-wrap:wrap; gap:6px} .fch{border:1.5px solid var(--line); background:none; color:var(--fg); border-radius:12px; padding:8px 12px; font-size:14px; font-weight:650; cursor:pointer} .fch.on{border-color:var(--acc); background:color-mix(in srgb,var(--acc) 12%,transparent)} .fch.no{text-decoration:line-through; opacity:.45; cursor:not-allowed}
+.fpreps{display:flex; flex-direction:column; gap:6px} .fprep{text-align:left; border:1.5px solid var(--line); background:none; color:var(--fg); border-radius:12px; padding:10px 12px; cursor:pointer} .fprep.on{border-color:var(--acc); background:color-mix(in srgb,var(--acc) 9%,transparent)} .fprep b{font-size:16px; display:block} .fprep span{font-size:12.5px; color:var(--dim)} .fprep small{display:block; font-size:12.5px; margin-top:3px} .fcvc{font-style:normal; color:#DC2626; font-weight:700} .fupc{font-style:normal; color:var(--acc); font-weight:700}
+.fcalc{margin-top:14px; border:1.5px solid var(--acc); border-radius:14px; padding:12px} .fct{font-weight:800; font-size:14.5px; margin-bottom:8px} .fcg{display:grid; grid-template-columns:repeat(auto-fit,minmax(96px,1fr)); gap:8px; margin:8px 0} .fcg label{font-size:12px; color:var(--dim); font-weight:650} .fcg label span{display:flex; align-items:center; border:1.5px solid var(--line); border-radius:10px; margin-top:3px; padding:0 8px} .fcg input{flex:1; min-width:0; border:0; background:none; font-size:18px; font-weight:700; padding:8px 0; color:var(--fg); outline:none} .fcg i{font-style:normal; font-size:11.5px; color:var(--dim)} .fcg label small{display:block; margin-top:3px; font-size:12px; font-weight:700; color:var(--fg); opacity:.7}
+.fnote{font-size:12.5px; color:var(--dim); margin:6px 0}
+.fres2{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0} .fres2>div{border-radius:12px; background:color-mix(in srgb,var(--acc) 9%,transparent); padding:10px} .fres2 small{display:block; font-size:11.5px; color:var(--dim)} .fres2 b{display:block; font-size:18px} .fres2 span{font-size:13px; font-weight:650}
+.fres3{border-radius:12px; background:color-mix(in srgb,#A855F7 12%,transparent); padding:10px 12px; margin:6px 0; font-size:13.5px} .fres3>b{display:block; font-size:15px; margin-bottom:3px}
+.ftab{width:100%; border-collapse:collapse; font-size:13px; margin:4px 0} .ftab th,.ftab td{border:1px solid var(--line); padding:6px 7px; text-align:left} .ftab th{background:color-mix(in srgb,var(--fg) 5%,transparent); font-size:12px} .ftab tr.on td{background:color-mix(in srgb,#A855F7 16%,transparent); font-weight:700}
+.fscroll{flex:none; overflow-x:auto} .fesc td,.fesc th{text-align:center; padding:5px 6px; white-space:nowrap} .fesc td:first-child{text-align:left; white-space:normal; min-width:110px; font-weight:650}
+.ecard{border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin:8px 0} .ecard summary{cursor:pointer; list-style:none} .ecard summary b{display:block; font-size:15px} .ecard summary small{color:var(--dim); font-size:12.5px}
+.erow{display:grid; grid-template-columns:96px 1fr; gap:8px; padding:7px 0; border-top:1px solid var(--line); font-size:13.5px} .erow:first-of-type{border-top:0} .erow>b{font-size:12.5px; color:var(--dim)} .erow span{display:block; margin-bottom:2px} .erow em{display:block; font-style:normal; font-weight:700; color:var(--acc)} .erow>div:only-child{grid-column:1/-1}
+.fol{font-size:13.5px; padding-left:20px; margin:10px 0}
+.frango ul{margin:4px 0 0; padding-left:18px} .frango li{margin:2px 0}
+.modal.fsheet{max-width:640px; height:calc(100dvh - env(safe-area-inset-top) - 10px); max-height:none; padding-top:0} @media (min-width:761px){ .modal.fsheet{height:90vh} }
+.fhead{position:sticky; top:0; z-index:3; background:var(--surface); margin:0 -18px; padding:14px 18px 4px; flex:none} :root[data-theme="dark"] .fhead{background:#1A1F27} .fhrow{display:flex; align-items:center; justify-content:space-between} .fhrow h3{margin:0} .fhead .ftabs{margin-top:10px}
 .asban{flex-wrap:wrap} .asdir{flex-basis:100%; font-size:13px; color:rgba(234,255,243,.78); margin-top:2px} .asdir b{color:#fff}
 .asnav{flex-basis:100%; display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:2px} .asnav .btn{display:flex; align-items:center; justify-content:center; gap:7px; text-decoration:none; font-weight:700} .asnav svg{width:18px; height:18px}
 #updPill{position:fixed; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top) + 8px); z-index:60; background:var(--card,#fff); color:var(--dim); border:1px solid var(--line); border-radius:20px; padding:5px 12px 5px 10px; font-size:12.5px; font-weight:650; display:flex; align-items:center; gap:7px; box-shadow:0 4px 14px rgba(0,0,0,.12)}
@@ -1312,7 +1334,7 @@ main#view{position:relative; z-index:1}
 
 <script>
 window.__appStarted=true;
-const APP_V='4.25.0';
+const APP_V='4.25.1';
 
 // ================= memoria en la planilla (v4.6) =================
 // En el iPhone, Safari borra la memoria del navegador de la app al cerrarse (la app vive dentro de un marco de Google).
@@ -1610,6 +1632,7 @@ function renderIni(){
 
 // ================= REDISEÑO 2026 · etapa 3 =================
 Object.assign(SVG,{ down:'<path d="m6 9.5 6 6 6-6"/>', book:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/>',
+  pill:'<rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="M9.2 8.1l5.6 7.8"/>',
   germ:'<circle cx="12" cy="12" r="4.5"/><path d="M12 3.5v3.5M12 17v3.5M3.5 12H7M17 12h3.5M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',
   phone:'<path d="M5 3.5h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 6.6 6.6l1.4-2.3 4.5 1.8V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.1 1.5 1.5 0 0 1 5 3.5z"/>',
   chat:'<path d="M5 18.5 3.5 21l.5-3.5A8 8 0 1 1 8 19.6z"/>', users:'<circle cx="9" cy="8.5" r="3.3"/><path d="M3 19.5c1-3 3.4-4.6 6-4.6s5 1.6 6 4.6"/><path d="M16 5.5a3.2 3.2 0 0 1 0 6.2M18 14.8c1.4.6 2.4 2 3 4.2"/>',
@@ -2080,6 +2103,222 @@ async function variosModal(n, sel, est){
       $('#mX').onclick=()=>{ closeModal(); render(); }; document.querySelectorAll('[data-grp2]').forEach(x=>x.onclick=()=>avisarGrupo(x.dataset.grp2));
     }catch(e){ toast(errMsg(e),true); b.disabled=false; b.textContent=`Aplicar (${nSel})`; } };
 }
+// ================= 💉 Farmacoteca UPC (v4.26) =================
+// Fuente: Farmacoteca adulto UPC (Excel), resumen de diluciones UPC (foto), Electrolitos UPC (SOCHIMI 2022), hojas UPC de HNF,
+// insulina SC, sulfato de magnesio obstétrico, escalones de sedación y guía de medicamentos por SNG. Validado por la jefatura (15/12/2026).
+// dil: SF · SG · puro (sin diluir) · lista (lista para usar). via: VVP · CVC. est: estabilidad [ambiente, refrigerado].
+const FCAT={vaso:['Vasopresores e inótropos','#E5484D','Vía exclusiva'],vdil:['Vasodilatador','#0E9F9F','Vía exclusiva'],alfa:['Bloqueante alfa','#F59E0B',''],beta:['Betabloqueador','#30A46C',''],anti:['Antiarrítmico','#6B7280',''],ago:['Agonista beta','#F97316',''],diur:['Diurético','#38BDF8',''],sed:['Sedoanalgesia','#EAB308',''],bnm:['Bloqueo neuromuscular','#0EA5E9',''],acoag:['Anticoagulante','#A855F7','Vía exclusiva'],insu:['Hipoglicemiante','#7C3AED','Vía exclusiva'],otro:['Otros','#64748B','']};
+const P_=(c,cu,v,dil,via,x)=>Object.assign({c,cu,v,dil:dil.split(' '),via:via.split(' ')},x||{});
+const FARMA=[
+ {id:'nora',rs:'CVC 4–16 mg/100 ml · VVP 4 mg/250 ml',n:'Noradrenalina',cat:'vaso',res:1,u:['mcg/kg/min'],rango:'Hasta ~1 mcg/kg/min (máximo sugerido)',max:1,p:[P_(4,'mg',100,'SF SG','CVC',{r:1}),P_(8,'mg',100,'SF SG','CVC',{r:1}),P_(16,'mg',100,'SF SG','CVC',{r:1}),P_(4,'mg',250,'SF SG','VVP',{r:1})]},
+ {id:'dobu',rs:'250–500 mg/100 ml',n:'Dobutamina',cat:'vaso',res:1,u:['mcg/kg/min'],rango:'2–20 mcg/kg/min',min:2,max:20,p:[P_(250,'mg',100,'SF SG','VVP CVC',{r:1}),P_(500,'mg',100,'SF SG','VVP CVC')]},
+ {id:'epi',rs:'10–20 mg/100 ml · solo CVC',n:'Epinefrina (adrenalina)',cat:'vaso',res:1,u:['mcg/kg/min'],rango:'0,01–0,5 mcg/kg/min',min:.01,max:.5,p:[P_(10,'mg',100,'SF','CVC',{r:1}),P_(20,'mg',100,'SF','CVC')]},
+ {id:'dopa',rs:'CVC 200–400 mg/100 ml · VVP 200 mg/500 ml',n:'Dopamina',cat:'vaso',res:1,u:['mcg/kg/min'],rango:'2–20 mcg/kg/min',min:2,max:20,p:[P_(200,'mg',100,'SF SG','CVC',{r:1}),P_(400,'mg',100,'SF SG','CVC'),P_(200,'mg',500,'SF SG','VVP CVC',{n:'Por VVP solo si la infusión dura menos de 72 h'})]},
+ {id:'milri',rs:'10–20 mg/100 ml',n:'Milrinona',cat:'vaso',res:1,u:['mcg/kg/min'],rango:'0,125–0,75 mcg/kg/min, sin bolo',min:.125,max:.75,p:[P_(10,'mg',100,'SF SG','VVP CVC'),P_(20,'mg',100,'SF SG','VVP CVC',{r:1}),P_(20,'mg',50,'SF SG','CVC')]},
+ {id:'vaso',rs:'40 U/100 ml · solo CVC',n:'Vasopresina',cat:'vaso',res:1,u:['U/min'],rango:'0,01–0,04 U/min (sin peso)',min:.01,max:.04,p:[P_(40,'U',100,'SF','CVC',{r:1}),P_(100,'U',100,'SF','CVC')]},
+ {id:'levo',rs:'12,5 mg/250 ml',n:'Levosimendán',cat:'vaso',res:1,u:['mcg/kg/min'],rango:'0,05–0,2 mcg/kg/min · 24 h, sin bolo',min:.05,max:.2,p:[P_(12.5,'mg',250,'SG','VVP CVC',{r:1,est:['24 h','24 h']}),P_(12.5,'mg',125,'SG','VVP CVC'),P_(25,'mg',250,'SG','CVC')]},
+ {id:'nitro',rs:'50 mg/250 ml',n:'Nitroglicerina',cat:'vdil',res:1,u:['mcg/min'],rango:'5–200 mcg/min',min:5,max:200,p:[P_(50,'mg',250,'lista','VVP CVC',{r:1})]},
+ {id:'urap',rs:'200 mg/100 ml',n:'Urapidil',cat:'alfa',res:1,u:['mg/h'],rango:'5–40 mg/h (mantención)',min:5,max:40,p:[P_(200,'mg',100,'SF','VVP CVC',{r:1})]},
+ {id:'labe',rs:'CVC 500 mg/100 ml · VVP 500 mg/500 ml',n:'Labetalol',cat:'beta',res:1,u:['mg/min','mg/h'],rango:'0,5–2 mg/min (= 30–120 mg/h)',min:.5,max:2,p:[P_(500,'mg',100,'puro','CVC',{r:1,n:'Sin diluir (5 mg/ml). Dosis máxima total: 300 mg'}),P_(1000,'mg',200,'puro','CVC',{n:'Sin diluir (5 mg/ml). Dosis máxima total: 300 mg'}),P_(500,'mg',500,'SF','VVP',{r:1}),P_(200,'mg',200,'SF','VVP')]},
+ {id:'amio',rs:'CVC 900 mg/250 ml · VVP 300 mg/250 ml',n:'Amiodarona',cat:'anti',res:1,u:['mg/min'],rango:['PCR: 300 mg en bolo','Carga: 150 mg en 10–15 min','Mantención: 1 mg/min × 6 h, luego 0,5 mg/min × 18 h (900 mg/24 h)'],max:1,alerta:'Mantención solo por CVC. La carga puede ir por VVP.',p:[P_(300,'mg',10,'SG','VVP CVC',{n:'Bolo rápido en paro cardiorrespiratorio'}),P_(150,'mg',50,'SG','VVP CVC',{n:'Carga: bolo en 15 min',est:['6 h','']}),P_(300,'mg',250,'SG','VVP CVC',{r:1,n:'Carga: en 20 min a 2 h',est:['6 h','']}),P_(300,'mg',100,'SG','CVC',{est:['6 h','']}),P_(600,'mg',250,'SG','CVC',{n:'Mantención 24 h',est:['6 h','']}),P_(900,'mg',250,'SG','CVC',{r:1,n:'Mantención 24 h'})]},
+ {id:'iso',rs:'CVC 1 mg/100 ml · VVP 1 mg/250 ml',n:'Isoproterenol',cat:'ago',res:1,u:['mcg/min'],rango:'1–10 mcg/min',min:1,max:10,p:[P_(1,'mg',100,'SG','CVC',{r:1}),P_(1,'mg',250,'SG','VVP CVC',{r:1})]},
+ {id:'furo',rs:'100 mg/100 ml',n:'Furosemida',cat:'diur',res:1,u:['mg/h'],rango:'5–40 mg/h · velocidad máxima 4 mg/min',min:5,max:40,p:[P_(100,'mg',100,'SF SG','VVP CVC',{r:1}),P_(200,'mg',100,'SF SG','VVP CVC')]},
+ {id:'fenta',rs:'2,5 mg/50 ml sin diluir',n:'Fentanilo',cat:'sed',res:1,u:['mcg/kg/h'],rango:'0,5–4 mcg/kg/h (se puede usar desde 0,1)',max:4,esc:1,p:[P_(2500,'mcg',50,'puro','VVP CVC',{r:1,n:'2,5 mg en 50 ml sin diluir: la jeringa completa (50 mcg/ml)'}),P_(1000,'mcg',100,'SF','VVP CVC'),P_(2000,'mcg',100,'SF','VVP CVC'),P_(4000,'mcg',100,'SF','VVP CVC')]},
+ {id:'propo',rs:'1 % y 2 % · lista para usar',n:'Propofol',cat:'sed',res:1,u:['mg/kg/h'],rango:'0,5–3 mg/kg/h (se puede usar menos) · no pasar de 4 mg/kg/h (síndrome por infusión de propofol)',max:3,esc:1,alerta:'Por VVP: solo bolos.',p:[P_(500,'mg',50,'lista','CVC',{r:1,n:'Propofol 1 % (10 mg/ml)',est:['6 h','No refrigerar']}),P_(1000,'mg',50,'lista','CVC',{r:1,n:'Propofol 2 % (20 mg/ml)',est:['6 h','No refrigerar']})]},
+ {id:'mida',rs:'100 mg/100 ml',n:'Midazolam',cat:'sed',res:1,u:['mg/kg/h'],rango:'0,04–0,2 mg/kg/h',max:.2,esc:1,p:[P_(100,'mg',100,'SF SG','VVP CVC',{r:1}),P_(200,'mg',100,'SF SG','VVP CVC')]},
+ {id:'keta',rs:'500 mg/100 ml',n:'Ketamina',cat:'sed',res:1,u:['mg/kg/h'],rango:'1–4 mg/kg/h',max:4,esc:1,p:[P_(500,'mg',100,'SF','VVP CVC',{r:1}),P_(1000,'mg',100,'SF','CVC'),P_(2000,'mg',100,'SF','CVC')]},
+ {id:'dexme',rs:'400 mcg/100 ml',n:'Dexmedetomidina (Precedex)',cat:'sed',res:1,u:['mcg/kg/h'],rango:'0,2–1,2 mcg/kg/h',max:1.2,esc:1,p:[P_(400,'mcg',100,'SF SG','VVP CVC',{r:1,est:['24 h','24 h']}),P_(800,'mcg',100,'SF SG','VVP CVC',{est:['24 h','24 h']})]},
+ {id:'lido',rs:'1000 mg/250 ml',n:'Lidocaína',cat:'sed',res:1,u:['mg/min','mg/kg/h'],rango:['Antiarrítmico: 1–4 mg/min ⭐','Analgesia: 0,5–2 mg/kg/h'],max:4,maxAlt:2,p:[P_(1000,'mg',250,'SF','VVP CVC',{r:1})]},
+ {id:'morf',n:'Morfina',cat:'sed',u:['mg/h'],rango:'1–10 mg/h',max:10,p:[P_(50,'mg',100,'SF SG','VVP CVC',{est:['72 h','72 h']}),P_(100,'mg',100,'SF SG','VVP CVC',{est:['72 h','72 h']})]},
+ {id:'lora',n:'Lorazepam',cat:'sed',u:['mg/h'],rango:'1–10 mg/h',max:10,p:[P_(8,'mg',100,'SF SG','VVP CVC',{est:['24 h','24 h']}),P_(16,'mg',100,'SF SG','CVC',{est:['24 h','24 h']})]},
+ {id:'atra',rs:'1000 mg/100 ml · solo CVC',n:'Atracurio',cat:'bnm',res:1,u:['mcg/kg/min','mg/kg/h'],rango:'5–10 mcg/kg/min ⭐ (= 0,3–0,6 mg/kg/h)',max:10,maxAlt:.6,p:[P_(1000,'mg',100,'SF','CVC',{r:1}),P_(2000,'mg',200,'SF','CVC')]},
+ {id:'rocu',rs:'500 mg/100 ml · solo CVC',n:'Rocuronio',cat:'bnm',res:1,u:['mg/kg/h'],rango:'0,3–0,6 mg/kg/h',max:.6,p:[P_(500,'mg',100,'SF','CVC',{r:1}),P_(1000,'mg',100,'SF','CVC')]},
+ {id:'hep',rs:'25.000 UI/250 ml',n:'Heparina no fraccionada',cat:'acoag',res:1,u:['UI/kg/h','UI/h'],rango:['TEP/TVP: bolo 80 UI/kg + 18 UI/kg/h','SCA: bolo 60 UI/kg + 12 UI/kg/h','Ajustar según TTPK'],max:18,prot:'hep',p:[P_(25000,'UI',250,'SF','VVP CVC',{r:1,n:'100 UI/ml',est:['24 h','24 h']})]},
+ {id:'insu',rs:'100 U/100 ml',n:'Insulina cristalina en BIC',cat:'insu',res:1,u:['U/h','U/kg/h'],rango:'0,05–0,1 U/kg/h (ajustar según HGT)',maxAlt:.1,prot:'insu',p:[P_(100,'U',100,'SF','VVP CVC',{r:1,n:'1 U/ml',est:['18 h','']})]},
+ {id:'feni',n:'Fenitoína',cat:'otro',u:['mg'],calc:0,rango:['Carga 15–20 mg/kg','Velocidad máxima 50 mg/min','Pasar en 30–60 min'],alerta:'No refrigerar. Estabilidad 4 h.',p:[P_(2000,'mg',250,'SF','VVP CVC'),P_(1750,'mg',250,'SF','VVP CVC'),P_(1500,'mg',250,'SF','VVP CVC'),P_(1250,'mg',250,'SF','VVP CVC'),P_(1000,'mg',100,'SF','CVC'),P_(750,'mg',100,'SF','CVC'),P_(500,'mg',50,'SF','CVC'),P_(250,'mg',50,'SF','CVC'),P_(100,'mg',50,'SF','CVC')]},
+ {id:'fenil',n:'Fenilefrina',cat:'vaso',u:['mcg/kg/min'],p:[P_(50,'mg',250,'SF','CVC')]},
+ {id:'nimo',n:'Nimodipino',cat:'otro',u:['mg/h'],p:[P_(50,'mg',50,'SF','CVC')]}
+];
+const DIL_T={SF:'SF 0,9 %',SG:'SG 5 %',puro:'Sin diluir',lista:'Lista para usar'};
+const ELEC=[
+ {n:'Cloruro de potasio 10 % (KCl)',pres:'Ampolla 1 g/10 ml (13,4 mEq K⁺)',sol:'Agua para inyectables, SF, SG 5 %',vvp:['3 g/500 ml (0,08 mEq/ml) · la más concentrada tolerable','3 g/1000 ml'],vvpV:'6,7–10 mEq/h · en 4–6 h',cvc:['3 g/100 ml (0,4 mEq/ml)','1,5 g/50 ml lista para usar (en 1 h)'],cvcV:'20–40 mEq/h · en 1–2 h'},
+ {n:'Cloruro de sodio 3 % (NaCl)',pres:'Se prepara a partir de NaCl 10 %',sol:'Agua para inyectables',prep:['150 ml de NaCl 10 % hasta 500 ml con agua bidestilada (3 %)','120 ml de NaCl 10 % hasta 500 ml con suero fisiológico (3,08 %)'],vel:['Hiponatremia aguda (BIC, VVP o CVC): 0,5–1 ml/kg/h','TEC: bolo en 10 min · BIC 0,1–1 ml/kg/h']},
+ {n:'Fosfato monopotásico 15 % (KH₂PO₄)',pres:'Ampolla 1,5 g/10 ml (11,02 mEq K⁺ y 11,02 mEq H₂PO₄⁻)',sol:'SF, SG 5 %',vvp:['1,5 g/250 ml (0,04 mEq/ml)'],vvpV:'5 mEq/h · en 2 h',cvc:['1,5–3 g/100 ml (0,11–0,22 mEq/ml)'],cvcV:'11–22 mEq/h · 1 ampolla por hora',alerta:'No mezclar con calcio.'},
+ {n:'Sulfato de magnesio 25 % (MgSO₄)',pres:'Ampolla 1,25 g/5 ml (10,1 mEq Mg²⁺)',sol:'SF, SG 5 %',vvp:['1,25 g/5 ml sin diluir','1,25–2,5 g/100 ml (0,1–0,2 mEq/ml)'],cvc:['Igual que VVP'],vel:['Asma: 1,25–2,5 g en 15–30 min','Hipomagnesemia: 1,25 g en 10–60 min según severidad','Taquicardia ventricular: bolo 2,5 g','Preeclampsia y eclampsia: ver Protocolos → Sulfato de magnesio en obstetricia']},
+ {n:'Bicarbonato de sodio 2/3 M',pres:'Matraz 14 g/250 ml (167 mEq HCO₃⁻)',sol:'Agua para inyectables, SF, SG 5 %',cvc:['14 g/250 ml (0,67 mEq/ml)'],cvcV:'7–167 mEq/h · en 1–24 h',vvp:['No: solo por CVC']},
+ {n:'Bicarbonato de sodio 1/6 M',pres:'Se prepara: 62,5 ml de 2/3 M hasta 250 ml con agua bidestilada (1,4 %, 41,8 mEq)',sol:'Agua para inyectables, SF, SG 5 %',vvp:['3,5 g/250 ml (0,17 mEq/ml)'],cvc:['3,5 g/250 ml (0,17 mEq/ml)'],vvpV:'1,77–41,8 mEq/h · en 1–24 h',cvcV:'1,77–41,8 mEq/h · en 1–24 h'},
+ {n:'Bicarbonato de sodio 8,4 %',pres:'Ampolla 840 mg/10 ml (10 mEq HCO₃⁻)',sol:'Agua para inyectables, SF, SG 5 %',vvp:['840 mg en 50–100 ml (0,1–0,25 mEq/ml)'],vvpV:'10 mEq/h · en 1 h',cvc:['840 mg/10 ml sin diluir (1 mEq/ml)'],cvcV:'Bolo'},
+ {n:'Gluconato de calcio 10 %',pres:'Ampolla 1 g/10 ml (4,65 mEq Ca²⁺)',sol:'Agua para inyectables, SF, SG 5 %',star:1,vvp:['1 g/100 ml (0,04 mEq/ml) · la más concentrada tolerable','1 g/250 ml'],vvpV:'4,65 mEq/h · en 1 h',cvc:['1 g/50 ml (0,08 mEq/ml)','PCR: 1 g/20 ml en bolo rápido'],cvcV:'0,46 mEq/min · en 10 min',alerta:'Es el calcio que se usa. No mezclar con fosfatos (precipita).'},
+ {n:'Cloruro de calcio 10 %',pres:'Ampolla 1 g/10 ml (13,6 mEq Ca²⁺)',sol:'SF, SG 5 %',vvp:['No: solo por CVC'],cvc:['1–2 g/100 ml (1,36–2,72 mEq/ml)'],cvcV:'6,8–13,6 mEq/h · en 2 h',alerta:'Solo por CVC: altamente irritativo. Usar solo en excepciones puntuales; lo habitual es el gluconato. No mezclar con fosfatos.'}
+];
+const HEP_TT=[['< 40','3.000 UI IV (30 ml)','No','Aumentar 2 ml/h','6 h',40],['40 a 49','—','No','Aumentar 1 ml/h','6 h',50],['50 a 75','—','No','Igual','Mañana siguiente',76],['76 a 85','—','No','Disminuir 1 ml/h','Mañana siguiente',86],['86 a 100','—','Sí, 30 minutos','Disminuir 2 ml/h','6 h',101],['101 a 150','—','Sí, 60 minutos','Disminuir 3 ml/h','6 h',151],['> 150','—','Sí, 60 minutos','Disminuir 6 ml/h','6 h',1e9]];
+const ESC={prof:[['Fentanilo (mcg/kg/h)',[0.5,1,1.5,1.5,2,2,2.5,2.5,3,3,3.5,3.5,4,4]],['Propofol (mg/kg/h)',[,,,0.5,0.5,0.8,0.8,1,1,1.5,2,2.5,2.5,3]]],
+ mida:[['Fentanilo (mcg/kg/h)',[0.5,1,1.5,1.5,2,2,2.5,2.5,3,3,3.5,3.5,4,4,4,4,4]],['Propofol (mg/kg/h)',[,,,0.5,0.5,0.8,0.8,1,1,1.5,2,2.5,2.5,3,3,3,3]],['Midazolam (mg/kg/h)',[,,,,,,0.04,0.04,0.06,0.06,0.08,0.08,0.1,0.1,0.12,0.12,0.14]]],
+ keta:[['Fentanilo (mcg/kg/h)',[0.5,1,1.5,1.5,2,2,2.5,2.5,3,3,3.5,3.5,4,4,4,4,4]],['Propofol (mg/kg/h)',[,,,0.5,0.5,0.8,0.8,1,1,1.5,2,2.5,2.5,3,3,3,3]],['Ketamina (mg/kg/h)',[,,,,,,1,1,1.5,1.5,2,2,2.5,2.5,3,3,4]]],
+ sup:[['Fentanilo (mcg/kg/h)',[,,,0.5,0.5,0.5,1,1,1,1,1,1]],['Dexmedetomidina (mcg/kg/h)',[0.2,0.3,0.4,0.5,0.6,0.7,0.7,0.8,0.9,1,1.1,1.2]]]};
+// ---- cálculo
+const F_MASA={g:1e6,mg:1e3,mcg:1,U:1,UI:1};
+function fUn(u){ const m=String(u).match(/^(g|mg|mcg|U|UI)(\/kg)?\/(min|h)$/); return m?{a:m[1],kg:!!m[2],t:m[3]}:null; }
+function fNum(x){ return String(+(+x).toFixed(x<0.1?3:x<10?2:1)).replace('.',','); }
+function fConc(p){ return p.c/p.v; }   // en p.cu por ml
+function fMlh(p,dosis,u,peso){ const q=fUn(u); if(!q) return null; if(q.kg&&!(peso>0)) return null; const amt=dosis*(q.kg?peso:1)*(q.t==='min'?60:1)*F_MASA[q.a]; return amt/(fConc(p)*F_MASA[p.cu]); }
+function fDosis(p,mlh,u,peso){ const q=fUn(u); if(!q) return null; if(q.kg&&!(peso>0)) return null; return mlh*fConc(p)*F_MASA[p.cu]/(F_MASA[q.a]*(q.kg?peso:1)*(q.t==='min'?60:1)); }
+function fPrepTxt(p){ const c=p.cu==='mcg'&&p.c>=1000?`${fNum(p.c/1000)} mg`:`${String(p.c).replace('.',',')} ${p.cu}`; return `${c}/${p.v} ml`; }
+function fConcTxt(p){ const x=fConc(p); if(p.cu==='mg'&&x<1) return `${fNum(x*1000)} mcg/ml`; if(p.cu==='mcg'&&x>=1000) return `${fNum(x/1000)} mg/ml`; return `${fNum(x)} ${p.cu}/ml`; }
+// ---- interfaz
+let FST={abiertos:new Set(), tab:'inf', q:'', todo:false, d:null, dil:null, via:null, pi:null, u:null, peso:null, dosis:'', mlh:''};
+function farmaModal(tab){ if(tab) FST.tab=tab; FST.d=null; farmaPintar(); }
+function farmaPintar(){
+  const tabs=[['inf','💉 Infusiones'],['ele','⚡ Electrolitos'],['pro','📋 Protocolos'],['sng','🍽️ SNG']];
+  const head=`<div class="fhead"><div class="fhrow"><h3>💊 Farmacoteca UPC</h3><button class="ib" id="fX" aria-label="Cerrar">✕</button></div><div class="ftabs">${tabs.map(([k,t])=>`<button data-ft="${k}" class="${FST.tab===k?'on':''}">${t}</button>`).join('')}</div></div>`;
+  let body='';
+  if(FST.tab==='inf') body=FST.d?farmaDet():farmaLista();
+  else if(FST.tab==='ele') body=farmaElec();
+  else if(FST.tab==='pro') body=farmaProt();
+  else body=farmaSng();
+  openModal(head+body+`<div class="mrow"><button class="btn" id="mX">Cerrar</button></div>`);
+  const M=$('#modal'); M.classList.add('fsheet');
+  $('#mX').onclick=closeModal; $('#fX').onclick=closeModal;
+  M.querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{ FST.tab=b.dataset.ft; FST.d=null; farmaPintar(); });
+  farmaWire(M);
+}
+function farmaLista(){
+  return `<div class="fbus">${si('search')}<input id="fQ" type="search" placeholder="Buscar fármaco (ej: nora, fenta)" value="${esc(FST.q)}" autocomplete="off"></div><div id="fListBox">${farmaItems()}</div>`;
+}
+function farmaItems(){
+  const q=normTxt(FST.q), L=FARMA.filter(d=>(FST.todo||d.res||q) && (!q||normTxt(d.n).includes(q)));
+  const grupos={}; L.forEach(d=>(grupos[d.cat]=grupos[d.cat]||[]).push(d));
+  return `${Object.keys(FCAT).filter(c=>grupos[c]).map(c=>`<details class="fgrp" data-fg="${c}" ${q||FST.abiertos.has(c)?'open':''}><summary class="fcat" style="--c:${FCAT[c][1]}"><b>${FCAT[c][0]}</b>${FCAT[c][2]?`<span>${FCAT[c][2]}</span>`:''}<i>${grupos[c].length}</i></summary>
+      <div class="flist">${grupos[c].map(d=>`<button class="fit" data-fd="${d.id}"><span><b>${esc(d.n)}</b><small>${d.u.map((u,i)=>i?u:`${u}${d.u.length>1?' ⭐':''}`).join(' · ')}</small></span><span class="fres">${esc(d.rs||[...new Set(d.p.map(fPrepTxt))].slice(0,2).join(' · '))}</span>${si('right')}</button>`).join('')}</div></details>`).join('')||'<div class="empty">No encontré ese fármaco.</div>'}
+    ${q?'':`<button class="btn" id="fTodo" style="width:100%;margin-top:10px">${FST.todo?'Ver solo el resumen de la UPC':'📚 Ver farmacoteca completa'}</button>`}`;
+}
+function farmaDet(){
+  const d=FARMA.find(x=>x.id===FST.d), dils=['SF','SG','puro','lista'].filter(k=>d.p.some(p=>p.dil.includes(k)));
+  const okDil=k=>d.p.some(p=>p.dil.includes(k));
+  if(!FST.dil||!okDil(FST.dil)) FST.dil=(d.p.find(p=>p.r)||d.p[0]).dil[0];
+  const okVia=v=>d.p.some(p=>p.dil.includes(FST.dil)&&p.via.includes(v));
+  if(!FST.via||!okVia(FST.via)) FST.via=okVia('CVC')?'CVC':'VVP';
+  const P=d.p.map((p,i)=>({p,i})).filter(x=>x.p.dil.includes(FST.dil)&&x.p.via.includes(FST.via));
+  if(FST.pi==null||!P.some(x=>x.i===FST.pi)) FST.pi=(P.find(x=>x.p.r)||P[0]||{}).i;
+  const p=d.p[FST.pi]; if(!FST.u||!d.u.includes(FST.u)) FST.u=d.u[0];
+  const chip=(k,t,ok,on,attr)=>`<button ${attr} class="fch${on?' on':''}${ok?'':' no'}" ${ok?'':'disabled'}>${ok?'':'🚫 '}${t}</button>`;
+  const nDil=['SF','SG'].concat(dils.filter(k=>k==='puro'||k==='lista'));
+  let calc='';
+  if(d.calc!==0&&p){
+    const q=fUn(FST.u), kg=q&&q.kg, peso=FST.peso;
+    const ml=FST.dosis!==''?fMlh(p,+String(FST.dosis).replace(',','.'),FST.u,peso):null;
+    const dos=FST.mlh!==''&&FST.dosis===''?fDosis(p,+String(FST.mlh).replace(',','.'),FST.u,peso):null;
+    const dv=FST.dosis!==''?+String(FST.dosis).replace(',','.'):dos, mx=FST.u===d.u[0]?d.max:d.maxAlt;
+    const alto=mx!=null&&dv!=null&&dv>mx*1.0001;
+    calc=`<div class="fcalc"><div class="fct">🧮 Calculadora</div>
+      ${d.u.length>1?`<div class="fchips">${d.u.map((u,i)=>`<button class="fch${FST.u===u?' on':''}" data-fu="${u}">${u}${i===0?' ⭐':''}</button>`).join('')}</div>`:''}
+      <div class="fcg">${kg?`<label>Peso<span><input id="fPeso" inputmode="decimal" value="${peso||''}" placeholder="0"></span><small>kg</small></label>`:''}
+        <label>Dosis<span><input id="fDos" inputmode="decimal" value="${FST.dosis!==''?esc(FST.dosis):dos!=null?fNum(dos):''}" placeholder="0"></span><small>${FST.u}</small></label>
+        <label>Velocidad<span><input id="fMl" inputmode="decimal" value="${FST.mlh!==''&&FST.dosis===''?esc(FST.mlh):ml!=null?fNum(ml):''}" placeholder="0"></span><small>ml/h</small></label></div>
+      <div id="fAl">${kg&&!(peso>0)?'<div class="fnote">Pon el peso para calcular.</div>':''}${alto?`<div class="falerta">⚠️ Por encima del rango habitual (${esc([].concat(d.rango).join(' · '))}).</div>`:''}</div>
+      <div class="fnote">Con ${fPrepTxt(p)} (${fConcTxt(p)}). Escribe la dosis o los ml/h y se calcula el otro.</div></div>`;
+  }
+  return `<button class="lnk" id="fBack">‹ Volver a la lista</button>
+    <div class="fhd" style="--c:${FCAT[d.cat][1]}"><b>${esc(d.n)}</b><small>${FCAT[d.cat][0]}${FCAT[d.cat][2]?' · '+FCAT[d.cat][2]:''}</small></div>
+    ${d.rango?`<div class="frango">📏 <b>Rango habitual${Array.isArray(d.rango)?'':':'}</b> ${Array.isArray(d.rango)?`<ul>${d.rango.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:esc(d.rango)}</div>`:''}
+    ${d.alerta?`<div class="falerta">⚠️ ${esc(d.alerta)}</div>`:''}
+    <div class="fpaso"><span>1</span>Diluyente</div><div class="fchips">${nDil.map(k=>chip(k,DIL_T[k],okDil(k),FST.dil===k,`data-fdil="${k}"`)).join('')}</div>
+    <div class="fpaso"><span>2</span>Vía</div><div class="fchips">${['VVP','CVC'].map(v=>chip(v,v==='VVP'?'VVP (periférica)':'CVC (central)',okVia(v),FST.via===v,`data-fvia="${v}"`)).join('')}</div>
+    <div class="fpaso"><span>3</span>Preparación</div>
+    <div class="fpreps">${P.map(x=>`<button class="fprep${x.i===FST.pi?' on':''}" data-fp="${x.i}"><b>${fPrepTxt(x.p)}</b><span>${fConcTxt(x.p)} · ${DIL_T[x.p.dil.includes(FST.dil)?FST.dil:x.p.dil[0]]}${x.p.via.length===1&&x.p.via[0]==='CVC'?' · <i class="fcvc">Solo CVC</i>':''}${x.p.r?' · <i class="fupc">Resumen UPC</i>':''}</span>${x.p.n?`<small>${esc(x.p.n)}</small>`:''}${x.p.est?`<small>⏱️ Estabilidad: ${x.p.est[0]?'ambiente '+x.p.est[0]:''}${x.p.est[1]?' · refrigerado '+x.p.est[1]:''}</small>`:''}</button>`).join('')||'<div class="empty">No hay preparación para esa combinación.</div>'}</div>
+    ${calc}
+    ${d.prot?`<button class="btn" data-fprot="${d.prot}" style="width:100%;margin-top:10px">📋 Ver protocolo de ${d.prot==='hep'?'heparina (ajuste por TTPK)':'insulina'}</button>`:''}
+    ${d.esc?`<button class="btn" data-fprot="sed" style="width:100%;margin-top:10px">📋 Ver escalones de sedación</button>`:''}`;
+}
+function farmaElec(){
+  const fila=(t,L,v)=>L?`<div class="erow"><b>${t}</b><div>${L.map(x=>`<span>${esc(x)}</span>`).join('')}${v?`<em>${esc(v)}</em>`:''}</div></div>`:'';
+  return `<div class="falerta">⚠️ No mezclar calcio (gluconato o cloruro) con fosfatos: precipita.</div>
+    ${ELEC.map(e=>`<details class="ecard"${e.star?' open':''}><summary><b>${esc(e.n)}</b><small>${esc(e.pres)}</small></summary>
+      ${e.alerta?`<div class="falerta">⚠️ ${esc(e.alerta)}</div>`:''}
+      ${e.prep?fila('Preparación',e.prep):''}${fila('VVP',e.vvp,e.vvpV)}${fila('CVC',e.cvc,e.cvcV)}${e.vel?fila('Velocidad',e.vel):''}
+      <div class="erow"><b>Solvente</b><div><span>${esc(e.sol)}</span></div></div></details>`).join('')}
+    <p class="hint">Fuente: División de Farmacia Clínica SOCHIMI 2022, adaptado UPC.</p>`;
+}
+function farmaProt(){
+  const pr=FST.prot||'hep', tabs=[['hep','🩸 Heparina'],['insu','🍬 Insulina SC'],['mg','🤰 Sulfato de Mg'],['sed','😴 Sedación']];
+  let b='';
+  if(pr==='hep'){ const peso=FST.peso, ind=FST.hind||'tep', bo=ind==='tep'?80:60, inf=ind==='tep'?18:12, tt=FST.ttpk, row=tt!==''&&tt!=null?HEP_TT.find(r=>+String(tt).replace(',','.')<r[5]):null;
+    b=`<div class="fnote"><b>Solución:</b> 25.000 UI en 250 ml de SF 0,9 % → <b>100 UI/ml</b>.</div>
+      <div class="fchips">${[['tep','TEP / TVP'],['sca','SCA']].map(([k,t])=>`<button class="fch${ind===k?' on':''}" data-hind="${k}">${t}</button>`).join('')}</div>
+      <div class="fcg"><label>Peso<span><input id="fPeso" inputmode="decimal" value="${peso||''}" placeholder="0"></span><small>kg</small></label></div>
+      <div id="hRes">${peso>0?`<div class="fres2"><div><small>Bolo (${bo} UI/kg)</small><b>${fNum(bo*peso)} UI</b><span>${fNum(bo*peso/100)} ml</span></div><div><small>Infusión (${inf} UI/kg/h)</small><b>${fNum(inf*peso)} UI/h</b><span>${fNum(inf*peso/100)} ml/h</span></div></div>`:'<div class="fnote">Pon el peso para calcular el bolo y la infusión.</div>'}</div>
+      <div class="fnote">El bolo lo indica el médico. Primer control de TTPK a las 6 h; desde ahí, esta tabla:</div>
+      <div class="fcg"><label>TTPK<span><input id="fTT" inputmode="decimal" value="${tt||''}" placeholder="seg"><i>seg</i></span></label></div>
+      <div id="ttRes">${row?`<div class="fres3"><b>TTPK ${row[0]} seg</b><div>Bolo HNF: <b>${row[1]}</b></div><div>Parar infusión: <b>${row[2]}</b></div><div>Cambio: <b>${row[3]}</b></div><div>Repetir TTPK: <b>${row[4]}</b></div></div>`:''}</div>
+      <table class="ftab" id="ttTab"><tr><th>TTPK (seg)</th><th>Bolo</th><th>Parar</th><th>Cambio</th><th>Repetir</th></tr>${HEP_TT.map(r=>`<tr${row===r?' class="on"':''}><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('')}</table>`; }
+  if(pr==='insu') b=`<div class="fnote">Insulina cristalina SC intermitente, en pacientes diabéticos o con hiperglicemia que se pueden manejar así: sola o como refuerzo de NPH.</div>
+      <div class="fct">Sin NPH (solo cristalina) · HGT cada 6 h</div>
+      <table class="ftab"><tr><th>Glicemia / HGT</th><th>Insulina cristalina</th></tr><tr><td>&lt; 60</td><td>Aporte de glucosa oral o IV</td></tr><tr><td>60 a 200</td><td>No</td></tr><tr><td>200 a 250</td><td>4 U SC</td></tr><tr><td>250 a 300</td><td>6 U SC</td></tr><tr><td>&gt; 300</td><td>8 U SC</td></tr></table>
+      <div class="fct" style="margin-top:12px">Con NPH reforzada con cristalina · HGT cada 12 h</div>
+      <table class="ftab"><tr><th>Glicemia / HGT</th><th>Acción</th></tr><tr><td>&lt; 60</td><td>Aporte de glucosa oral o IV. Considerar reducir NPH</td></tr><tr><td>60 a 200</td><td>No</td></tr><tr><td>200 a 300</td><td>Refuerzo 6 U SC</td></tr><tr><td>&gt; 300</td><td>Refuerzo 8 U SC</td></tr></table>
+      <div class="fnote">Si necesita refuerzos, aumentar la NPH. Considerar bolos IV o insulina en BIC si hay hiperglicemia persistente (&gt; 350) o cetosis.</div>
+      <div class="fnote">🕐 Pendiente: tabla de ajuste de insulina en BIC (ej. CAD).</div>`;
+  if(pr==='mg') b=`<div class="fct">Sulfato de magnesio en paciente obstétrica</div>
+      <div class="erow"><b>Indicaciones</b><div><span>Preeclampsia con síntomas premonitores de eclampsia</span><span>PE moderada y severa, para prevenir eclampsia durante el trabajo de parto</span><span>Eclampsia: tratamiento y prevención de una nueva crisis</span></div></div>
+      <div class="erow"><b>Carga</b><div><span>Bolo EV de 5 g</span><span>SG 5 % 250 ml + 4 ampollas de MgSO₄ 25 %, en 10–20 min por BIC</span></div></div>
+      <div class="erow"><b>Mantención</b><div><span>1–2 g/h en infusión continua, mínimo 24 h según indicación</span><span>SG 5 % 500 ml + 16 ampollas de MgSO₄ 25 % (20 g)</span><em>25 ml/h = 1 g/h · 50 ml/h = 2 g/h</em></div></div>
+      <div class="erow"><b>Régimen</b><div><span>Liviano (náuseas, vómitos y menor motilidad intestinal)</span></div></div>
+      <div class="erow"><b>Monitorización</b><div><span>Signos vitales continuos; FR mayor a 12 por minuto</span><span>Diuresis por sonda: mayor a 30 ml/h</span><span>Reflejos osteotendíneos presentes</span><span>Se puede titular la mantención con niveles plasmáticos</span></div></div>
+      <div class="erow"><b>Intoxicación</b><div><span>Suspender la infusión</span><span>Hidratación con SF 0,9 % 1000 ml</span><span>Gluconato de calcio 10 % 1 g (1 ampolla) EV lento por BIC, con monitorización estricta</span><span>Reiniciar sin carga una hora después de que desaparezcan los síntomas</span></div></div>
+      <div class="erow"><b>Laboratorio</b><div><span>Nivel terapéutico: 5–8 mEq/l</span><span>10 mEq/l: pérdida del reflejo aquiliano</span><span>12 mEq/l: falla respiratoria</span></div></div>`;
+  if(pr==='sed'){ const tb=(t,R)=>{ const n=Math.max(...R.map(r=>r[1].length)); return `<div class="fct" style="margin-top:12px">${t}</div><div class="fscroll"><table class="ftab fesc"><tr><th>Escalón</th>${Array.from({length:n},(_,i)=>`<th>${i+1}</th>`).join('')}</tr>${R.map(r=>`<tr><td>${r[0]}</td>${Array.from({length:n},(_,i)=>`<td>${r[1][i]!=null?String(r[1][i]).replace('.',','):''}</td>`).join('')}</tr>`).join('')}</table></div>`; };
+    b=`<div class="fct">Sedación profunda</div>${tb('Fentanilo + propofol',ESC.prof)}${tb('Fentanilo + propofol + midazolam',ESC.mida)}${tb('Fentanilo + propofol + ketamina',ESC.keta)}
+      <div class="fct" style="margin-top:14px">Sedación superficial</div>${tb('Fentanilo + dexmedetomidina',ESC.sup)}
+      <div class="fct" style="margin-top:14px">BIS (índice biespectral)</div>
+      <table class="ftab"><tr><td>100</td><td>Despierto</td></tr><tr><td>80</td><td>Sedación moderada</td></tr><tr><td>60–40</td><td>Sedación profunda</td></tr><tr><td>20–10</td><td>Supresión de ondas</td></tr><tr><td>0</td><td>Sin actividad eléctrica cerebral</td></tr></table>
+      <div class="fct" style="margin-top:14px">TOF (tren de cuatro)</div>
+      <table class="ftab"><tr><td>4 respuestas</td><td>Bloqueo mínimo</td></tr><tr><td>2–3 respuestas</td><td>Bloqueo moderado</td></tr><tr><td>0–1 respuesta</td><td>Bloqueo profundo</td></tr></table>
+      <div class="fnote">Objetivo habitual de bloqueo continuo en UCI: 1–2 respuestas.</div>`; }
+  return `<div class="ftabs sub">${tabs.map(([k,t])=>`<button data-fpr="${k}" class="${pr===k?'on':''}">${t}</button>`).join('')}</div>${b}`;
+}
+function farmaSng(){
+  return `<div class="fct">Administración de medicamentos por SNG · guía rápida</div>
+    <table class="ftab"><tr><th>Forma farmacéutica</th><th>Instrucción</th></tr><tr><td>Comprimido sólido</td><td>Triturar y disolver</td></tr><tr><td>Cápsula dura con polvo soluble</td><td>Abrir y disolver el contenido</td></tr><tr><td>Jarabe / gotas</td><td>Listo para administrar</td></tr><tr><td>Comprimido dispersable / efervescente</td><td>Disolver completamente y administrar</td></tr></table>
+    <div class="fct" style="margin-top:12px">🚫 No compatibles por sonda</div>
+    <div class="erow"><div><span>Comprimidos de liberación prolongada (XR, LP)</span><span>Comprimidos sublinguales</span><span>Cápsulas con gránulos de recubrimiento entérico</span><span>Cápsulas blandas</span><em>Preferir formas compatibles o consultar a farmacia por alternativas</em></div></div>
+    <div class="fct" style="margin-top:12px">⏸️ Requieren pausar la alimentación enteral</div>
+    <div class="erow"><div><span>Levotiroxina · Fenitoína · Ciprofloxacino · Warfarina</span></div></div>
+    <ol class="fol"><li>Suspender la alimentación enteral una hora antes.</li><li>Lavar la sonda con agua.</li><li>Administrar el medicamento y volver a lavar con agua.</li><li>Reanudar la alimentación una hora después.</li></ol>
+    <div class="fnote">Sondas distintas a SNG: consultar a farmacia.</div>`;
+}
+function farmaWire(M){
+  const re=()=>farmaPintar();
+  const wireL=()=>{ M.querySelectorAll('details.fgrp').forEach(g=>g.ontoggle=()=>{ if(FST.q) return; g.open?FST.abiertos.add(g.dataset.fg):FST.abiertos.delete(g.dataset.fg); }); const t=$('#fTodo'); if(t) t.onclick=()=>{ FST.todo=!FST.todo; re(); };
+    M.querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>{ Object.assign(FST,{d:b.dataset.fd,dil:null,via:null,pi:null,u:null,dosis:'',mlh:''}); re(); M.scrollTop=0; }); };
+  const q=$('#fQ'); if(q) q.oninput=e=>{ FST.q=e.target.value; $('#fListBox').innerHTML=farmaItems(); wireL(); };
+  wireL();
+  const bk=$('#fBack'); if(bk) bk.onclick=()=>{ FST.d=null; re(); };
+  M.querySelectorAll('[data-fdil]').forEach(b=>b.onclick=()=>{ FST.dil=b.dataset.fdil; FST.pi=null; re(); });
+  M.querySelectorAll('[data-fvia]').forEach(b=>b.onclick=()=>{ FST.via=b.dataset.fvia; FST.pi=null; re(); });
+  M.querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>{ FST.pi=+b.dataset.fp; re(); });
+  M.querySelectorAll('[data-fu]').forEach(b=>b.onclick=()=>{ FST.u=b.dataset.fu; FST.dosis=''; FST.mlh=''; re(); });
+  M.querySelectorAll('[data-fprot]').forEach(b=>b.onclick=()=>{ FST.tab='pro'; FST.prot=b.dataset.fprot; re(); });
+  M.querySelectorAll('[data-fpr]').forEach(b=>b.onclick=()=>{ FST.prot=b.dataset.fpr; re(); });
+  M.querySelectorAll('[data-hind]').forEach(b=>b.onclick=()=>{ FST.hind=b.dataset.hind; re(); });
+  // los campos no redibujan la ventana (así no se cierra el teclado): se actualiza solo el resultado
+  const num=v=>{ const x=+String(v).replace(',','.'); return isFinite(x)&&String(v).trim()!==''?x:null; };
+  const calcUpd=()=>{ const d=FARMA.find(x=>x.id===FST.d); if(!d||FST.tab!=='inf') return; const p=d.p[FST.pi]; if(!p) return;
+    const q=fUn(FST.u), kg=q&&q.kg, peso=FST.peso, mx=FST.u===d.u[0]?d.max:d.maxAlt; let dv=null;
+    if(FST.dosis!==''){ dv=num(FST.dosis); const ml=dv!=null?fMlh(p,dv,FST.u,peso):null; const e=$('#fMl'); if(e) e.value=ml!=null?fNum(ml):''; }
+    else if(FST.mlh!==''){ const m=num(FST.mlh), x=m!=null?fDosis(p,m,FST.u,peso):null; dv=x; const e=$('#fDos'); if(e) e.value=x!=null?fNum(x):''; }
+    const al=$('#fAl'); if(al) al.innerHTML=(kg&&!(peso>0)?'<div class="fnote">Pon el peso para calcular.</div>':'')+(mx!=null&&dv!=null&&dv>mx*1.0001?`<div class="falerta">⚠️ Por encima del rango habitual (${esc([].concat(d.rango).join(' · '))}).</div>`:''); };
+  const hepUpd=()=>{ const el=$('#hRes'); if(!el) return; const peso=FST.peso, ind=FST.hind||'tep', bo=ind==='tep'?80:60, inf=ind==='tep'?18:12;
+    el.innerHTML=peso>0?`<div class="fres2"><div><small>Bolo (${bo} UI/kg)</small><b>${fNum(bo*peso)} UI</b><span>${fNum(bo*peso/100)} ml</span></div><div><small>Infusión (${inf} UI/kg/h)</small><b>${fNum(inf*peso)} UI/h</b><span>${fNum(inf*peso/100)} ml/h</span></div></div>`:'<div class="fnote">Pon el peso para calcular el bolo y la infusión.</div>'; };
+  const ttUpd=()=>{ const el=$('#ttRes'); if(!el) return; const tt=num(FST.ttpk), row=tt!=null?HEP_TT.find(r=>tt<r[5]):null;
+    el.innerHTML=row?`<div class="fres3"><b>TTPK ${row[0]} seg</b><div>Bolo HNF: <b>${row[1]}</b></div><div>Parar infusión: <b>${row[2]}</b></div><div>Cambio: <b>${row[3]}</b></div><div>Repetir TTPK: <b>${row[4]}</b></div></div>`:'';
+    document.querySelectorAll('#ttTab tr').forEach((tr,i)=>tr.classList.toggle('on', !!row && HEP_TT[i-1]===row)); };
+  const inp=(id,fn)=>{ const el=$(id); if(el) el.oninput=e=>fn(e.target.value); };
+  inp('#fPeso',v=>{ FST.peso=num(v); calcUpd(); hepUpd(); });
+  inp('#fDos',v=>{ FST.dosis=v; FST.mlh=''; calcUpd(); });
+  inp('#fMl',v=>{ FST.mlh=v; FST.dosis=''; calcUpd(); });
+  inp('#fTT',v=>{ FST.ttpk=v; ttUpd(); });
+}
+
 async function renderMine(){
   if(!S.me){ $('#view').innerHTML=`<div class="card empty">Elige tu nombre arriba, en "Soy", para ver tus turnos.<br><br><button class="btn pri" id="pk">Elegir mi nombre</button></div>`; $('#pk').onclick=()=>pickName(()=>render()); return; }
   const list=allYms();
@@ -3529,6 +3768,7 @@ function renderRec(){
     return href?`<a class="recb" id="${id}" href="${href}" ${/^https?:/.test(href)?'target="_blank" rel="noopener"':''}>${inner}</a>`:`<button class="recb" id="${id}">${inner}</button>`; };
   $('#view').innerHTML=`<div class="isec">Clínica</div><div class="card recl2">
       ${it('recMan','book','#3E7BFA','Manual del residente','Guía de la UPC para el turno',window.UPC_PWA?null:RECURSOS.manual)}
+      ${it('recFarma','pill','#E5484D','Farmacoteca e infusiones','Diluciones, calculadora, electrolitos y protocolos')}
       ${it('recAis','germ','#12A594','Aislamientos','Precaución y duración según el germen',RECURSOS.aisl)}
       ${it('recIC','phone','#F59E0B','Rol de llamado','Interconsultores de turno hoy')}</div>
     <div class="isec">La app</div><div class="card recl2">
@@ -3538,7 +3778,7 @@ function renderRec(){
       ${it('recBuz','chat','#A855F7','Escribirle a la jefatura','Sugerencias o problemas · puede ser anónimo')}
       ${it('recTut','info','#64748B','Tutorial','Cómo usar la app y qué significa cada color')}</div>
     ${pushCard()}`;
-  $('#recIC').onclick=()=>icModal(); $('#recTut').onclick=()=>tutorial(0); $('#recBuz').onclick=()=>buzMedModal(); $('#recCom').onclick=()=>comListaModal(); $('#recAcc').onclick=()=>accesosModal(); $('#recPrem').onclick=()=>premiosModal(); wirePushCard();
+  $('#recIC').onclick=()=>icModal(); $('#recTut').onclick=()=>tutorial(0); $('#recBuz').onclick=()=>buzMedModal(); $('#recCom').onclick=()=>comListaModal(); $('#recAcc').onclick=()=>accesosModal(); $('#recFarma').onclick=()=>farmaModal('inf'); $('#recPrem').onclick=()=>premiosModal(); wirePushCard();
   if(window.UPC_PWA) $('#recMan').onclick=()=>abrirManual();
 }
 // el manual usa la sesión del PIN: antes de abrirlo se confirma que sigue vigente (si no, pide el PIN acá mismo)
