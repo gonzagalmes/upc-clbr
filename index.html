@@ -1057,7 +1057,7 @@ button.cp{cursor:pointer}
 .pck{list-style:none; margin:0; padding:0; font-size:13.5px} .pck li{border-top:1px solid var(--line)} .pck li:first-child{border-top:0} .pck label{display:flex; gap:10px; align-items:flex-start; padding:7px 0; cursor:pointer} .pck input{width:18px; height:18px; margin-top:1px; flex:none; accent-color:var(--acc)} .pck input:checked+span{opacity:.5; text-decoration:line-through}
 b.nw{background:rgba(245,158,11,.22); border-radius:5px; padding:0 3px} .prev{display:block; font-size:11.5px; color:#B45309; font-weight:650} :root[data-theme="dark"] .prev{color:#FCD34D}
 .plk{border:0; background:none; padding:0; font:inherit; font-weight:700; color:var(--acc); text-decoration:underline; cursor:pointer}
-.pnc{display:block; width:100%; text-align:left; border:0; border-radius:12px; background:rgba(220,38,38,.1); color:#B91C1C; font-weight:650; font-size:12.5px; padding:9px 12px; margin:4px 0 6px; cursor:pointer} :root[data-theme="dark"] .pnc{color:#FCA5A5}
+.pnc{display:block; border-radius:12px; background:rgba(220,38,38,.1); color:#B91C1C; font-size:13px; padding:10px 12px; margin:4px 0 8px} .pnc>b{display:block; font-weight:700; margin-bottom:4px} .pnc ul{margin:0; padding-left:18px} .pnc li{margin:2px 0} .pnc li b{font-weight:650} :root[data-theme="dark"] .pnc{color:#FCA5A5}
 .pflow{display:flex; flex-direction:column; gap:4px; margin-top:8px; font-size:13.5px} .pflow span{border:1px solid var(--line); border-radius:10px; padding:7px 10px} .pflow span+span::before{content:'↓ '; color:var(--dim)}
 .pflash{animation:pfl 1.6s ease} @keyframes pfl{0%,40%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
 .bst{min-width:0} .bst small{display:block; font-size:12.5px; color:var(--dim); line-height:1.35; margin-top:2px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical} .bst mark{background:rgba(245,158,11,.35); color:inherit; border-radius:3px; padding:0 1px} .bst i{font-style:normal; font-weight:650}
@@ -2408,13 +2408,13 @@ function farmaWire(M){
 }
 
 // ================= 📋 Protocolos UPC (v4.26) =================
-// Hipófisis: flujograma de postoperatorio de resección transesfenoidal (sin nombres ni teléfonos; el rol de NC está en 📞 Rol de llamado).
+// Hipófisis: flujograma de postoperatorio de resección transesfenoidal (sin nombres ni teléfonos; se avisa al NC tratante, el que operó).
 // Cardiocirugía: Protocolo de manejo postoperatorio en cirugía cardiovascular, versión 02 (julio 2020). Corregido con la jefatura:
 // FC < 110 en taquicardia sinusal y PCP 10–15 en todo el texto; glicemia 80–120 con nota de revisión (16/12/2026).
 // Heparina, insulina SC, sulfato de Mg y sedación: los mismos de la farmacoteca (farmaProtBody).
 const PRO_LIST=[
  {k:'hip',e:'🧠',t:'Cirugía de hipófisis',s:'Postoperatorio de resección transesfenoidal de adenoma hipofisario',c:'#8B5CF6',
-  tabs:[['d0','Día 0'],['d1','Día 1'],['d2','Día 2'],['d3','Día 3'],['alta','🏠 Alta'],['nc','🚨 Avisar a NC']],
+  tabs:[['d0','Día 0'],['d1','Día 1'],['d2','Día 2'],['d3','Día 3'],['alta','🏠 Alta']],
   pie:'No incluye indicaciones específicas para adenomas funcionantes. Fuente: flujograma de postoperatorio de neurocirugía.'},
  {k:'cx',e:'🫀',t:'Cirugía cardíaca',s:'Postoperatorio de cirugía cardiovascular (con o sin CEC)',c:'#E5484D',
   tabs:[['ing','Ingreso'],['ini','Primeras horas'],['san','🩸 Sangrado'],['ext','Extubación'],['d1','Día 1'],['d2','Día 2'],['egr','Egreso de UPC']],
@@ -2454,17 +2454,13 @@ function hipCortTxt(v){ const x=+String(v||'').replace(',','.'); if(!String(v||'
   const r=x>15?'Sin corticoterapia al alta':x>=10?'Hidrocortisona 10 mg AM VO hasta el control ambulatorio':x>=5?'Hidrocortisona 10 mg AM + 5 mg PM VO hasta el control':'Hidrocortisona 10 mg AM + 10 mg PM VO hasta el control';
   return `<div class="fres3"><b>Cortisol ${fNum(x)} µg/dl</b>${r}${x>15?'':'<div class="fnote" style="margin:4px 0 0">+ dejar escrita la dosis de estrés.</div>'}</div>`; }
 function hipBody(tab){
-  if(tab==='nc') return pB('hnc','🚨 Avisar al neurocirujano de llamado si',pUl(['Secreción nasal abundante y persistente, sugerente de <b>LCR</b>','<b>Epistaxis</b> significativa','<b>Deterioro del nivel de conciencia</b>','<b>Déficit neurológico focal</b> nuevo','<b>Cefalea</b> progresiva o persistente, refractaria','<b>Crisis convulsivas</b>','Sospecha de <b>infección del SNC</b>']),'pred')
-    +`<button class="btn" id="pRolNc" style="width:100%;margin:2px 0 10px">📞 Ver quién está de llamado · Neurocirugía</button>`
-    +pB('hncr','👨‍⚕️ Qué hace el NC de llamado',pUl(['Evaluación telemática a requerimiento','Respuesta presencial ante urgencias de los pacientes operados en menos de 3 h']))
-    +pB('hext','🫁 Si no se puede extubar al terminar',`<p class="ptx">Criterio neuroquirúrgico y anestésico. Causas:</p>${pUl(['Lecho tumoral hemorrágico','Lesión neurovascular intraoperatoria grave','Inestabilidad sistémica','Cirugía muy prolongada'])}<div class="pflow"><span>El NC tratante pide una <b>neuroimagen inmediata</b></span><span>Evalúa las imágenes in situ y <b>discute el plan con el residente UCI</b></span></div>`,'pred2');
   if(tab==='alta') return pB('halta1','✅ Criterio de alta','<p class="ptx">Paciente sin requerimiento hospitalario para alivio de síntomas, corrección de alteraciones de laboratorio, vigilancia clínica ni alimentación.</p>','pgreen')
-    +pB('halta2','📞 Antes del alta, hablar con el NC de llamado',pUl(['Confirmar el alta','Ver si hacen falta indicaciones de alta específicas']))
-    +pB('halta3','🏠 Indicaciones generales de alta',pCk(['Reposo relativo. Evitar Valsalva','<b>No sonarse</b>. Si hay secreción nasal, solo limpiarse por fuera','Corticoterapia según la guía (cortisol matinal) + <b>dosis de estrés</b> por escrito','Levotiroxina: mantener si la tomaba antes','Mantener FAE si corresponde','Analgesia ad hoc','Medicación habitual de enfermedades crónicas','Rescatar el resultado de la biopsia según protocolo local','Control con equipo NC Bupa Reñaca en <b>7 a 10 días</b>','Ir a Urgencia y pedir que avisen al NC de llamado si: secreción nasal profusa o persistente, síntomas neurológicos nuevos, dolor progresivo o SOS']))
+    +pB('halta2','📞 Antes del alta, hablar con el NC tratante',pUl(['Confirmar el alta','Ver si hacen falta indicaciones de alta específicas']))
+    +pB('halta3','🏠 Indicaciones generales de alta',pCk(['Reposo relativo. Evitar Valsalva','<b>No sonarse</b>. Si hay secreción nasal, solo limpiarse por fuera','Corticoterapia según la guía (cortisol matinal) + <b>dosis de estrés</b> por escrito','Levotiroxina: mantener si la tomaba antes','Mantener FAE si corresponde','Analgesia ad hoc','Medicación habitual de enfermedades crónicas','Rescatar el resultado de la biopsia según protocolo local','Control con equipo NC Bupa Reñaca en <b>7 a 10 días</b>','Ir a Urgencia y pedir que avisen al NC tratante si: secreción nasal profusa o persistente, síntomas neurológicos nuevos, dolor progresivo o SOS']))
     +hipGuias();
   const D=HIP_DIA[tab]||HIP_DIA.d0, n=+tab.slice(1);
-  return `<button class="pnc" data-ptab="nc">🚨 Avisar a NC si: LCR por nariz, epistaxis, ↓ conciencia, déficit focal, cefalea refractaria, convulsiones, infección SNC ›</button>`
-    +(n===0?pB('hcrit','Para quién','<p class="ptx">Cirugía <b>sin incidentes</b> y estado neurológico postoperatorio dentro de lo esperado. Si no se pudo extubar, ver 🚨 Avisar a NC.</p>'):'')
+  return `<div class="pnc" data-ps="hnc" data-pt="🚨 Avisar a NC si"><b>🚨 Avisar a NC si:</b><ul>${['Secreción nasal abundante y persistente, sugerente de <b>LCR</b>','<b>Epistaxis</b> significativa','<b>Deterioro del nivel de conciencia</b>','<b>Déficit neurológico focal</b> nuevo','<b>Cefalea</b> progresiva o persistente, refractaria','<b>Crisis convulsivas</b>','Sospecha de <b>infección del SNC</b>'].map(x=>`<li>${x}</li>`).join('')}</ul></div>`
+    +(n===0?pD('hext','🫁 Si no se pudo extubar al terminar',`<p class="ptx">Criterio neuroquirúrgico y anestésico. Causas:</p>${pUl(['Lecho tumoral hemorrágico','Lesión neurovascular intraoperatoria grave','Inestabilidad sistémica','Cirugía muy prolongada'])}<div class="pflow"><span>El NC tratante pide una <b>neuroimagen inmediata</b></span><span>Evalúa las imágenes in situ y <b>discute el plan con el residente UCI</b></span></div>`,'pred2'):'')
     +pB('hdia'+n,`📅 Día ${n} en ${D.u}${n?' · lo que cambia':''}`,pUl(D.hoy.concat(['💊 '+D.hc])),'pday')
     +pB('hdias','🔁 Todos los días (0 a 3)',pUl(['Aplicar la <button class="plk" data-pgo="hdi">guía de diabetes insípida</button>','Aplicar la <button class="plk" data-pgo="hcort">guía de corticoterapia</button>','Levotiroxina: mantenerla si la tomaba antes de la cirugía','Si tiene drenaje espinal: <button class="plk" data-pgo="hdle">guía de DLE</button>','FAE previos a la cirugía: mantenerlos toda la hospitalización','Analgesia multimodal para EVA &lt; 4/10 (en lo posible, AINEs antes que opioides)','Náuseas y vómitos: prevenir con ondansetrón','Tromboprofilaxis según riesgo','Protección gástrica']))
     +hipGuias();
@@ -2514,7 +2510,7 @@ function protoPintar(top){
   } else {
     if(P.tabs&&!P.tabs.some(t=>t[0]===PST.tab)) PST.tab=P.tabs[0][0];
     head=`<div class="fhead"><div class="fhrow"><button class="lnk" id="pBack">‹ Protocolos</button><button class="ib" id="fX" aria-label="Cerrar">✕</button></div>
-      <div class="phd" style="--c:${P.c}"><b>${P.e} ${P.t}</b><small>${P.s}</small></div>
+      <div class="phd" style="--c:${P.c}"><b>${P.e} ${P.t}</b></div>
       ${P.tabs?`<div class="ftabs">${P.tabs.map(([k,t])=>`<button data-ptab="${k}" class="${PST.tab===k?'on':''}">${t}</button>`).join('')}</div>`:''}</div>`;
     body=(P.k==='hip'?hipBody(PST.tab):P.k==='cx'?cxBody(PST.tab):farmaProtBody(P.k))+(P.pie?`<p class="fnote" style="margin-top:12px">${P.pie}</p>`:'');
   }
@@ -2527,7 +2523,6 @@ function protoPintar(top){
   M.querySelectorAll('[data-ptab]').forEach(b=>b.onclick=()=>{ PST.tab=b.dataset.ptab; protoPintar(true); });
   M.querySelectorAll('[data-ptab2]').forEach(b=>b.onclick=()=>{ PST.k=b.dataset.ptab2; PST.tab=null; protoPintar(true); });
   M.querySelectorAll('[data-pgo]').forEach(b=>b.onclick=()=>protoIr(M,b.dataset.pgo));
-  const rn=$('#pRolNc'); if(rn) rn.onclick=()=>icModal(null,'ncx');
   farmaWire(M);
   const num=v=>{ const x=+String(v).replace(',','.'); return isFinite(x)&&String(v).trim()!==''?x:null; };
   const pp=$('#pPeso'); if(pp) pp.oninput=e=>{ FST.peso=num(e.target.value); const s=$('#pSan'); if(s) s.innerHTML=cxSan(); };
