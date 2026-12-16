@@ -1049,6 +1049,21 @@ button.cp{cursor:pointer}
 .calcta .ca{color:var(--dim2); font-size:0} .calcta .ca .si{width:18px; height:18px}
 .swh{font-size:12px; font-weight:600; color:var(--dim); text-transform:none; letter-spacing:0}
 .mlist{padding:0; overflow:hidden}
+.plist{display:flex; flex-direction:column; gap:8px} .pcard{display:flex; align-items:center; gap:12px; text-align:left; border:1px solid var(--line); border-left:5px solid var(--c); background:none; color:var(--fg); border-radius:14px; padding:12px; cursor:pointer} .pcard .pe{font-size:26px; line-height:1} .pcard b{display:block; font-size:15.5px} .pcard small{display:block; color:var(--dim); font-size:12.5px; margin-top:2px} .pcard .si{width:18px; height:18px; margin-left:auto; opacity:.5; flex:none}
+.phd{border-left:5px solid var(--c); padding:2px 0 2px 10px; margin:6px 0 2px} .phd b{display:block; font-size:19px; font-weight:800} .phd small{color:var(--dim); font-size:12.5px}
+.pblk{border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin:8px 0} .pblk h4{margin:0 0 6px; font-size:15px} .pblk.pred{border:2px solid #DC2626; background:rgba(220,38,38,.07)} .pblk.pred h4{color:#DC2626} .pblk.pred2{border-color:rgba(220,38,38,.45)} .pblk.pgreen{border-color:#30A46C; background:rgba(48,164,108,.08)} .pblk.pday{border:1.5px solid var(--acc)}
+.pdet{border:1px solid var(--line); border-radius:14px; margin:8px 0; background:rgba(245,158,11,.06)} .pdet summary{cursor:pointer; padding:11px 12px; font-weight:750; font-size:14.5px} .pdb{padding:0 12px 10px}
+.pul{margin:0; padding-left:18px; font-size:13.5px} .pul li{margin:4px 0} .ptx{font-size:13.5px; margin:4px 0} .pst{font-weight:750; font-size:13px; margin:10px 0 3px; color:var(--dim)}
+.pck{list-style:none; margin:0; padding:0; font-size:13.5px} .pck li{border-top:1px solid var(--line)} .pck li:first-child{border-top:0} .pck label{display:flex; gap:10px; align-items:flex-start; padding:7px 0; cursor:pointer} .pck input{width:18px; height:18px; margin-top:1px; flex:none; accent-color:var(--acc)} .pck input:checked+span{opacity:.5; text-decoration:line-through}
+b.nw{background:rgba(245,158,11,.22); border-radius:5px; padding:0 3px} .prev{display:block; font-size:11.5px; color:#B45309; font-weight:650} :root[data-theme="dark"] .prev{color:#FCD34D}
+.plk{border:0; background:none; padding:0; font:inherit; font-weight:700; color:var(--acc); text-decoration:underline; cursor:pointer}
+.pnc{display:block; width:100%; text-align:left; border:0; border-radius:12px; background:rgba(220,38,38,.1); color:#B91C1C; font-weight:650; font-size:12.5px; padding:9px 12px; margin:4px 0 6px; cursor:pointer} :root[data-theme="dark"] .pnc{color:#FCA5A5}
+.pflow{display:flex; flex-direction:column; gap:4px; margin-top:8px; font-size:13.5px} .pflow span{border:1px solid var(--line); border-radius:10px; padding:7px 10px} .pflow span+span::before{content:'↓ '; color:var(--dim)}
+.pflash{animation:pfl 1.6s ease} @keyframes pfl{0%,40%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
+.bst{min-width:0} .bst small{display:block; font-size:12.5px; color:var(--dim); line-height:1.35; margin-top:2px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical} .bst mark{background:rgba(245,158,11,.35); color:inherit; border-radius:3px; padding:0 1px} .bst i{font-style:normal; font-weight:650}
+.bsmas{width:100%; border:0; border-top:.5px solid var(--line); background:none; color:var(--acc); font-weight:700; font-size:14px; padding:11px; cursor:pointer}
+.fres2 .pfs{display:block; font-size:11.5px; font-weight:500; color:var(--dim); font-style:normal; margin-top:3px; line-height:1.3}
+.isec span{font-weight:700; color:var(--dim2); letter-spacing:0}
 .ftabs{flex:none; display:flex; gap:6px; overflow-x:auto; margin:0 0 12px; scrollbar-width:none} .ftabs button{flex:none; border:1px solid var(--line); background:none; color:var(--fg); border-radius:20px; padding:7px 12px; font-size:13.5px; font-weight:650; cursor:pointer} .ftabs button.on{background:var(--acc); border-color:var(--acc); color:#fff} .ftabs.sub button{font-size:12.5px; padding:6px 10px}
 .fbus{display:flex; align-items:center; gap:8px; border:1.5px solid var(--line); border-radius:14px; padding:0 12px; margin-bottom:6px} .fbus input{flex:1; border:0; background:none; font-size:16px; padding:11px 0; color:var(--fg); outline:none} .fbus .si{width:18px; height:18px; opacity:.6}
 .fgrp{margin:8px 0} .fcat{display:flex; align-items:center; gap:8px; padding:11px 12px 11px 12px; border:1px solid var(--line); border-left:5px solid var(--c); border-radius:12px; cursor:pointer; list-style:none} .fcat::-webkit-details-marker{display:none} .fcat b{font-size:14.5px} .fcat span{font-size:11.5px; color:var(--dim); font-weight:650} .fcat i{margin-left:auto; font-style:normal; font-size:12px; font-weight:700; color:var(--dim); background:color-mix(in srgb,var(--fg) 7%,transparent); border-radius:10px; padding:1px 8px} .fcat::after{content:'›'; font-size:20px; color:var(--dim); transform:rotate(90deg); transition:transform .15s} .fgrp[open]>.fcat::after{transform:rotate(-90deg)} .fgrp[open]>.flist{margin-top:6px}
@@ -1633,6 +1648,7 @@ function renderIni(){
 // ================= REDISEÑO 2026 · etapa 3 =================
 Object.assign(SVG,{ down:'<path d="m6 9.5 6 6 6-6"/>', book:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/>',
   pill:'<rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="M9.2 8.1l5.6 7.8"/>',
+  clip:'<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5V3.5h6v1M8.5 10h7M8.5 13.5h7M8.5 17h4.5"/>',
   germ:'<circle cx="12" cy="12" r="4.5"/><path d="M12 3.5v3.5M12 17v3.5M3.5 12H7M17 12h3.5M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',
   phone:'<path d="M5 3.5h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 6.6 6.6l1.4-2.3 4.5 1.8V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.1 1.5 1.5 0 0 1 5 3.5z"/>',
   chat:'<path d="M5 18.5 3.5 21l.5-3.5A8 8 0 1 1 8 19.6z"/>', users:'<circle cx="9" cy="8.5" r="3.3"/><path d="M3 19.5c1-3 3.4-4.6 6-4.6s5 1.6 6 4.6"/><path d="M16 5.5a3.2 3.2 0 0 1 0 6.2M18 14.8c1.4.6 2.4 2 3 4.2"/>',
@@ -1674,26 +1690,87 @@ function tableroWire(){
   v.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{ const g=b.dataset.tg; S.tgOpen=S.tgOpen||{}; if(S.tgOpen[g]) delete S.tgOpen[g]; else S.tgOpen[g]=1; const y=scrollY; render().then(()=>scrollTo(0,y)); });
 }
 // ---- buscador global (la lupa) ----
+// nombres de gérmenes de aislamientos.html (para la lupa)
+const AIS=[["Enterobacteria productora de KPC", "", "Multirresistentes (ARAISP)"], ["Enterobacteria productora de NDM", "", "Multirresistentes (ARAISP)"], ["Enterobacteria productora de VIM", "", "Multirresistentes (ARAISP)"], ["Enterobacteria productora de IMP", "", "Multirresistentes (ARAISP)"], ["Enterobacteria productora de OXA-48", "", "Multirresistentes (ARAISP)"], ["Pseudomonas aeruginosa productora de carbapenemasa", "", "Multirresistentes (ARAISP)"], ["Acinetobacter baumannii productor de carbapenemasa", "Ej: OXA-23, OXA-24/40, OXA-58", "Multirresistentes (ARAISP)"], ["Acinetobacter baumannii resistente a colistín", "", "Multirresistentes (ARAISP)"], ["Staphylococcus aureus resistente a meticilina (SAMR)", "El informe puede decir mecA o PBP2a", "Multirresistentes (ARAISP)"], ["S. aureus VISA / VRSA", "Resistencia intermedia o total a vancomicina", "Multirresistentes (ARAISP)"], ["BLEE / CTX-M", "El informe puede decir CTX-M, SHV o TEM: todas son BLEE", "Multirresistentes (ARAISP)"], ["Enterococo resistente a vancomicina (VanA / VanB)", "", "Multirresistentes (ARAISP)"], ["Candida auris", "", "Multirresistentes (ARAISP)"], ["Otra bacteria con resistencia transferible", "", "Multirresistentes (ARAISP)"], ["Antecedente de ARAISP en hospitalización previa", "Ej: VIM en una internación anterior", "Antecedentes e ingreso"], ["Ingresa trasladado de otro centro", "≥24 h en otro hospital, ≥48 h en una urgencia, o paciente institucionalizado (≥48 h)", "Antecedentes e ingreso"], ["Clostridioides difficile", "", "Digestivos"], ["Norovirus", "", "Digestivos"], ["Rotavirus", "", "Digestivos"], ["Otro agente de diarrea", "Salmonella, Shigella, Yersinia, Giardia, Vibrio, Sapovirus, Astrovirus, Adenovirus entérico", "Digestivos"], ["Hepatitis E", "", "Digestivos"], ["Cryptosporidium", "", "Digestivos"], ["E. coli enterohemorrágica (O157:H7 / STEC)", "", "Digestivos"], ["Hepatitis A", "", "Digestivos"], ["Influenza A o B (estacional)", "", "Respiratorios"], ["Influenza aviar (H5N1, H7, H9)", "", "Respiratorios"], ["SARS-CoV-2 (COVID-19)", "", "Respiratorios"], ["Virus respiratorio sincicial (VRS)", "", "Respiratorios"], ["Metapneumovirus", "", "Respiratorios"], ["Parainfluenza", "", "Respiratorios"], ["Rinovirus / Enterovirus respiratorio", "", "Respiratorios"], ["Adenovirus respiratorio", "", "Respiratorios"], ["Mycoplasma pneumoniae", "", "Respiratorios"], ["Bordetella pertussis (coqueluche)", "", "Respiratorios"], ["Tuberculosis (sospecha o confirmada)", "", "Respiratorios"], ["Coronavirus estacional (229E, OC43, NL63, HKU1)", "", "Respiratorios"], ["Chlamydia pneumoniae", "", "Respiratorios"], ["Legionella pneumophila", "", "Respiratorios"], ["Streptococcus pneumoniae (enfermedad invasora)", "", "Respiratorios"], ["Hantavirus (síndrome pulmonar)", "", "Respiratorios"], ["Neisseria meningitidis (meningitis o meningococcemia)", "", "Meningitis y sepsis"], ["Haemophilus influenzae (meningitis)", "", "Meningitis y sepsis"], ["Streptococcus pyogenes (grupo A)", "", "Meningitis y sepsis"], ["Staphylococcus aureus sensible (no SAMR)", "", "Meningitis y sepsis"], ["Varicela", "", "Piel, heridas y exantemas"], ["Herpes zóster", "", "Piel, heridas y exantemas"], ["Herpes simplex", "", "Piel, heridas y exantemas"], ["Sarna (escabiosis)", "", "Piel, heridas y exantemas"], ["Impétigo", "", "Piel, heridas y exantemas"], ["Sarampión", "", "Piel, heridas y exantemas"], ["Citomegalovirus", "", "Otros hallazgos frecuentes"], ["Candida (que no sea auris)", "", "Otros hallazgos frecuentes"], ["Aspergillus", "", "Otros hallazgos frecuentes"], ["Pneumocystis jirovecii", "", "Otros hallazgos frecuentes"], ["Hepatitis B o C", "", "Otros hallazgos frecuentes"], ["VIH", "", "Otros hallazgos frecuentes"], ["Listeria monocytogenes", "", "Otros hallazgos frecuentes"], ["Parotiditis (paperas)", "", "Poco frecuentes"], ["Rubéola", "", "Poco frecuentes"], ["Parvovirus B19 (eritema infeccioso)", "", "Poco frecuentes"], ["Pediculosis", "", "Poco frecuentes"], ["Difteria", "", "Poco frecuentes"], ["Clostridium perfringens (gangrena gaseosa)", "", "Poco frecuentes"], ["Conjuntivitis viral aguda (hemorrágica)", "Adenovirus, enterovirus 70, Coxsackie A24", "Poco frecuentes"], ["Creutzfeldt-Jakob", "", "Poco frecuentes"], ["Fiebre hemorrágica viral", "", "Poco frecuentes"]];
+// ================= 🔍 Lupa universal (v4.26) =================
+// Busca en: médicos · fármacos, electrolitos y SNG · protocolos · manual (copia guardada en el celular) · aislamientos ·
+// rol de llamado · claves y accesos (solo nombres, nunca claves) · herramientas del Panel · recursos y pantallas.
+function bsNz(s){ let o=''; s=String(s||''); for(let i=0;i<s.length;i++){ const c=s[i].normalize('NFD'); o+=(c[0]||s[i]).toLowerCase(); } return o; }
+function bsSnip(raw,T){ raw=String(raw||'').replace(/\s+/g,' ').trim(); const n=bsNz(raw); let i=-1;
+  T.forEach(t=>{ const j=n.indexOf(t); if(j>=0&&(i<0||j<i)) i=j; });
+  if(i<0) return esc(raw.slice(0,110))+(raw.length>110?'…':'');
+  const a=Math.max(0,i-18), b=Math.min(raw.length,i+100), s=raw.slice(a,b), ns=n.slice(a,b), mk=new Array(s.length).fill(false);
+  T.forEach(t=>{ let j=ns.indexOf(t); while(j>=0){ for(let q=j;q<j+t.length&&q<s.length;q++) mk[q]=true; j=ns.indexOf(t,j+1); } });
+  let o='', on=false; for(let q=0;q<s.length;q++){ if(mk[q]!==on){ o+=mk[q]?'<mark>':'</mark>'; on=mk[q]; } o+=esc(s[q]); } if(on) o+='</mark>';
+  return (a>0?'…':'')+o+(b<raw.length?'…':''); }
+function txtSep(r){ r.querySelectorAll('li').forEach(e=>e.append(' · ')); r.querySelectorAll('td,th,p,div,label,h4,summary,.pst,.pflow span').forEach(e=>e.append(' ')); return r.textContent.replace(/\s+/g,' ').replace(/( · )+$/,''); }
+const txtDe=h=>{ const t=document.createElement('template'); t.innerHTML=h; return txtSep(t.content); };
+// índice: se arma al abrir la lupa (es rápido) · g = grupo · t = título · s = subtítulo fijo · x = texto donde buscar · go = qué abre
+function bsIndice(){
+  const I=[];
+  // 💊 fármacos
+  try{ FARMA.forEach(d=>I.push({g:'far',ic:'💊',c:FCAT[d.cat][1],t:d.n,s:FCAT[d.cat][0]+(d.rs?' · '+d.rs:''),
+      x:[d.id,FCAT[d.cat][0],d.rs,[].concat(d.rango||[]).join(' '),d.alerta,d.u.join(' '),d.p.map(p=>fPrepTxt(p)+' '+(p.n||'')).join(' ')].join(' '),
+      go:()=>{ Object.assign(FST,{tab:'inf',d:d.id,dil:null,via:null,pi:null,u:null,dosis:'',mlh:''}); farmaPintar(); $('#modal').scrollTop=0; }}));
+    ELEC.forEach((e,i)=>I.push({g:'far',ic:'⚡',c:'#0EA5E9',t:e.n,s:'Electrolitos · '+e.pres,x:[].concat(...Object.values(e).filter(v=>typeof v==='string'||Array.isArray(v))).join(' '),go:()=>{ FST.tab='ele'; FST.eo=i; farmaPintar(); setTimeout(()=>{ const el=$('#fel'+i); if(el) el.scrollIntoView({block:'start'}); },60); }}));
+    I.push({g:'far',ic:'🍽️',c:'#64748B',t:'Medicamentos por SNG',s:'Qué se tritura, qué no y qué pausa la alimentación',x:'sonda nasogastrica sng enteral '+txtDe(farmaSng()),go:()=>{ FST.tab='sng'; farmaPintar(); }});
+  }catch(e){}
+  // 📋 protocolos
+  try{ protoIndice().forEach(r=>I.push({g:'pro',ic:r.p.e,c:r.p.c,t:r.ps?r.t:r.p.t,s:r.p.t+(r.tt?' · '+r.tt.replace(/^\W+\s*/u,''):''),x:r.p.t+' '+r.p.s+' '+r.x,go:()=>protoModal(r.p.k,r.tab,r.ps)})); }catch(e){}
+  // 📖 manual (la copia que el celular guardó la última vez que se abrió)
+  if(window.UPC_PWA){ try{ const c=JSON.parse(localStorage.getItem('upc-manual')||'null'); if(c&&c.html){ const t=document.createElement('template'); t.innerHTML=c.html;
+    t.content.querySelectorAll('.chapter').forEach(ch=>{ if(ch.id==='inicio') return; const cap=ch.dataset.title||''; let sec=(ch.querySelector('h1')||{}).textContent||cap;
+      ch.querySelectorAll('h2,h3,li,p,tr').forEach(el=>{ if(/^H[23]$/.test(el.tagName)){ sec=el.textContent; return; } if(el.tagName==='LI'&&el.querySelector('li')) return;
+        const x=el.textContent.replace(/\s+/g,' ').trim(); if(x.length<3) return; I.push({g:'man',ic:'📖',c:'#3E7BFA',t:cap,s:sec,x,soloX:1}); }); }); } }catch(e){} }
+  // 🦠 aislamientos
+  try{ AIS.forEach(([n,s,g])=>I.push({g:'ais',ic:'🦠',c:'#12A594',t:n,s:g+(s?' · '+s:''),x:s||'',go:()=>window.open(RECURSOS.aisl+'?q='+encodeURIComponent(n),'_blank')})); }catch(e){}
+  // 📞 rol de llamado (especialidades, no las personas)
+  try{ IC_ESP.forEach(E=>I.push({g:'ic',ic:E.e,c:'#F59E0B',t:E.t,s:'Rol de llamado',x:IC_SL.filter(r=>r[0]===E.k).map(r=>r[1]).join(' ')+' interconsulta llamado',go:()=>icModal(null,E.k)})); }catch(e){}
+  // 🔑 accesos: solo el nombre
+  try{ let A=S.acc; if(!A){ A=JSON.parse(localStorage.getItem('upc-acc-pue')||'[]'); } (A||[]).forEach(a=>a&&a.t&&I.push({g:'acc',ic:'🔑',c:'#0E7490',t:a.t,s:a.g==='pue'?'Claves y accesos · código':'Claves y accesos · sistema',x:'clave acceso contraseña',go:()=>accesosModal()})); }catch(e){}
+  return I;
+}
 function buscarModal(q){
-  openModal(`<div class="bstop"><div class="sbx">${si('search')}<input id="bsQ" class="bsi" type="search" enterkeyhint="search" placeholder="Médico, herramienta o recurso…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" value="${esc(q||'')}"></div><button class="bsx" id="bsX">Cancelar</button></div><div id="bsR"></div>`);
+  openModal(`<div class="bstop"><div class="sbx">${si('search')}<input id="bsQ" class="bsi" type="search" enterkeyhint="search" placeholder="Busca lo que sea: médico, fármaco, protocolo…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" value="${esc(q||'')}"></div><button class="bsx" id="bsX">Cancelar</button></div><div id="bsR"></div>`);
   $('#modal').classList.add('mfull'); document.documentElement.classList.add('nosc');
   const inp=$('#bsQ'), out=$('#bsR'); $('#bsX').onclick=closeModal; setTimeout(()=>inp.focus({preventScroll:true}),60);
   inp.onkeydown=e=>{ if(e.key==='Enter') inp.blur(); };
   $('#modal').addEventListener('touchmove',e=>{ if(document.activeElement===inp && !e.target.closest('.bstop')) inp.blur(); },{passive:true});
-  const pintar=()=>{ const t=normTxt(inp.value);
-    if(!t){ out.innerHTML=`<div class="isec">Sugerencias</div><div class="chips2" style="margin:0;padding:0">${['Por cubrir','Manual','Aislamientos','Rol de llamado',...(ADMIN?['Cuotas','Comunicado','Festivos']:[])].map(x=>`<button data-bs="${x}">${x}</button>`).join('')}</div>`; out.querySelectorAll('[data-bs]').forEach(b=>b.onclick=()=>{ inp.value=b.dataset.bs; pintar(); }); return; }
+  const IDX=bsIndice(), mas={};
+  const GRP=[['far','💊 Fármacos y electrolitos',6],['pro','📋 Protocolos',6],['man','📖 Manual del residente',4],['ais','🦠 Aislamientos',5],['ic','📞 Rol de llamado',4],['acc','🔑 Claves y accesos',4]];
+  const pintar=()=>{ const raw=inp.value, t=normTxt(raw), T=bsNz(raw).trim().split(/\s+/).filter(Boolean);
+    if(!t){ out.innerHTML=`<div class="isec">Sugerencias</div><div class="chips2" style="margin:0;padding:0">${['Por cubrir','Noradrenalina','Hipófisis','Cardiocirugía','Epicrisis','KPC','Rol de llamado',...(ADMIN?['Cuotas','Comunicado','Festivos']:[])].map(x=>`<button data-bs="${x}">${x}</button>`).join('')}</div>
+      <p class="fnote" style="margin:14px 4px">🔍 Busca en médicos, fármacos, protocolos, el manual, aislamientos, el rol de llamado y las claves (solo el nombre).</p>`; out.querySelectorAll('[data-bs]').forEach(b=>b.onclick=()=>{ inp.value=b.dataset.bs; pintar(); }); return; }
     const meds=((ADMIN&&ADMIN.medicos)||INIT.medicos||[]).filter(m=>m.on!==false && (normTxt(m.n).includes(t)||normTxt(m.nom).includes(t))).slice(0,5);
-    const REC=[['man','Manual del residente','book',()=>{ closeModal(); window.UPC_PWA?abrirManual():window.open(RECURSOS.manual,'_blank'); }],['ais','Aislamientos','germ',()=>window.open(RECURSOS.aisl,'_blank')],['ic','Rol de llamado','phone',()=>icModal()],['tut','Tutorial','info',()=>tutorial(0)],['buz','Escribirle a la jefatura','chat',()=>buzMedModal()],['pc','Turnos por cubrir · Anotarse','calp',()=>{ closeModal(); S.tab='sign'; render(); scrollTo(0,0); }],['cal','Calendario','cal',()=>{ closeModal(); S.tab='cal'; render(); scrollTo(0,0); }]].filter(r=>normTxt(r[1]).includes(t)||(t.length>=4&&normTxt(r[1]).split(' ').some(w=>w.startsWith(t))));
-    let TOOLS=[]; if(ADMIN&&ADMIN.role==='jefe'){ try{ const A=S.adm||{}; const H=toolTiles(A.k||INIT.ymNow, A.W||{sat:todayIso(),sun:todayIso()}, A.drafts||[]); const re=/data-tool="(\w+)"[\s\S]*?<b>([^<]+)/g; let m; while((m=re.exec(H))) TOOLS.push([m[1],m[2]]); }catch(e){} TOOLS=TOOLS.filter(x=>normTxt(x[1]).includes(t)); }
+    const REC=[['man','Manual del residente','book','manual guia',()=>{ closeModal(); window.UPC_PWA?abrirManual():window.open(RECURSOS.manual,'_blank'); }],['far','Farmacoteca e infusiones','pill','farmacos infusiones diluciones calculadora bic electrolitos',()=>farmaModal('inf')],['pro','Protocolos UPC','book','protocolos guias flujograma',()=>protoModal()],['ais','Aislamientos','germ','germenes precauciones',()=>window.open(RECURSOS.aisl,'_blank')],['ic','Rol de llamado','phone','interconsultores especialistas',()=>icModal()],['acc','Claves y accesos','key','claves contraseñas mails codigos',()=>accesosModal()],['prem','Premios UPC','trophy','ranking campeon',()=>premiosModal()],['com','Comunicados','bell','avisos jefatura',()=>comListaModal()],['tut','Tutorial','info','ayuda colores',()=>tutorial(0)],['buz','Escribirle a la jefatura','chat','sugerencias buzon reclamo',()=>buzMedModal()],['pc','Turnos por cubrir · Anotarse','calp','turnos pendientes',()=>{ closeModal(); S.tab='sign'; render(); scrollTo(0,0); }],['cal','Calendario','cal','planilla mes',()=>{ closeModal(); S.tab='cal'; render(); scrollTo(0,0); }]]
+      .filter(r=>{ const z=bsNz(r[1]+' '+r[3]); return T.every(w=>z.includes(w)); });
+    let TOOLS=[]; if(ADMIN&&ADMIN.role==='jefe'){ try{ const A=S.adm||{}; const H=toolTiles(A.k||INIT.ymNow, A.W||{sat:todayIso(),sun:todayIso()}, A.drafts||[]); const re=/data-tool="(\w+)"[\s\S]*?<b>([^<]+)/g; let m; while((m=re.exec(H))) TOOLS.push([m[1],m[2]]); }catch(e){} TOOLS=TOOLS.filter(x=>T.every(w=>bsNz(x[1]).includes(w))); }
+    // resultados por grupo, los que coinciden en el título primero
+    const HIT={}; IDX.forEach((e,i)=>{ const zt=bsNz(e.t+' '+(e.s||'')), zx=e.soloX?bsNz(e.x):zt+' '+bsNz(e.x);
+      if(T.join('').length<2 && !T.every(w=>zt.includes(w))) return;
+      if(!T.every(w=>zx.includes(w))) return;
+      const sc=bsNz(e.t).startsWith(T[0])?3:T.every(w=>zt.includes(w))?2:1; (HIT[e.g]=HIT[e.g]||[]).push([sc,i]); });
     const medH=meds.map(m=>{ const R=upcomingRuns(m.n,30).slice(0,3), tel=phoneOf(m.n);
       return `<div class="card bsm"><div class="pfh">${avHtml(m.n,'lg')}<div><b>${esc(m.nom||m.n)}</b><div class="sm">${R.length?`Próximos turnos`:'Sin turnos en los próximos 30 días'}</div></div></div>
         ${R.length?`<div class="bsl">${R.map(r=>`<button class="bsr" data-bq="${r.i}"><span class="dt"><b>${+r.i.slice(8)}</b>${WD[dow(r.i)]}</span><span class="uchip" style="--u:var(--${r.u})">${UNITS[r.u]}${r.s?' · '+esc(r.s):''}</span><span>${r.now?'Ahora · ':''}${pad(r.a)} → ${pad(r.fin)} · ${r.horas} h</span></button>`).join('')}</div>`:''}
         ${tel?`<a class="btn wa" href="https://wa.me/${tel}" target="_blank" rel="noopener">${si('wa')}WhatsApp</a>`:''}</div>`; }).join('');
-    out.innerHTML=(medH?`<div class="isec">Médicos</div>${medH}`:'')+(TOOLS.length?`<div class="isec">Herramientas del Panel</div><div class="card recl2">${TOOLS.map(x=>`<button class="recb" data-bt="${x[0]}"><span class="gi" style="background:var(--acc)">${TEMO[x[0]]||'🔧'}</span><span><b>${esc(x[1])}</b></span><span class="rf">${si('right')}</span></button>`).join('')}</div>`:'')
+    const fila=(i,e,snip)=>`<button class="recb bsx2" data-bx="${i}"><span class="gi" style="background:${e.c}">${e.ic}</span><span class="bst"><b>${esc(e.t)}</b><small>${snip}</small></span><span class="rf">${si('right')}</span></button>`;
+    let H='', n=0;
+    GRP.forEach(([g,tit,lim])=>{ const L=(HIT[g]||[]).sort((a,b)=>b[0]-a[0]); if(!L.length&&g!=='man') return;
+      if(g==='man'){ if(!window.UPC_PWA) return; const vis=mas.man?L:L.slice(0,lim); n+=L.length;
+        H+=`<div class="isec">${tit}${L.length?`<span>${L.length}</span>`:''}</div><div class="card recl2">${vis.map(([,i])=>{ const e=IDX[i]; return `<button class="recb bsx2" data-bman="1"><span class="gi" style="background:${e.c}">📖</span><span class="bst"><b>${esc(e.t)}</b><small><i>${esc(e.s)}</i> · ${bsSnip(e.x,T)}</small></span><span class="rf">${si('right')}</span></button>`; }).join('')}
+          ${L.length>lim&&!mas.man?`<button class="bsmas" data-bmas="man">Ver los ${L.length} resultados del manual</button>`:''}<button class="recb bsx2" data-bman="1"><span class="gi" style="background:#3E7BFA">${si('search')}</span><span class="bst"><b>Buscar «${esc(raw.trim())}» en el manual</b><small>${L.length?'Abre el manual con la búsqueda hecha':'Abre el manual y busca ahí (tiene la versión más nueva)'}</small></span><span class="rf">${si('right')}</span></button></div>`; return; }
+      n+=L.length; const vis=mas[g]?L:L.slice(0,lim);
+      H+=`<div class="isec">${tit}<span>${L.length}</span></div><div class="card recl2">${vis.map(([,i])=>{ const e=IDX[i], zt=bsNz(e.t+' '+(e.s||'')); return fila(i,e,T.every(w=>zt.includes(w))||!e.x?esc(e.s||''):(e.g==='pro'?`<i>${esc(e.s)}</i> · `:'')+bsSnip(e.x,T)); }).join('')}${L.length>lim&&!mas[g]?`<button class="bsmas" data-bmas="${g}">Ver ${L.length-lim} más</button>`:''}</div>`; });
+    out.innerHTML=(medH?`<div class="isec">Médicos</div>${medH}`:'')+H
+      +(TOOLS.length?`<div class="isec">Herramientas del Panel</div><div class="card recl2">${TOOLS.map(x=>`<button class="recb" data-bt="${x[0]}"><span class="gi" style="background:var(--acc)">${TEMO[x[0]]||'🔧'}</span><span><b>${esc(x[1])}</b></span><span class="rf">${si('right')}</span></button>`).join('')}</div>`:'')
       +(REC.length?`<div class="isec">Recursos y pantallas</div><div class="card recl2">${REC.map((r,j)=>`<button class="recb" data-br="${j}"><span class="gi" style="background:#64748B">${si(r[2])}</span><span><b>${r[1]}</b></span><span class="rf">${si('right')}</span></button>`).join('')}</div>`:'')
-      +(!medH&&!TOOLS.length&&!REC.length?'<div class="empty">Sin resultados.</div>':'');
+      +(!medH&&!n&&!TOOLS.length&&!REC.length&&!window.UPC_PWA?'<div class="empty">Sin resultados.</div>':'');
     out.querySelectorAll('[data-bq]').forEach(b=>b.onclick=()=>quienModal(b.dataset.bq));
-    out.querySelectorAll('[data-br]').forEach(b=>b.onclick=()=>REC[+b.dataset.br][3]());
+    out.querySelectorAll('[data-br]').forEach(b=>b.onclick=()=>REC[+b.dataset.br][4]());
+    out.querySelectorAll('[data-bx]').forEach(b=>b.onclick=()=>{ document.documentElement.classList.remove('nosc'); IDX[+b.dataset.bx].go(); });
+    out.querySelectorAll('[data-bman]').forEach(b=>b.onclick=()=>{ closeModal(); abrirManual(raw.trim()); });
+    out.querySelectorAll('[data-bmas]').forEach(b=>b.onclick=()=>{ mas[b.dataset.bmas]=1; pintar(); });
     out.querySelectorAll('[data-bt]').forEach(b=>b.onclick=async()=>{ closeModal(); if(S.tab!=='admin'||!S.adm){ S.tab='admin'; await render(); } abrirTool(b.dataset.bt); });
   };
   inp.oninput=pintar; pintar();
@@ -2175,6 +2252,7 @@ function fConcTxt(p){ const x=fConc(p); if(p.cu==='mg'&&x<1) return `${fNum(x*10
 let FST={abiertos:new Set(), tab:'inf', q:'', todo:false, d:null, dil:null, via:null, pi:null, u:null, peso:null, dosis:'', mlh:''};
 function farmaModal(tab){ if(tab) FST.tab=tab; FST.d=null; farmaPintar(); }
 function farmaPintar(){
+  PRO_ON=false;
   const tabs=[['inf','💉 Infusiones'],['ele','⚡ Electrolitos'],['pro','📋 Protocolos'],['sng','🍽️ SNG']];
   const head=`<div class="fhead"><div class="fhrow"><h3>💊 Farmacoteca UPC</h3><button class="ib" id="fX" aria-label="Cerrar">✕</button></div><div class="ftabs">${tabs.map(([k,t])=>`<button data-ft="${k}" class="${FST.tab===k?'on':''}">${t}</button>`).join('')}</div></div>`;
   let body='';
@@ -2239,7 +2317,7 @@ function farmaDet(){
 function farmaElec(){
   const fila=(t,L,v)=>L?`<div class="erow"><b>${t}</b><div>${L.map(x=>`<span>${esc(x)}</span>`).join('')}${v?`<em>${esc(v)}</em>`:''}</div></div>`:'';
   return `<div class="falerta">⚠️ No mezclar calcio (gluconato o cloruro) con fosfatos: precipita.</div>
-    ${ELEC.map((e,i)=>`<details class="ecard"${i===0?' open':''}><summary><b>${esc(e.n)}</b><small>${esc(e.pres)}</small></summary>
+    ${ELEC.map((e,i)=>`<details class="ecard" id="fel${i}"${(FST.eo!=null?FST.eo===i:i===0)?' open':''}><summary><b>${esc(e.n)}</b><small>${esc(e.pres)}</small></summary>
       ${e.alerta?`<div class="falerta">⚠️ ${esc(e.alerta)}</div>`:''}
       ${e.prep?fila('Preparación',e.prep):''}${fila('VVP',e.vvp,e.vvpV)}${fila('CVC',e.cvc,e.cvcV)}${e.vel?fila('Velocidad',e.vel):''}
       ${e.exc?`<div class="fexc"><b>🚨 EXCEPCIONALMENTE</b><span>Solo con <b>restricción de volumen</b>, bajo <b>monitorización y vigilancia</b>. Es lo más extremo:</span>${e.exc.map(x=>`<span>• ${esc(x)}</span>`).join('')}</div>`:''}
@@ -2248,6 +2326,9 @@ function farmaElec(){
 }
 function farmaProt(){
   const pr=FST.prot||'hep', tabs=[['hep','🩸 Heparina'],['insu','🍬 Insulina SC'],['mg','🤰 Sulfato de Mg'],['sed','😴 Sedación']];
+  return `<div class="ftabs sub">${tabs.map(([k,t])=>`<button data-fpr="${k}" class="${pr===k?'on':''}">${t}</button>`).join('')}</div>${farmaProtBody(pr)}`;
+}
+function farmaProtBody(pr){
   let b='';
   if(pr==='hep'){ const peso=FST.peso, ind=FST.hind||'tep', bo=ind==='tep'?80:60, inf=ind==='tep'?18:12, tt=FST.ttpk, row=tt!==''&&tt!=null?HEP_TT.find(r=>+String(tt).replace(',','.')<r[5]):null;
     b=`<div class="fnote"><b>Solución:</b> 25.000 UI en 250 ml de SF 0,9 % → <b>100 UI/ml</b>.</div>
@@ -2281,7 +2362,7 @@ function farmaProt(){
       <div class="fct" style="margin-top:14px">TOF (tren de cuatro)</div>
       <table class="ftab"><tr><td>4 respuestas</td><td>Bloqueo mínimo</td></tr><tr><td>2–3 respuestas</td><td>Bloqueo moderado</td></tr><tr><td>0–1 respuesta</td><td>Bloqueo profundo</td></tr></table>
       <div class="fnote">Objetivo habitual de bloqueo continuo en UCI: 1–2 respuestas.</div>`; }
-  return `<div class="ftabs sub">${tabs.map(([k,t])=>`<button data-fpr="${k}" class="${pr===k?'on':''}">${t}</button>`).join('')}</div>${b}`;
+  return b;
 }
 function farmaSng(){
   return `<div class="fct">Administración de medicamentos por SNG · guía rápida</div>
@@ -2294,7 +2375,7 @@ function farmaSng(){
     <div class="fnote">Sondas distintas a SNG: consultar a farmacia.</div>`;
 }
 function farmaWire(M){
-  const re=()=>farmaPintar();
+  const re=()=>PRO_ON?protoPintar():farmaPintar();
   const wireL=()=>{ M.querySelectorAll('details.fgrp').forEach(g=>g.ontoggle=()=>{ if(FST.q) return; g.open?FST.abiertos.add(g.dataset.fg):FST.abiertos.delete(g.dataset.fg); }); const t=$('#fTodo'); if(t) t.onclick=()=>{ FST.todo=!FST.todo; re(); };
     M.querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>{ Object.assign(FST,{d:b.dataset.fd,dil:null,via:null,pi:null,u:null,dosis:'',mlh:''}); re(); M.scrollTop=0; }); };
   const q=$('#fQ'); if(q) q.oninput=e=>{ FST.q=e.target.value; $('#fListBox').innerHTML=farmaItems(); wireL(); };
@@ -2324,6 +2405,154 @@ function farmaWire(M){
   inp('#fDos',v=>{ FST.dosis=v; FST.mlh=''; calcUpd(); });
   inp('#fMl',v=>{ FST.mlh=v; FST.dosis=''; calcUpd(); });
   inp('#fTT',v=>{ FST.ttpk=v; ttUpd(); });
+}
+
+// ================= 📋 Protocolos UPC (v4.26) =================
+// Hipófisis: flujograma de postoperatorio de resección transesfenoidal (sin nombres ni teléfonos; el rol de NC está en 📞 Rol de llamado).
+// Cardiocirugía: Protocolo de manejo postoperatorio en cirugía cardiovascular, versión 02 (julio 2020). Corregido con la jefatura:
+// FC < 110 en taquicardia sinusal y PCP 10–15 en todo el texto; glicemia 80–120 con nota de revisión (16/12/2026).
+// Heparina, insulina SC, sulfato de Mg y sedación: los mismos de la farmacoteca (farmaProtBody).
+const PRO_LIST=[
+ {k:'hip',e:'🧠',t:'Cirugía de hipófisis',s:'Postoperatorio de resección transesfenoidal de adenoma hipofisario',c:'#8B5CF6',
+  tabs:[['d0','Día 0'],['d1','Día 1'],['d2','Día 2'],['d3','Día 3'],['alta','🏠 Alta'],['nc','🚨 Avisar a NC']],
+  pie:'No incluye indicaciones específicas para adenomas funcionantes. Fuente: flujograma de postoperatorio de neurocirugía.'},
+ {k:'cx',e:'🫀',t:'Cirugía cardíaca',s:'Postoperatorio de cirugía cardiovascular (con o sin CEC)',c:'#E5484D',
+  tabs:[['ing','Ingreso'],['ini','Primeras horas'],['san','🩸 Sangrado'],['ext','Extubación'],['d1','Día 1'],['d2','Día 2'],['egr','Egreso de UPC']],
+  pie:'Protocolo de manejo postoperatorio en cirugía cardiovascular · versión 02 · julio 2020.'},
+ {k:'hep',e:'🩸',t:'Heparina no fraccionada',s:'Bolo, infusión y ajuste por TTPK',c:'#A855F7'},
+ {k:'insu',e:'🍬',t:'Insulina SC',s:'Cristalina sola o como refuerzo de NPH',c:'#7C3AED'},
+ {k:'mg',e:'🤰',t:'Sulfato de magnesio obstétrico',s:'Carga, mantención, monitorización e intoxicación',c:'#EC4899'},
+ {k:'sed',e:'😴',t:'Escalones de sedación',s:'Sedación profunda y superficial · BIS · TOF',c:'#EAB308'}];
+let PRO_ON=false, PST={k:null,tab:null,ps:null};
+// bloques: data-ps = id para el buscador · data-pt = título
+const pUl=L=>`<ul class="pul">${L.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const pCk=L=>`<ul class="pck">${L.map(x=>`<li><label><input type="checkbox"><span>${x}</span></label></li>`).join('')}</ul>`;
+const pB=(id,t,h,cls)=>`<section class="pblk${cls?' '+cls:''}" data-ps="${id}" data-pt="${esc(t)}"><h4>${t}</h4>${h}</section>`;
+const pD=(id,t,h,cls,open)=>`<details class="pdet${cls?' '+cls:''}" data-ps="${id}" data-pt="${esc(t)}"${open?' open':''}><summary>${t}</summary><div class="pdb">${h}</div></details>`;
+const pTab=(R,head)=>`<table class="ftab">${head?`<tr>${head.map(x=>`<th>${x}</th>`).join('')}</tr>`:''}${R.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
+
+// ---------- 🧠 Hipófisis ----------
+const HIP_DIA={
+ d0:{u:'UTI', hoy:['Reposo absoluto en 45°. Evitar Valsalva','Régimen 0 por 4 h, luego realimentar. Intentar progresar de líquidos a sólidos en menos de 24 h','Si tiene tapón nasal: mantenerlo in situ'], hc:'Hidrocortisona <b>50 mg c/8 h EV</b>'},
+ d1:{u:'UTI', hoy:['Reposo absoluto en 45°. <b class="nw">Movilización asistida</b>. Evitar Valsalva','<b class="nw">Régimen habitual</b>','Si tiene tapón nasal: mantenerlo in situ'], hc:'Hidrocortisona <b>50 mg AM y 25 mg PM EV</b>'},
+ d2:{u:'UTI', hoy:['<b class="nw">Retiro de sonda Foley</b>','<b class="nw">Reposo relativo. Deambulación asistida</b>. Evitar Valsalva','Régimen habitual','Si tiene tapón nasal: dejarlo in situ'], hc:'Hidrocortisona <b>20 mg AM VO</b>'},
+ d3:{u:'UTI', hoy:['Reposo relativo. Evitar Valsalva','Régimen habitual','<b class="nw">Si tiene tapón nasal: retiro por parte del equipo NC</b>'], hc:'<b class="nw">Cortisol AM</b> (24 h después de la última hidrocortisona) + hidrocortisona <b>20 mg AM VO</b>'}};
+function hipGuias(){
+  return pD('hdi','💧 Guía de diabetes insípida',`<div class="pst">Monitorizar a diario</div>${pUl(['Balance hídrico','BUN/creatinina y ELP','Presencia de polidipsia'])}
+      <div class="pst">Si hay poliuria</div>${pUl(['Descartar hiperglicemia / glucosuria','Descartar hipervolemización perioperatoria','Medir osmolaridad plasmática (OsmP) y urinaria (OsmU)'])}
+      <div class="pst">Se confirma DI si</div><p class="ptx">Contexto clínico + natremia normal o aumentada + OsmP normal o aumentada + OsmU disminuida.</p>
+      ${pUl(['Buscar la homeostasis osmótica, privilegiando la <b>ingesta oral de agua</b>','Natremia cada 6–8 h','Si hay hipernatremia: <b>desmopresina × 1 vez</b>'])}`)
+   +pD('hcort','💊 Guía de corticoterapia',`${pTab([['Día 0','Hidrocortisona 50 mg c/8 h EV'],['Día 1','Hidrocortisona 50 mg AM y 25 mg PM EV'],['Día 2','Hidrocortisona 20 mg AM VO'],['Día 3','Cortisol AM (24 h después de la última dosis) + hidrocortisona 20 mg AM VO']])}
+      <div class="pst">Al alta, según cortisol matinal</div>
+      <div class="fcg"><label>Cortisol AM<span><input id="pCort" inputmode="decimal" value="${esc(PST.cort||'')}" placeholder="0"></span><small>µg/dl</small></label></div><div id="pCortR">${hipCortTxt(PST.cort)}</div>
+      ${pTab([['&gt; 15 µg/dl','Sin corticoterapia'],['10–15 µg/dl','10 mg AM VO hasta el control ambulatorio'],['5–10 µg/dl','10 mg AM y 5 mg PM VO hasta el control'],['&lt; 5 µg/dl','10 mg AM y 10 mg PM VO hasta el control']],['Cortisol','Hidrocortisona'])}
+      <div class="pst">Dosis de estrés (dejarla escrita al alta si se va con corticoides)</div>
+      ${pUl(['Infección con fiebre: subir a <b>20 mg c/8 h VO por 3 días</b>','Mala absorción (vómitos o diarrea profusa): <b>ir a Urgencia</b> para hidrocortisona EV'])}`)
+   +pD('hdle','🩻 Guía de drenaje lumbar externo (DLE)',pUl(['Se instala si hubo <b>fístula intraoperatoria de alto flujo</b> o no se logró cierre hermético','<b>No</b> se usa para tomar muestras ni para tratamiento intratecal, salvo indicación del NC tratante de acuerdo con el residente UTI','El NC tratante confirma <b>cada día</b> si sigue y en qué modalidad: <b>abierto a caída libre</b> (sin bomba de aspiración), a una altura que dé <b>5–10 ml/h</b>, o <b>cerrado</b>','Con DLE: <b>reposo absoluto en 45°</b>','DLE cerrado más de 24 h sin fístula activa: avisar al NC tratante para retirarlo a la brevedad','El retiro lo hace el <b>equipo NC</b>']));
+}
+function hipCortTxt(v){ const x=+String(v||'').replace(',','.'); if(!String(v||'').trim()||!isFinite(x)) return '<div class="fnote">Escribe el cortisol matinal y te dice qué indicar al alta.</div>';
+  const r=x>15?'Sin corticoterapia al alta':x>=10?'Hidrocortisona 10 mg AM VO hasta el control ambulatorio':x>=5?'Hidrocortisona 10 mg AM + 5 mg PM VO hasta el control':'Hidrocortisona 10 mg AM + 10 mg PM VO hasta el control';
+  return `<div class="fres3"><b>Cortisol ${fNum(x)} µg/dl</b>${r}${x>15?'':'<div class="fnote" style="margin:4px 0 0">+ dejar escrita la dosis de estrés.</div>'}</div>`; }
+function hipBody(tab){
+  if(tab==='nc') return pB('hnc','🚨 Avisar al neurocirujano de llamado si',pUl(['Secreción nasal abundante y persistente, sugerente de <b>LCR</b>','<b>Epistaxis</b> significativa','<b>Deterioro del nivel de conciencia</b>','<b>Déficit neurológico focal</b> nuevo','<b>Cefalea</b> progresiva o persistente, refractaria','<b>Crisis convulsivas</b>','Sospecha de <b>infección del SNC</b>']),'pred')
+    +`<button class="btn" id="pRolNc" style="width:100%;margin:2px 0 10px">📞 Ver quién está de llamado · Neurocirugía</button>`
+    +pB('hncr','👨‍⚕️ Qué hace el NC de llamado',pUl(['Evaluación telemática a requerimiento','Respuesta presencial ante urgencias de los pacientes operados en menos de 3 h']))
+    +pB('hext','🫁 Si no se puede extubar al terminar',`<p class="ptx">Criterio neuroquirúrgico y anestésico. Causas:</p>${pUl(['Lecho tumoral hemorrágico','Lesión neurovascular intraoperatoria grave','Inestabilidad sistémica','Cirugía muy prolongada'])}<div class="pflow"><span>El NC tratante pide una <b>neuroimagen inmediata</b></span><span>Evalúa las imágenes in situ y <b>discute el plan con el residente UCI</b></span></div>`,'pred2');
+  if(tab==='alta') return pB('halta1','✅ Criterio de alta','<p class="ptx">Paciente sin requerimiento hospitalario para alivio de síntomas, corrección de alteraciones de laboratorio, vigilancia clínica ni alimentación.</p>','pgreen')
+    +pB('halta2','📞 Antes del alta, hablar con el NC de llamado',pUl(['Confirmar el alta','Ver si hacen falta indicaciones de alta específicas']))
+    +pB('halta3','🏠 Indicaciones generales de alta',pCk(['Reposo relativo. Evitar Valsalva','<b>No sonarse</b>. Si hay secreción nasal, solo limpiarse por fuera','Corticoterapia según la guía (cortisol matinal) + <b>dosis de estrés</b> por escrito','Levotiroxina: mantener si la tomaba antes','Mantener FAE si corresponde','Analgesia ad hoc','Medicación habitual de enfermedades crónicas','Rescatar el resultado de la biopsia según protocolo local','Control con equipo NC Bupa Reñaca en <b>7 a 10 días</b>','Ir a Urgencia y pedir que avisen al NC de llamado si: secreción nasal profusa o persistente, síntomas neurológicos nuevos, dolor progresivo o SOS']))
+    +hipGuias();
+  const D=HIP_DIA[tab]||HIP_DIA.d0, n=+tab.slice(1);
+  return `<button class="pnc" data-ptab="nc">🚨 Avisar a NC si: LCR por nariz, epistaxis, ↓ conciencia, déficit focal, cefalea refractaria, convulsiones, infección SNC ›</button>`
+    +(n===0?pB('hcrit','Para quién','<p class="ptx">Cirugía <b>sin incidentes</b> y estado neurológico postoperatorio dentro de lo esperado. Si no se pudo extubar, ver 🚨 Avisar a NC.</p>'):'')
+    +pB('hdia'+n,`📅 Día ${n} en ${D.u}${n?' · lo que cambia':''}`,pUl(D.hoy.concat(['💊 '+D.hc])),'pday')
+    +pB('hdias','🔁 Todos los días (0 a 3)',pUl(['Aplicar la <button class="plk" data-pgo="hdi">guía de diabetes insípida</button>','Aplicar la <button class="plk" data-pgo="hcort">guía de corticoterapia</button>','Levotiroxina: mantenerla si la tomaba antes de la cirugía','Si tiene drenaje espinal: <button class="plk" data-pgo="hdle">guía de DLE</button>','FAE previos a la cirugía: mantenerlos toda la hospitalización','Analgesia multimodal para EVA &lt; 4/10 (en lo posible, AINEs antes que opioides)','Náuseas y vómitos: prevenir con ondansetrón','Tromboprofilaxis según riesgo','Protección gástrica']))
+    +hipGuias();
+}
+
+// ---------- 🫀 Cirugía cardíaca ----------
+function cxSan(){ const p=FST.peso, k=p>0;
+  const v=(f,u)=>k?`<b>${fNum(f*p)} ${u}</b>`:'—';
+  return `<div class="fres2"><div><small>Sangrado anormal (&gt; 1,5 ml/kg/h)</small><b>${k?'&gt; '+fNum(1.5*p)+' ml/h':'—'}</b><em class="pfs">Reevaluar coagulación y descartar origen quirúrgico</em></div><div><small>Ácido tranexámico (10–20 mg/kg)</small><b>${k?fNum(10*p)+'–'+fNum(20*p)+' mg':'—'}</b><em class="pfs">Antifibrinolítico</em></div></div>
+    <div class="pst">Criterios de reintervención (avisar al cirujano)</div>
+    ${pTab([['1.ª hora','&gt; 10 ml/kg',v(10,'ml')],['2.ª hora','&gt; 8 ml/kg',v(8,'ml')],['3.ª hora','&gt; 6 ml/kg',v(6,'ml')],['Primeras 4 h (suma)','&gt; 20 ml/kg',v(20,'ml')],['En cualquier momento','Aumento súbito del sangrado','—']],['Momento','Criterio',k?`Con ${fNum(p)} kg`:'Pon el peso'])}`; }
+function cxBody(tab){
+  const peso=`<div class="fcg"><label>Peso<span><input id="pPeso" inputmode="decimal" value="${FST.peso||''}" placeholder="0"></span><small>kg</small></label></div>`;
+  if(tab==='ing') return pB('cxrec','🛬 Recepción en UCI',pCk(['Entrega del paciente por anestesista y cirujano','Examen físico inicial','Soporte hemodinámico, ventilatorio e invasivos','Pedir Rx de tórax, ECG y exámenes de ingreso','Perfil hemodinámico inicial','Revisar antecedentes, protocolo quirúrgico y hoja de anestesia','Registrar el ingreso en la ficha clínica']))
+    +pB('cxef','🩺 Examen físico de ingreso',pCk(['Perfusión','Esternotomía y safenectomía','Accesos: CVC, Swan-Ganz, línea arterial y balón de contrapulsación si tiene','Posición de la SNG','Parámetros ventilatorios y ventilación simétrica','Posición de los drenajes torácicos','Cables y pila del marcapaso funcionando','Posición del catéter de Swan-Ganz','Registrar tiempos de <b>CEC</b> y de <b>clampeo aórtico</b>']))
+    +pB('cxexi','🧪 Exámenes de ingreso',pUl(['<b>Sangre:</b> hematocrito, plaquetas, protrombina, TTPK, gases arteriales, gases venosos mixtos, lactato, sodio, potasio, magnesio, troponina, glicemia, calcemia, BUN, creatinina','<b>Rx de tórax</b> portátil AP','<b>ECG de 12 derivaciones:</b> ritmo, bloqueos de rama y descartar isquemia']));
+  if(tab==='ini') return pB('cxsed','😴 Sedoanalgesia',pUl(['Plan de <b>extubación rápida</b>: anestésico de vida media corta (ej. propofol) + morfina + AINE','VM más prolongada: midazolam + fentanilo','<b>SAS 1–2</b> mientras termorregula; superado eso, bajar sedación hasta <b>SAS 3–4</b>','Relajantes musculares: no hacen falta salvo asincronías que no se manejan; en bolos, y buscar la causa'])+`<button class="btn" data-ptab2="sed" style="width:100%;margin-top:6px">😴 Ver escalones de sedación</button>`)
+    +pB('cxvm','🫁 Ventilación protectora',pUl(['PEEP 5–8','FiO₂ la menor posible para SatO₂ &gt; 95 %','VT 6–8 ml/kg de peso ideal','Presión meseta ≤ 25 · driving pressure ≤ 14','FR 15–25, para pCO₂ normal']))
+    +pB('cxmon','📈 Monitorización',pUl(['Ritmo cardíaco continuo','Presión arterial invasiva (línea arterial funcionando)','Saturometría continua','PVC y gasto cardíaco','Diuresis horaria','Drenajes: débito <b>cada 15 min la 1.ª hora</b>, después cada 60 min','<b>Perfil hemodinámico</b>: al menos 3 antes de extubar (ingreso, a las 3 h y antes de extubar)','Volemizar con cristaloides según PCP 10–15; si hay riesgo de exceso salino o congestión, considerar coloides']))
+    +pB('cxmet','🎯 Metas',pTab([['Ritmo','Sinusal'],['FC','80–100 lpm'],['PAM / PAS','70–80 / 100–140 mmHg'],['PVC · PCP','8–12 · 10–15 mmHg'],['Índice cardíaco','&gt; 2,5 l/min/m²'],['Oxigenación','SatO₂ &gt; 95 % con la menor FiO₂'],['Gases','pH normal · pCO₂ 35–45 · HCO₃ &gt; 18 · BE ± 4'],['SvO₂ · PvO₂','&gt; 65 % · &gt; 35 mmHg'],['Hematocrito','26 ± 2 %'],['Calcio y potasio','Normales'],['Diuresis','&gt; 1 ml/kg/h'],['Glicemia','80–120 mg/dl <span class="prev">En revisión: la evidencia actual sugiere 140–180</span>']]))
+    +pB('cxpro','🛡️ Metabólico, profilaxis y analgesia',pUl(['Manta térmica de aire para recalentar','HGT cada 6 h; insulina cristalina según necesidad',`<b>Cefazolina 1 g c/8 h</b> hasta retirar los drenajes; <b>2 g c/8 h si pesa más de 80 kg</b>`,'Protección gástrica EV c/24 h: famotidina, omeprazol o lansoprazol','Analgesia EV: opioides las primeras horas + AINE EV, según requerimiento y alergias','Tromboprofilaxis: medias elásticas + compresión neumática; si hubo safenectomía, solo en la pierna contraria']))
+    +pB('cxvig','👀 Vigilancia y conducta',pUl(['<b>Taquicardia sinusal:</b> mantener FC &lt; 110. Buscar la causa: hipovolemia → volumen · dolor → analgesia · ansiedad o agitación → sedantes · bajo gasto → inótropos · anemia (Hto &lt; 25 %) → glóbulos rojos','<b>Extrasístoles ventriculares:</b> corregir isquemia-reperfusión, hipotermia, hipokalemia, hipomagnesemia, hipoxemia o efecto de inótropos','<b>Hipertensión</b> (30–60 % en la 1.ª–2.ª hora): tratar la causa (hipotermia, dolor, ansiedad, despertar, hipoxemia, hipercapnia) con calentamiento, analgesia, sedación, nitroglicerina o betabloqueo','<b>Hipotensión al recalentar:</b> puede cambiar el gasto cardíaco','<b>IC bajo</b> después de volemizar: inótropos en titulación gradual','<b>Bajo gasto con resistencias altas:</b> pensar en hipovolemia; evaluar sangrado y reponer pérdidas','<b>Taponamiento:</b> sospecharlo si suben las presiones de llenado izquierdas y derechas, baja el sangrado por drenajes y responde mal a inótropos → ecocardiograma','<b>Bajo gasto persistente:</b> buscar isquemia o infarto perioperatorio (troponina seriada); nitroglicerina y betabloqueo según estabilidad, inótropos, balón de contrapulsación si hay shock cardiogénico','<b>Bradiarritmias:</b> marcapaso auricular o secuencial. El bloqueo de rama derecha es el trastorno de conducción más frecuente (10 %)','<b>Atelectasias o derrame:</b> drenar solo si afecta oxigenación o mecánica, o más del 50 % del campo, y los drenajes de pabellón no lo resuelven','<b>Neumotórax no drenado:</b> avisar al cirujano para tubo pleural. <b>A tensión:</b> punción inmediata y después tubo; mantenerlo al menos hasta extubar','<b>Alto débito hemático:</b> avisar al cirujano y repetir hematocrito, plaquetas, TTPK y TP (ver 🩸 Sangrado)']));
+  if(tab==='san') return pB('cxsan','🩸 Sangrado por drenajes',peso+`<div id="pSan">${cxSan()}</div>`)
+    +pB('cxsan2','📋 Además',pUl(['Drenajes: débito cada 15 min la 1.ª hora, después cada 60 min','Más del 50 % de los sangrados tienen coagulopatía asociada','Avisar al cirujano tratante ante alto débito','Retiro de drenajes pleural y mediastínico si sangran <b>menos de 100 ml en 5 h</b>']));
+  if(tab==='ext') return pB('cxwea','✅ Requisitos para extubar',pCk(['Estabilidad hemodinámica y buena perfusión: PAM normal, buena diuresis, conciencia, llene capilar y temperatura distal (se aceptan vasoactivos o inótropos en dosis bajas)','PEEP &lt; 8 y FiO₂ &lt; 40 %, en modalidad espontánea con buen VT y FR','Gases arteriales adecuados con FiO₂ ≤ 40 %','Débito por drenajes controlado','Sin alteraciones neurológicas','Recuperado de los efectos anestésicos']))
+    +pB('cxext','💡 A tener en cuenta',pUl(['La mayoría se extuba en las <b>primeras 6 h</b>','<b>No bajar inótropos antes de extubar:</b> el trabajo respiratorio puede consumir el 20 % del gasto cardíaco','Prueba de fuga (cuff leak) y PVE de 30 min o 2 h: no de rutina si la evolución es buena','Hacerlas si hay dudas, mala evolución o más de 48 h de VM','Agitación severa: dexmedetomidina en BIC si la hemodinamia lo permite, o titular neurolépticos']))
+    +pB('cxpost','➡️ Después de extubar',pUl(['Soporte hemodinámico','Analgesia','Kinesioterapia','Hidratación oral y alimentación progresivas','Reinicio progresivo de la medicación habitual','Profilaxis','Retiro de drenajes e invasivos']));
+  if(tab==='d1') return pB('cxd1','📅 Primer día postoperatorio',pUl(['Retiro progresivo de inótropos si siguen','Alimentación oral progresiva','Kinesioterapia integral 3–4 veces al día (evitar atelectasias)','Mantener cefazolina hasta retirar los drenajes','Retirar drenajes pleural y mediastínico si sangran <b>menos de 100 ml en 5 h</b>']))
+    +pB('cxd1m','📈 Monitorización',pUl(['ECG continuo','Débito de drenajes cada hora hasta el retiro','Signos vitales y diuresis cada hora','Gasto cardíaco y PVC cada 6 h y SOS, hasta retirar el Swan-Ganz','HGT cada 6 h con insulina cristalina SC según requerimiento']))
+    +pB('cxd1f','💊 Fármacos y exámenes',pUl(['Analgesia: pasar de EV a oral','Reiniciar fármacos orales y prevención secundaria cardiovascular','<b>Betabloqueador</b> para FC &lt; 100 (preferir cardioselectivo)','<b>Atorvastatina 80 mg</b> al día','<b>Aspirina 100 mg</b> al día, después de retirar los drenajes y con el visto bueno de cardiocirugía','Protección gástrica: famotidina, omeprazol o lansoprazol','Rx de tórax portátil y ECG de 12 derivaciones matinales','Laboratorio: hematocrito, plaquetas, protrombina, TTPK, glicemia, BUN, creatinina, troponina, sodio, potasio, magnesio. BNP si se plantea insuficiencia cardíaca']));
+  if(tab==='d2') return pB('cxfa','💓 Fibrilación auricular',`<p class="ptx">Es lo que más se vigila el día 2: aparece en el <b>30–50 %</b> y alarga la estadía en UCI.</p>`+pUl(['Factores de riesgo: edad avanzada, hipokalemia, mala función ventricular previa, suspensión de betabloqueadores, FA previa','Prevención: <b>betabloqueadores</b> de primera elección; si están contraindicados, <b>amiodarona</b>']))
+    +pB('cxd2','📅 Segundo día postoperatorio',pUl(['Pacientes estables: rehabilitación cardiovascular con kinesioterapia intensiva','Iniciar tromboprofilaxis con <b>heparina de bajo peso molecular</b>','Analgésicos orales','Ajustar antihipertensivos crónicos y betabloqueadores','Evaluar el reinicio de otros fármacos crónicos']));
+  if(tab==='egr') return pB('cxegr','🚪 Condiciones para egresar de UPC',pCk(['Consciente y colaborador','Sin molestias mayores, salvo dolor de la herida controlado','Sin vasoactivos','Sin infusiones continuas (antiarrítmicos, sedación, antihipertensivos, insulina, etc.)','Sin invasivos, salvo los cables de marcapaso (los retiran los tratantes en sala)','Buena mecánica respiratoria, con bajo requerimiento de oxígeno','Sin otras disfunciones orgánicas significativas'])+'<p class="ptx">Si alguna no se cumple: considerar traslado a UTI o seguir en UCI según necesidad.</p>');
+  return '';
+}
+
+// ---------- ventana ----------
+function protoModal(k,tab,ps){ PST.k=k||null; PST.tab=tab||null; PST.ps=ps||null; protoPintar(true); }
+function protoPintar(top){
+  PRO_ON=true;
+  const P=PRO_LIST.find(x=>x.k===PST.k), M0=$('#modal'), sc=top?0:(M0?M0.scrollTop:0);
+  let head, body;
+  if(!P){
+    head=`<div class="fhead"><div class="fhrow"><h3>📋 Protocolos UPC</h3><button class="ib" id="fX" aria-label="Cerrar">✕</button></div></div>`;
+    body=`<div class="plist">${PRO_LIST.map(x=>`<button class="pcard" data-pk="${x.k}" style="--c:${x.c}"><span class="pe">${x.e}</span><span><b>${x.t}</b><small>${x.s}</small></span>${si('right')}</button>`).join('')}</div>
+      <p class="fnote">Todo esto también aparece en la 🔍 lupa de inicio: escribe "desmopresina", "cefazolina" o "reintervención".</p>`;
+  } else {
+    if(P.tabs&&!P.tabs.some(t=>t[0]===PST.tab)) PST.tab=P.tabs[0][0];
+    head=`<div class="fhead"><div class="fhrow"><button class="lnk" id="pBack">‹ Protocolos</button><button class="ib" id="fX" aria-label="Cerrar">✕</button></div>
+      <div class="phd" style="--c:${P.c}"><b>${P.e} ${P.t}</b><small>${P.s}</small></div>
+      ${P.tabs?`<div class="ftabs">${P.tabs.map(([k,t])=>`<button data-ptab="${k}" class="${PST.tab===k?'on':''}">${t}</button>`).join('')}</div>`:''}</div>`;
+    body=(P.k==='hip'?hipBody(PST.tab):P.k==='cx'?cxBody(PST.tab):farmaProtBody(P.k))+(P.pie?`<p class="fnote" style="margin-top:12px">${P.pie}</p>`:'');
+  }
+  openModal(head+body+`<div class="mrow"><button class="btn" id="mX">Cerrar</button></div>`);
+  const M=$('#modal'); M.classList.add('fsheet'); M.scrollTop=sc;
+  const on=M.querySelector('.fhead .ftabs .on'); if(on) on.parentElement.scrollLeft=Math.max(0,on.offsetLeft-on.parentElement.offsetLeft-40);
+  $('#mX').onclick=closeModal; $('#fX').onclick=closeModal;
+  const bk=$('#pBack'); if(bk) bk.onclick=()=>{ PST.k=null; protoPintar(true); };
+  M.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{ PST.k=b.dataset.pk; PST.tab=null; protoPintar(true); });
+  M.querySelectorAll('[data-ptab]').forEach(b=>b.onclick=()=>{ PST.tab=b.dataset.ptab; protoPintar(true); });
+  M.querySelectorAll('[data-ptab2]').forEach(b=>b.onclick=()=>{ PST.k=b.dataset.ptab2; PST.tab=null; protoPintar(true); });
+  M.querySelectorAll('[data-pgo]').forEach(b=>b.onclick=()=>protoIr(M,b.dataset.pgo));
+  const rn=$('#pRolNc'); if(rn) rn.onclick=()=>icModal(null,'ncx');
+  farmaWire(M);
+  const num=v=>{ const x=+String(v).replace(',','.'); return isFinite(x)&&String(v).trim()!==''?x:null; };
+  const pp=$('#pPeso'); if(pp) pp.oninput=e=>{ FST.peso=num(e.target.value); const s=$('#pSan'); if(s) s.innerHTML=cxSan(); };
+  const pc=$('#pCort'); if(pc) pc.oninput=e=>{ PST.cort=e.target.value; $('#pCortR').innerHTML=hipCortTxt(PST.cort); };
+  if(PST.ps){ const id=PST.ps; PST.ps=null; setTimeout(()=>protoIr(M,id),60); }
+}
+function protoIr(M,id){ const el=M.querySelector(`[data-ps="${id}"]`); if(!el) return; if(el.tagName==='DETAILS') el.open=true;
+  const h=(M.querySelector('.fhead')||{}).offsetHeight||0; M.scrollTo({top:Math.max(0,el.offsetTop-h-8),behavior:'smooth'});
+  el.classList.remove('pflash'); void el.offsetWidth; el.classList.add('pflash'); }
+// índice de protocolos para la lupa: un resultado por bloque (data-ps), sin repetir los bloques que se ven en varios días
+function protoIndice(){
+  const out=[], vistos=new Set(), tpl=document.createElement('template');
+  PRO_LIST.forEach(P=>{
+    (P.tabs||[[null,'']]).forEach(([tb,tt])=>{
+      let h=''; try{ h=P.k==='hip'?hipBody(tb):P.k==='cx'?cxBody(tb):farmaProtBody(P.k); }catch(e){ return; }
+      tpl.innerHTML=h;
+      const B=[...tpl.content.querySelectorAll('[data-ps]')];
+      if(!B.length){ out.push({p:P,tab:tb,ps:null,t:P.t,x:txtSep(tpl.content)}); return; }
+      B.forEach(b=>{ const id=b.dataset.ps; if(vistos.has(P.k+id)) return; vistos.add(P.k+id);
+        const tit=b.dataset.pt.replace(/^\W+\s*/u,'').trim();
+        [...b.querySelectorAll(':scope>h4,:scope>summary')].forEach(n=>n.remove()); const body=txtSep(b);
+        out.push({p:P,tab:tb,tt,ps:id,t:tit,x:body}); });
+    });
+  });
+  return out;
 }
 
 async function renderMine(){
@@ -3775,7 +4004,8 @@ function renderRec(){
     return href?`<a class="recb" id="${id}" href="${href}" ${/^https?:/.test(href)?'target="_blank" rel="noopener"':''}>${inner}</a>`:`<button class="recb" id="${id}">${inner}</button>`; };
   $('#view').innerHTML=`<div class="isec">Clínica</div><div class="card recl2">
       ${it('recMan','book','#3E7BFA','Manual del residente','Guía de la UPC para el turno',window.UPC_PWA?null:RECURSOS.manual)}
-      ${it('recFarma','pill','#E5484D','Farmacoteca e infusiones','Diluciones, calculadora, electrolitos y protocolos')}
+      ${it('recFarma','pill','#E5484D','Farmacoteca e infusiones','Diluciones, calculadora, electrolitos y SNG')}
+      ${it('recProt','clip','#8B5CF6','Protocolos UPC','Hipófisis, cardiocirugía, heparina, insulina, Mg y sedación')}
       ${it('recAis','germ','#12A594','Aislamientos','Precaución y duración según el germen',RECURSOS.aisl)}
       ${it('recIC','phone','#F59E0B','Rol de llamado','Interconsultores de turno hoy')}</div>
     <div class="isec">La app</div><div class="card recl2">
@@ -3785,14 +4015,14 @@ function renderRec(){
       ${it('recBuz','chat','#A855F7','Escribirle a la jefatura','Sugerencias o problemas · puede ser anónimo')}
       ${it('recTut','info','#64748B','Tutorial','Cómo usar la app y qué significa cada color')}</div>
     ${pushCard()}`;
-  $('#recIC').onclick=()=>icModal(); $('#recTut').onclick=()=>tutorial(0); $('#recBuz').onclick=()=>buzMedModal(); $('#recCom').onclick=()=>comListaModal(); $('#recAcc').onclick=()=>accesosModal(); $('#recFarma').onclick=()=>farmaModal('inf'); $('#recPrem').onclick=()=>premiosModal(); wirePushCard();
+  $('#recIC').onclick=()=>icModal(); $('#recTut').onclick=()=>tutorial(0); $('#recBuz').onclick=()=>buzMedModal(); $('#recCom').onclick=()=>comListaModal(); $('#recAcc').onclick=()=>accesosModal(); $('#recFarma').onclick=()=>farmaModal('inf'); $('#recProt').onclick=()=>protoModal(); $('#recPrem').onclick=()=>premiosModal(); wirePushCard();
   if(window.UPC_PWA) $('#recMan').onclick=()=>abrirManual();
 }
 // el manual usa la sesión del PIN: antes de abrirlo se confirma que sigue vigente (si no, pide el PIN acá mismo)
-async function abrirManual(){
+async function abrirManual(q){
   if(!S.me){ pickName(); return; }
   const b=$('#recMan'); if(b){ b.disabled=true; b.querySelector('small').textContent='Abriendo…'; }
-  try{ await conPin(()=>gs('getMemo',S.me)); location.href='manual.html'; }
+  try{ await conPin(()=>gs('getMemo',S.me)); location.href='manual.html'+(q?'?q='+encodeURIComponent(q):''); }
   catch(e){ toast(errMsg(e)); if(b){ b.disabled=false; b.querySelector('small').textContent='Guía de la UPC para el turno'; } }
 }
 

@@ -341,6 +341,7 @@ function sync(){renderList();renderOut();}
 
 $('#imm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.imm=+b.dataset.v;
   for(const x of $('#imm').children)x.setAttribute('aria-pressed',x===b);renderOut();});
+{const qp=new URLSearchParams(location.search).get('q');if(qp)$('#q').value=qp;}
 $('#q').addEventListener('input',renderList);
 $('#list').addEventListener('click',e=>{const b=e.target.closest('.gh');if(!b)return;const g=b.dataset.g;st.open[g]=!st.open[g];renderList();});
 $('#list').addEventListener('change',e=>{const t=e.target,id=t.dataset.id;if(!id)return;

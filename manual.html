@@ -416,6 +416,8 @@ body::before{display:none}
 const API='https://script.google.com/macros/s/AKfycbywynnHSFUaRSQNl9VVSqfCOhGBVTTkmTvPlAM5lBBw1tivHK6GgY3iGdf4VFyfgL27qA/exec';
 const $=id=>document.getElementById(id);
 const CACHE='upc-manual';
+// búsqueda que viene de la lupa de UPC CLBR: manual.html?q=...
+let QP=new URLSearchParams(location.search).get('q')||'';
 function sesion(){try{const o=JSON.parse(localStorage.getItem('upc-tok')||'null');return o&&o.e>Date.now()?o:null;}catch(e){return null;}}
 function api(fn,args){const o=sesion();
   return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args,tok:o?o.t:''}),redirect:'follow'})
@@ -493,7 +495,7 @@ function initManual(){
     else window.scrollTo(0,0);
   }
   function route(){ if(q.value){q.value='';doSearch();} show((location.hash||'#inicio').slice(1)); }
-  window.addEventListener('hashchange',route,SIG);
+  window.addEventListener('hashchange',()=>{QP='';route();},SIG);
   const scrim=document.getElementById('scrim'), topbar=document.getElementById('topbar');
   function altoHeader(){document.documentElement.style.setProperty('--hdr',topbar.getBoundingClientRect().bottom+'px');}
   function cerrarIndice(){toc.classList.remove('open');scrim.hidden=true;menuBtn.setAttribute('aria-expanded','false');}
@@ -541,10 +543,10 @@ function initManual(){
       (hits.length?'':'<p class="lede">Pruebe con otra palabra o revise el índice.</p>')+
       hits.map((h,i)=>`<a class="res" href="#${h.ch.id}" data-i="${idx.indexOf(h)}"><span class="where">${esc(h.ch.dataset.title)} · ${esc(h.sec)}</span><p>${hl(h.t.length>220?h.t.slice(0,220)+'…':h.t,rawTerms)}</p></a>`).join('');
   }
-  q.addEventListener('input',doSearch,SIG);
+  q.addEventListener('input',()=>{QP='';doSearch();},SIG);
   results.addEventListener('click',e=>{
     const a=e.target.closest('.res');if(!a)return;e.preventDefault();
-    const h=idx[+a.dataset.i];q.value='';results.hidden=true;wrap.hidden=false;
+    const h=idx[+a.dataset.i];q.value='';QP='';results.hidden=true;wrap.hidden=false;
     history.replaceState(null,'','#'+h.ch.id);show(h.ch.id,h.el);
   },SIG);
 
@@ -573,7 +575,7 @@ function initManual(){
       .enviarSugerencia(leerToken(), tipo, cap, m.value.trim());
   });
   route();
-
+  if(QP){q.value=QP;doSearch();}
 }
 
 cargarManual();
