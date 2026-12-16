@@ -416,6 +416,7 @@ textarea{width:100%; min-height:170px; font:13px/1.55 var(--f-body); color:var(-
 .mmk{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0}
 .mmk div{background:rgba(255,255,255,.08); border-radius:10px; padding:9px 10px; display:flex; flex-direction:column}
 .mmk b{font-family:var(--f-mono); font-size:22px} .mmk span{font-size:11.5px; opacity:.8}
+.mmper{font-size:13px; color:var(--dim); margin:-2px 0 8px} .mmper b{color:var(--fg); font-family:var(--f-mono)}
 .mmd{font-size:12.5px; margin-top:8px; opacity:.9} .mmd b{font-family:var(--f-mono)}
 .mmu{display:flex; gap:3px; height:9px; border-radius:5px; overflow:hidden}
 .mmu i{display:block}
@@ -1349,7 +1350,7 @@ main#view{position:relative; z-index:1}
 
 <script>
 window.__appStarted=true;
-const APP_V='4.25.0';
+const APP_V='4.26.0';
 
 // ================= memoria en la planilla (v4.6) =================
 // En el iPhone, Safari borra la memoria del navegador de la app al cerrarse (la app vive dentro de un marco de Google).
@@ -2122,6 +2123,14 @@ function miFilaRep(x){
 // ---------- 🏖️ vacaciones de los contratados (v4.24) ----------
 function esContr(n){ return ((INIT&&INIT.contr)||[]).includes(n); }
 function vacMes(k,n){ return (((INIT&&INIT.vac)||{})[n]||{})[k]||[]; }
+// ---------- 🗓️ períodos de pago de los contratados (v4.26, Config → periodos) ----------
+// período k = del día siguiente al corte del mes anterior hasta el corte de k; sin fecha cargada: 2.º domingo del mes (estimado)
+function perFin(k){ const T=(INIT&&INIT.per)||{}; if(T[k]) return T[k]; const [y,m]=k.split('-').map(Number), d1=new Date(Date.UTC(y,m-1,1)).getUTCDay(); return k+'-'+pad(1+((7-d1)%7)+7); }
+function perRango(k){ const T=(INIT&&INIT.per)||{}, pv=ymAdd(k,-1); return {a:addDays(perFin(pv),1), z:perFin(k), pv, est:!T[k]||!T[pv]}; }
+const ddmmP=i=>i.slice(8)+'/'+i.slice(5,7);
+// Gonzalo releva a la continuidad a las 13: sus turnos de UCI de día hábil (no festivo) que empiezan a las 16 cuentan desde las 13 (igual en Code.gs: DESDE13)
+const DESDE13=['Galmés'];
+function extra13(n,x,F){ const w=dow(x.i); return DESDE13.includes(n)&&x.u==='uci'&&x.a===16&&w>=1&&w<=5&&!F[x.i]?3:0; }
 function vacKey(e){ return `${e.i}|${e.u}|${e.s||''}|${e.a}|${e.z}`; }
 async function vacModal(n, k, jefe){
   const pubs=allYms().filter(z=>z<=ymAdd(INIT.ymNow,2)); if(!pubs.includes(k)) k=pubs.includes(INIT.ymNow)?INIT.ymNow:pubs[pubs.length-1];
@@ -2558,18 +2567,27 @@ async function renderMine(){
   const pj=list.indexOf(k);
   const head=`<div class="mnav"><button class="ib" data-mm="${list[pj-1]||''}" ${pj>0?'':'disabled'} aria-label="Mes anterior">${si('left')}</button><b>${esc(monthName(k).replace(/^./,c=>c.toUpperCase()))}</b><button class="ib" data-mm="${list[pj+1]||''}" ${pj<list.length-1?'':'disabled'} aria-label="Mes siguiente">${si('right')}</button></div>`;
   if(!MONTHS[k]){ $('#view').innerHTML=head+'<div class="sk" style="height:130px;border-radius:18px"></div><div class="sk" style="height:260px;border-radius:18px"></div>'; wireYm('mm',list,v=>{S.mineYm=v; render();}); await loadMonth(k); if(S.tab!=='mine') return; }
-  const L0=myShifts(k,S.me), tot=L0.reduce((s,x)=>s+x.horas,0), F=festivos(), fest=L0.filter(x=>F[x.i]).reduce((s,x)=>s+x.horas,0);
+  const PER=esContr(S.me)?perRango(k):null;
+  if(PER && list.includes(PER.pv) && !MONTHS[PER.pv]){ try{ await loadMonth(PER.pv); }catch(e){} if(S.tab!=='mine') return; }
+  const enP=x=>!PER||(x.i>=PER.a&&x.i<=PER.z);
+  const L0=myShifts(k,S.me), F=festivos();
   const L=myRuns(k,S.me);
-  const VAC=esContr(S.me)?vacMes(k,S.me):[], vacH=VAC.reduce((t,e)=>t+(e.z-e.a),0);
+  const VAC=esContr(S.me)?vacMes(k,S.me):[];
+  // tarjeta Mi mes: contratados por período de pago (el turno cuenta en el período del día en que empieza)
+  const C0=PER?[...(MONTHS[PER.pv]?myShifts(PER.pv,S.me):[]),...L0].filter(enP):L0, CL=PER?[...(MONTHS[PER.pv]?myRuns(PER.pv,S.me):[]),...L].filter(enP):L;
+  const CV=PER?[...vacMes(PER.pv,S.me),...VAC].filter(enP):VAC, vacH=CV.reduce((t,e)=>t+(e.z-e.a),0);
+  const ex13=PER?C0.reduce((s,x)=>s+extra13(S.me,x,F),0):0, tot=C0.reduce((s,x)=>s+x.horas,0)+ex13, fest=C0.filter(x=>F[x.i]).reduce((s,x)=>s+x.horas,0);
   const nx=L.find(r=>!r.past);
-  const noches=L.filter(x=>x.a+x.horas>=26).length, findes=new Set(L0.filter(x=>[0,6].includes(dow(x.i))).map(x=>x.i)).size;
-  const porU={}; L0.forEach(x=>porU[x.u]=(porU[x.u]||0)+x.horas);
-  const nAbs=dayNum(todayIso())*24+new Date().getHours()+new Date().getMinutes()/60, hechas=Math.round(L.reduce((t,x)=>{ const A=dayNum(x.i)*24+x.a, Z=A+x.horas; return t+Math.max(0,Math.min(Z,nAbs)-A); },0));
-  const mimes=`<div class="card mimes"><div class="mmh"><h3>📊 Mi ${MESES[+k.slice(5)-1].toLowerCase()}</h3><span id="mmPrev"></span></div>
-      <div class="mmk"><div><b>${tot+vacH} h</b><span>en ${L.length+VAC.length} ${L.length+VAC.length===1?'turno':'turnos'}</span></div><div><b>${noches}</b><span>${noches===1?'noche':'noches'}</span></div><div><b>${findes}</b><span>${findes===1?'día de finde':'días de finde'}</span></div></div>
+  const noches=CL.filter(x=>x.a+x.horas>=26).length, findes=new Set(C0.filter(x=>[0,6].includes(dow(x.i))).map(x=>x.i)).size;
+  const porU={}; C0.forEach(x=>porU[x.u]=(porU[x.u]||0)+x.horas);
+  const nAbs=dayNum(todayIso())*24+new Date().getHours()+new Date().getMinutes()/60, hechas=Math.round(CL.reduce((t,x)=>{ const A=dayNum(x.i)*24+x.a, Z=A+x.horas; return t+Math.max(0,Math.min(Z,nAbs)-A); },0))+C0.reduce((s,x)=>s+(dayNum(x.i)*24+x.a<=nAbs?extra13(S.me,x,F):0),0);
+  const mimes=`<div class="card mimes"><div class="mmh"><h3>📊 Mi ${PER?'período de ':''}${MESES[+k.slice(5)-1].toLowerCase()}</h3><span id="mmPrev"></span></div>
+      ${PER?`<div class="mmper">🗓️ Del <b>${ddmmP(PER.a)}</b> al <b>${ddmmP(PER.z)}</b> · período de pago${PER.est?' <span class="tag falta">estimado</span>':''}</div>`:''}
+      <div class="mmk"><div><b>${tot+vacH} h</b><span>en ${CL.length+CV.length} ${CL.length+CV.length===1?'turno':'turnos'}</span></div><div><b>${noches}</b><span>${noches===1?'noche':'noches'}</span></div><div><b>${findes}</b><span>${findes===1?'día de finde':'días de finde'}</span></div></div>
       ${tot?`<div class="mmu">${UL.filter(u=>porU[u]).map(u=>`<i style="flex:${porU[u]};background:var(--${u})" title="${UNITS[u]} ${porU[u]} h"></i>`).join('')}</div><div class="mml">${UL.filter(u=>porU[u]).map(u=>`<span><i style="background:var(--${u})"></i>${UNITS[u]} <b>${porU[u]} h</b></span>`).join('')}${fest?`<span>⭐ festivo <b>${fest} h</b></span>`:''}</div>`:''}
-      ${VAC.length?`<div class="mmd">🏖️ <b>${VAC.length}</b> ${plural(VAC.length,'turno','turnos')} de vacaciones · <b>${vacH} h</b> (suman)</div>`:''}
-      ${(()=>{ const RP=misReemplazos(k,S.me,L0).filter(x=>!VAC.some(e=>e.i===x.i&&e.u===x.u&&(x.a==null||(e.a<x.z&&x.a<e.z)))); if(!RP.length) return ''; const h=RP.reduce((t,x)=>t+x.horas,0); return `<div class="mmd">🔁 <b>${RP.length}</b> ${plural(RP.length,'turno','turnos')} con reemplazo${h?` · <b>${h} h</b>`:''} (no suman)</div>`; })()}
+      ${ex13?`<div class="mmd">⏰ <b>+${ex13} h</b> de 13 a 16 (relevas la continuidad en ${ex13/3} ${plural(ex13/3,'turno','turnos')})</div>`:''}
+      ${CV.length?`<div class="mmd">🏖️ <b>${CV.length}</b> ${plural(CV.length,'turno','turnos')} de vacaciones · <b>${vacH} h</b> (suman)</div>`:''}
+      ${(()=>{ const RP=(PER&&MONTHS[PER.pv]?misReemplazos(PER.pv,S.me,myShifts(PER.pv,S.me)):[]).concat(misReemplazos(k,S.me,L0)).filter(enP).filter(x=>!CV.some(e=>e.i===x.i&&e.u===x.u&&(x.a==null||(e.a<x.z&&x.a<e.z)))); if(!RP.length) return ''; const h=RP.reduce((t,x)=>t+x.horas,0); return `<div class="mmd">🔁 <b>${RP.length}</b> ${plural(RP.length,'turno','turnos')} con reemplazo${h?` · <b>${h} h</b>`:''} (no suman)</div>`; })()}
       ${hechas>0&&hechas<tot?`<div class="mmd">✅ Hechas <b>${hechas} h</b> · ⏳ te faltan <b>${tot-hechas} h</b></div>`:''}
     </div>`;
   const calcta=`<button class="calcta" id="calGo"><span class="ce">${si('calp')}</span><span><b>Agregar mis turnos a mi calendario</b><small>iPhone o Google: se actualizan solos</small></span><span class="ca">${si('right')}</span></button>`;
@@ -2587,7 +2605,7 @@ async function renderMine(){
     <div class="card mlist">${filas.length?filas.map(({x,j})=>x.rep?miFilaRep(x):miFila(k,x,j,x===nx,F)).join(''):'<div class="empty">No tienes turnos este mes.</div>'}</div>
     `+calcta+miDispCard()+rankingCard(k)+cuotaCard()+`
     ${calCard(k)}
-    <div class="card"><h3>Horas por mes en ${y}</h3><div id="yearBox" class="loading" style="padding:10px 0">Calculando…</div></div>`;
+    <div class="card"><h3>Horas por ${PER?'período de pago':'mes'} en ${y}</h3><div id="yearBox" class="loading" style="padding:10px 0">Calculando…</div></div>`;
   wireYm('mm',list,v=>{S.mineYm=v; render();});
   $('#view').querySelectorAll('[data-mm]').forEach(b=>b.onclick=()=>{ if(b.dataset.mm){ S.mineYm=b.dataset.mm; trans(()=>render(), +b.dataset.mm.replace('-','')>+k.replace('-','')?'fw':'bw'); } });
   $('#view').querySelectorAll('[data-rq]').forEach(b=>b.onclick=()=>pedirModal(L[+b.dataset.rq]));
@@ -2606,7 +2624,7 @@ async function renderMine(){
     if(S.tab!=='mine') return;
     const D=S.yearCache.data, vals=MESES.map((_,j)=>D[ym(+y,j+1)]||0), mx=Math.max(1,...vals), sum=vals.reduce((a,b)=>a+b,0);
     $('#yearBox').className='';
-    try{ const pv=D[ymAdd(k,-1)]||0, dif=tot-pv, mp=$('#mmPrev'); if(mp && pv) mp.innerHTML=`${MESES[+ymAdd(k,-1).slice(5)-1]}: <b>${pv} h</b> · ${dif>0?`${dif} h más 📈`:dif<0?`${-dif} h menos`:'igual'}`; }catch(e){}
+    try{ const pv=D[ymAdd(k,-1)]||0, dif=tot-pv, mp=$('#mmPrev'); if(mp && pv) mp.innerHTML=`${PER?'Período de '+MESES[+ymAdd(k,-1).slice(5)-1].toLowerCase():MESES[+ymAdd(k,-1).slice(5)-1]}: <b>${pv} h</b> · ${dif>0?`${dif} h más 📈`:dif<0?`${-dif} h menos`:'igual'}`; }catch(e){}
     $('#yearBox').innerHTML=`<div class="sm-dim">Total ${y}: <b style="color:var(--fg)">${sum} h</b></div>
       <div class="bars">${vals.map((v,j)=>`<div class="${ym(+y,j+1)===k?'cur':''}" style="height:${Math.round(v/mx*100)}%" title="${MESES[j]}: ${v} h"></div>`).join('')}</div>
       <div class="barl">${vals.map((v,j)=>`<span>${MESES[j].slice(0,1).toUpperCase()}<br>${v||''}</span>`).join('')}</div>`;
