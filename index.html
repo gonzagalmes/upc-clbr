@@ -1650,6 +1650,7 @@ function renderIni(){
 Object.assign(SVG,{ down:'<path d="m6 9.5 6 6 6-6"/>', book:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/>',
   pill:'<rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="M9.2 8.1l5.6 7.8"/>',
   clip:'<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5V3.5h6v1M8.5 10h7M8.5 13.5h7M8.5 17h4.5"/>',
+  dna:'<path d="M7 3c0 5 10 4 10 9s-10 4-10 9M17 3c0 5-10 4-10 9s10 4 10 9M8.5 4.8h7M7.5 12h9M8.5 19.2h7"/>',
   germ:'<circle cx="12" cy="12" r="4.5"/><path d="M12 3.5v3.5M12 17v3.5M3.5 12H7M17 12h3.5M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',
   phone:'<path d="M5 3.5h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 6.6 6.6l1.4-2.3 4.5 1.8V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.1 1.5 1.5 0 0 1 5 3.5z"/>',
   chat:'<path d="M5 18.5 3.5 21l.5-3.5A8 8 0 1 1 8 19.6z"/>', users:'<circle cx="9" cy="8.5" r="3.3"/><path d="M3 19.5c1-3 3.4-4.6 6-4.6s5 1.6 6 4.6"/><path d="M16 5.5a3.2 3.2 0 0 1 0 6.2M18 14.8c1.4.6 2.4 2 3 4.2"/>',
@@ -1693,8 +1694,37 @@ function tableroWire(){
 // ---- buscador global (la lupa) ----
 // nombres de gérmenes de aislamientos.html (para la lupa)
 const AIS=[["Enterobacteria productora de KPC", "", "Multirresistentes (ARAISP)"], ["Enterobacteria productora de NDM", "", "Multirresistentes (ARAISP)"], ["Enterobacteria productora de VIM", "", "Multirresistentes (ARAISP)"], ["Enterobacteria productora de IMP", "", "Multirresistentes (ARAISP)"], ["Enterobacteria productora de OXA-48", "", "Multirresistentes (ARAISP)"], ["Pseudomonas aeruginosa productora de carbapenemasa", "", "Multirresistentes (ARAISP)"], ["Acinetobacter baumannii productor de carbapenemasa", "Ej: OXA-23, OXA-24/40, OXA-58", "Multirresistentes (ARAISP)"], ["Acinetobacter baumannii resistente a colistín", "", "Multirresistentes (ARAISP)"], ["Staphylococcus aureus resistente a meticilina (SAMR)", "El informe puede decir mecA o PBP2a", "Multirresistentes (ARAISP)"], ["S. aureus VISA / VRSA", "Resistencia intermedia o total a vancomicina", "Multirresistentes (ARAISP)"], ["BLEE / CTX-M", "El informe puede decir CTX-M, SHV o TEM: todas son BLEE", "Multirresistentes (ARAISP)"], ["Enterococo resistente a vancomicina (VanA / VanB)", "", "Multirresistentes (ARAISP)"], ["Candida auris", "", "Multirresistentes (ARAISP)"], ["Otra bacteria con resistencia transferible", "", "Multirresistentes (ARAISP)"], ["Antecedente de ARAISP en hospitalización previa", "Ej: VIM en una internación anterior", "Antecedentes e ingreso"], ["Ingresa trasladado de otro centro", "≥24 h en otro hospital, ≥48 h en una urgencia, o paciente institucionalizado (≥48 h)", "Antecedentes e ingreso"], ["Clostridioides difficile", "", "Digestivos"], ["Norovirus", "", "Digestivos"], ["Rotavirus", "", "Digestivos"], ["Otro agente de diarrea", "Salmonella, Shigella, Yersinia, Giardia, Vibrio, Sapovirus, Astrovirus, Adenovirus entérico", "Digestivos"], ["Hepatitis E", "", "Digestivos"], ["Cryptosporidium", "", "Digestivos"], ["E. coli enterohemorrágica (O157:H7 / STEC)", "", "Digestivos"], ["Hepatitis A", "", "Digestivos"], ["Influenza A o B (estacional)", "", "Respiratorios"], ["Influenza aviar (H5N1, H7, H9)", "", "Respiratorios"], ["SARS-CoV-2 (COVID-19)", "", "Respiratorios"], ["Virus respiratorio sincicial (VRS)", "", "Respiratorios"], ["Metapneumovirus", "", "Respiratorios"], ["Parainfluenza", "", "Respiratorios"], ["Rinovirus / Enterovirus respiratorio", "", "Respiratorios"], ["Adenovirus respiratorio", "", "Respiratorios"], ["Mycoplasma pneumoniae", "", "Respiratorios"], ["Bordetella pertussis (coqueluche)", "", "Respiratorios"], ["Tuberculosis (sospecha o confirmada)", "", "Respiratorios"], ["Coronavirus estacional (229E, OC43, NL63, HKU1)", "", "Respiratorios"], ["Chlamydia pneumoniae", "", "Respiratorios"], ["Legionella pneumophila", "", "Respiratorios"], ["Streptococcus pneumoniae (enfermedad invasora)", "", "Respiratorios"], ["Hantavirus (síndrome pulmonar)", "", "Respiratorios"], ["Neisseria meningitidis (meningitis o meningococcemia)", "", "Meningitis y sepsis"], ["Haemophilus influenzae (meningitis)", "", "Meningitis y sepsis"], ["Streptococcus pyogenes (grupo A)", "", "Meningitis y sepsis"], ["Staphylococcus aureus sensible (no SAMR)", "", "Meningitis y sepsis"], ["Varicela", "", "Piel, heridas y exantemas"], ["Herpes zóster", "", "Piel, heridas y exantemas"], ["Herpes simplex", "", "Piel, heridas y exantemas"], ["Sarna (escabiosis)", "", "Piel, heridas y exantemas"], ["Impétigo", "", "Piel, heridas y exantemas"], ["Sarampión", "", "Piel, heridas y exantemas"], ["Citomegalovirus", "", "Otros hallazgos frecuentes"], ["Candida (que no sea auris)", "", "Otros hallazgos frecuentes"], ["Aspergillus", "", "Otros hallazgos frecuentes"], ["Pneumocystis jirovecii", "", "Otros hallazgos frecuentes"], ["Hepatitis B o C", "", "Otros hallazgos frecuentes"], ["VIH", "", "Otros hallazgos frecuentes"], ["Listeria monocytogenes", "", "Otros hallazgos frecuentes"], ["Parotiditis (paperas)", "", "Poco frecuentes"], ["Rubéola", "", "Poco frecuentes"], ["Parvovirus B19 (eritema infeccioso)", "", "Poco frecuentes"], ["Pediculosis", "", "Poco frecuentes"], ["Difteria", "", "Poco frecuentes"], ["Clostridium perfringens (gangrena gaseosa)", "", "Poco frecuentes"], ["Conjuntivitis viral aguda (hemorrágica)", "Adenovirus, enterovirus 70, Coxsackie A24", "Poco frecuentes"], ["Creutzfeldt-Jakob", "", "Poco frecuentes"], ["Fiebre hemorrágica viral", "", "Poco frecuentes"]];
+// ================= 🧬 Paneles moleculares (ex FilmArray) (v4.27.1) =================
+// Fuente: tabla de laboratorio con el cambio de glosas (dic 2026). Código Fonasa: no aplica en ninguno.
+// [código LIS, código SAP, glosa anterior, glosa nueva (actual)]
+const PMOL=[
+  ['0306598B','0306598A','FilmArray Sepsis','PANEL MOLEC. IDENT. EN HEMOCULTIVO POSITIVO'],
+  ['0306598C','0306598B','FilmArray Panel Respiratorio','PANEL MOLEC. RESPIRATORIO AMPLIADO'],
+  ['0306598D','0306598BB','FilmArray Panel Virus Tropicales','PANEL MOLECULAR SINDROMICO FIEBRE TROPICAL'],
+  ['0306598S','0306598C','FilmArray Panel Digestivo','PANEL MOLECULAR DIGESTIVO AMPLIADO'],
+  ['367260','0306598D','FilmArray Panel Meníngeo','PANEL MOLEC.MENINGEO (MENINGITIS-ENCEFALITIS)'],
+  ['367261','0306598S','FilmArray Panel Neumonía','PANEL MOLEC.NEUMONIA (MUESTRA RESPIRAT.BAJA)'],
+  ['0306598BB','367261','SPOTFIRE de 15 patógenos','PANEL MOLECULAR RESPIRATORIO RAPIDO'],
+  ['0306598A','367260','Panel Respiratorio Faríngeo','PANEL MOLEC.FARINGEO RAPIDO']];
+const pmolX=r=>[r[0],r[1],r[2],r[3],'filmarray film array biofire spotfire pcr panel molecular molec glosa examen laboratorio'].join(' ');
+function pmolModal(hi){
+  if(!document.getElementById('pmCss')){ const st=document.createElement('style'); st.id='pmCss'; st.textContent=`
+    .pmL{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+    .pmC{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
+    .pmC.hi{border-color:#0891B2;box-shadow:0 0 0 3px rgba(8,145,178,.25)}
+    .pmN{font-weight:750;font-size:14.5px;line-height:1.3;letter-spacing:.01em;word-break:break-word}
+    .pmA{font-size:13px;color:var(--dim);margin-top:3px} .pmA s{opacity:.85}
+    .pmK{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px} .pmK span{font-size:11.5px;font-family:ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--dim)}
+    .pmK b{font-family:inherit;font-weight:700;color:var(--fg);margin-right:3px}`; document.head.appendChild(st); }
+  openModal(`<h3>🧬 Paneles moleculares <span class="sm-dim" style="font-weight:600">(ex FilmArray)</span></h3>
+    <p class="hint">Ya no aparecen como «FilmArray»: en el sistema búscalos con el <b>nombre nuevo</b> (en negrita). Código Fonasa: no aplica.</p>
+    <div class="pmL">${PMOL.map((r,i)=>`<div class="pmC${hi===i?' hi':''}" id="pm${i}"><div class="pmN">${esc(r[3])}</div><div class="pmA">Antes: <s>${esc(r[2])}</s></div><div class="pmK"><span><b>LIS</b>${esc(r[0])}</span><span><b>SAP</b>${esc(r[1])}</span></div></div>`).join('')}</div>
+    <div class="mrow" style="justify-content:flex-end"><button class="btn pri" id="mX">Cerrar</button></div>`, true);
+  $('#mX').onclick=closeModal; $('#modal').scrollTop=0;
+  if(hi!=null) setTimeout(()=>{ const el=$('#pm'+hi); if(el) el.scrollIntoView({block:'center',behavior:'smooth'}); },60);
+}
 // ================= 🔍 Lupa universal (v4.26) =================
-// Busca en: médicos · fármacos, electrolitos y SNG · protocolos · manual (copia guardada en el celular) · aislamientos ·
+// Busca en: médicos · fármacos, electrolitos y SNG · protocolos · manual (copia guardada en el celular) · aislamientos · paneles moleculares ·
 // rol de llamado · claves y accesos (solo nombres, nunca claves) · herramientas del Panel · recursos y pantallas.
 function bsNz(s){ let o=''; s=String(s||''); for(let i=0;i<s.length;i++){ const c=s[i].normalize('NFD'); o+=(c[0]||s[i]).toLowerCase(); } return o; }
 function bsSnip(raw,T){ raw=String(raw||'').replace(/\s+/g,' ').trim(); const n=bsNz(raw); let i=-1;
@@ -1725,6 +1755,8 @@ function bsIndice(){
         const x=el.textContent.replace(/\s+/g,' ').trim(); if(x.length<3) return; I.push({g:'man',ic:'📖',c:'#3E7BFA',t:cap,s:sec,x,soloX:1}); }); }); } }catch(e){} }
   // 🦠 aislamientos
   try{ AIS.forEach(([n,s,g])=>I.push({g:'ais',ic:'🦠',c:'#12A594',t:n,s:g+(s?' · '+s:''),x:s||'',go:()=>window.open(RECURSOS.aisl+'?q='+encodeURIComponent(n),'_blank')})); }catch(e){}
+  // 🧬 paneles moleculares (ex FilmArray)
+  try{ PMOL.forEach((r,i)=>I.push({g:'pm',ic:'🧬',c:'#0891B2',t:r[3],s:'Antes: '+r[2],x:pmolX(r),go:()=>pmolModal(i)})); }catch(e){}
   // 📞 rol de llamado (especialidades, no las personas)
   try{ IC_ESP.forEach(E=>I.push({g:'ic',ic:E.e,c:'#F59E0B',t:E.t,s:'Rol de llamado',x:IC_SL.filter(r=>r[0]===E.k).map(r=>r[1]).join(' ')+' interconsulta llamado',go:()=>icModal(null,E.k)})); }catch(e){}
   // 🔑 accesos: solo el nombre
@@ -1738,12 +1770,12 @@ function buscarModal(q){
   inp.onkeydown=e=>{ if(e.key==='Enter') inp.blur(); };
   $('#modal').addEventListener('touchmove',e=>{ if(document.activeElement===inp && !e.target.closest('.bstop')) inp.blur(); },{passive:true});
   const IDX=bsIndice(), mas={};
-  const GRP=[['far','💊 Fármacos y electrolitos',6],['pro','📋 Protocolos',6],['man','📖 Manual del residente',4],['ais','🦠 Aislamientos',5],['ic','📞 Rol de llamado',4],['acc','🔑 Claves y accesos',4]];
+  const GRP=[['far','💊 Fármacos y electrolitos',6],['pro','📋 Protocolos',6],['man','📖 Manual del residente',4],['ais','🦠 Aislamientos',5],['pm','🧬 Paneles moleculares (ex FilmArray)',8],['ic','📞 Rol de llamado',4],['acc','🔑 Claves y accesos',4]];
   const pintar=()=>{ const raw=inp.value, t=normTxt(raw), T=bsNz(raw).trim().split(/\s+/).filter(Boolean);
-    if(!t){ out.innerHTML=`<div class="isec">Sugerencias</div><div class="chips2" style="margin:0;padding:0">${['Por cubrir','Noradrenalina','Hipófisis','Cardiocirugía','Epicrisis','KPC','Rol de llamado',...(ADMIN?['Cuotas','Comunicado','Festivos']:[])].map(x=>`<button data-bs="${x}">${x}</button>`).join('')}</div>
-      <p class="fnote" style="margin:14px 4px">🔍 Busca en médicos, fármacos, protocolos, el manual, aislamientos, el rol de llamado y las claves (solo el nombre).</p>`; out.querySelectorAll('[data-bs]').forEach(b=>b.onclick=()=>{ inp.value=b.dataset.bs; pintar(); }); return; }
+    if(!t){ out.innerHTML=`<div class="isec">Sugerencias</div><div class="chips2" style="margin:0;padding:0">${['Por cubrir','Noradrenalina','Hipófisis','Cardiocirugía','Epicrisis','KPC','FilmArray','Rol de llamado',...(ADMIN?['Cuotas','Comunicado','Festivos']:[])].map(x=>`<button data-bs="${x}">${x}</button>`).join('')}</div>
+      <p class="fnote" style="margin:14px 4px">🔍 Busca en médicos, fármacos, protocolos, el manual, aislamientos, paneles moleculares (ex FilmArray), el rol de llamado y las claves (solo el nombre).</p>`; out.querySelectorAll('[data-bs]').forEach(b=>b.onclick=()=>{ inp.value=b.dataset.bs; pintar(); }); return; }
     const meds=((ADMIN&&ADMIN.medicos)||INIT.medicos||[]).filter(m=>m.on!==false && (normTxt(m.n).includes(t)||normTxt(m.nom).includes(t))).slice(0,5);
-    const REC=[['man','Manual del residente','book','manual guia',()=>{ closeModal(); window.UPC_PWA?abrirManual():window.open(RECURSOS.manual,'_blank'); }],['far','Farmacoteca e infusiones','pill','farmacos infusiones diluciones calculadora bic electrolitos',()=>farmaModal('inf')],['pro','Protocolos UPC','book','protocolos guias flujograma',()=>protoModal()],['ais','Aislamientos','germ','germenes precauciones',()=>window.open(RECURSOS.aisl,'_blank')],['ic','Rol de llamado','phone','interconsultores especialistas',()=>icModal()],['acc','Claves y accesos','key','claves contraseñas mails codigos',()=>accesosModal()],['prem','Premios UPC','trophy','ranking campeon',()=>premiosModal()],['com','Comunicados','bell','avisos jefatura',()=>comListaModal()],['tut','Tutorial','info','ayuda colores',()=>tutorial(0)],['buz','Escribirle a la jefatura','chat','sugerencias buzon reclamo',()=>buzMedModal()],['pc','Turnos por cubrir · Anotarse','calp','turnos pendientes',()=>{ closeModal(); S.tab='sign'; render(); scrollTo(0,0); }],['cal','Calendario','cal','planilla mes',()=>{ closeModal(); S.tab='cal'; render(); scrollTo(0,0); }]]
+    const REC=[['man','Manual del residente','book','manual guia',()=>{ closeModal(); window.UPC_PWA?abrirManual():window.open(RECURSOS.manual,'_blank'); }],['far','Farmacoteca e infusiones','pill','farmacos infusiones diluciones calculadora bic electrolitos',()=>farmaModal('inf')],['pro','Protocolos UPC','book','protocolos guias flujograma',()=>protoModal()],['ais','Aislamientos','germ','germenes precauciones',()=>window.open(RECURSOS.aisl,'_blank')],['pm','Paneles moleculares (ex FilmArray)','dna','filmarray film array biofire spotfire pcr panel molecular molec glosas laboratorio',()=>pmolModal()],['ic','Rol de llamado','phone','interconsultores especialistas',()=>icModal()],['acc','Claves y accesos','key','claves contraseñas mails codigos',()=>accesosModal()],['prem','Premios UPC','trophy','ranking campeon',()=>premiosModal()],['com','Comunicados','bell','avisos jefatura',()=>comListaModal()],['tut','Tutorial','info','ayuda colores',()=>tutorial(0)],['buz','Escribirle a la jefatura','chat','sugerencias buzon reclamo',()=>buzMedModal()],['pc','Turnos por cubrir · Anotarse','calp','turnos pendientes',()=>{ closeModal(); S.tab='sign'; render(); scrollTo(0,0); }],['cal','Calendario','cal','planilla mes',()=>{ closeModal(); S.tab='cal'; render(); scrollTo(0,0); }]]
       .filter(r=>{ const z=bsNz(r[1]+' '+r[3]); return T.every(w=>z.includes(w)); });
     let TOOLS=[]; if(ADMIN&&ADMIN.role==='jefe'){ try{ const A=S.adm||{}; const H=toolTiles(A.k||INIT.ymNow, A.W||{sat:todayIso(),sun:todayIso()}, A.drafts||[]); const re=/data-tool="(\w+)"[\s\S]*?<b>([^<]+)/g; let m; while((m=re.exec(H))) TOOLS.push([m[1],m[2]]); }catch(e){} TOOLS=TOOLS.filter(x=>T.every(w=>bsNz(x[1]).includes(w))); }
     // resultados por grupo, los que coinciden en el título primero
@@ -1762,7 +1794,7 @@ function buscarModal(q){
         H+=`<div class="isec">${tit}${L.length?`<span>${L.length}</span>`:''}</div><div class="card recl2">${vis.map(([,i])=>{ const e=IDX[i]; return `<button class="recb bsx2" data-bman="1"><span class="gi" style="background:${e.c}">📖</span><span class="bst"><b>${esc(e.t)}</b><small><i>${esc(e.s)}</i> · ${bsSnip(e.x,T)}</small></span><span class="rf">${si('right')}</span></button>`; }).join('')}
           ${L.length>lim&&!mas.man?`<button class="bsmas" data-bmas="man">Ver los ${L.length} resultados del manual</button>`:''}<button class="recb bsx2" data-bman="1"><span class="gi" style="background:#3E7BFA">${si('search')}</span><span class="bst"><b>Buscar «${esc(raw.trim())}» en el manual</b><small>${L.length?'Abre el manual con la búsqueda hecha':'Abre el manual y busca ahí (tiene la versión más nueva)'}</small></span><span class="rf">${si('right')}</span></button></div>`; return; }
       n+=L.length; const vis=mas[g]?L:L.slice(0,lim);
-      H+=`<div class="isec">${tit}<span>${L.length}</span></div><div class="card recl2">${vis.map(([,i])=>{ const e=IDX[i], zt=bsNz(e.t+' '+(e.s||'')); return fila(i,e,T.every(w=>zt.includes(w))||!e.x?esc(e.s||''):(e.g==='pro'?`<i>${esc(e.s)}</i> · `:'')+bsSnip(e.x,T)); }).join('')}${L.length>lim&&!mas[g]?`<button class="bsmas" data-bmas="${g}">Ver ${L.length-lim} más</button>`:''}</div>`; });
+      H+=`<div class="isec">${tit}<span>${L.length}</span></div><div class="card recl2">${vis.map(([,i])=>{ const e=IDX[i], zt=bsNz(e.t+' '+(e.s||'')); return fila(i,e,e.g==='pm'||T.every(w=>zt.includes(w))||!e.x?esc(e.s||''):(e.g==='pro'?`<i>${esc(e.s)}</i> · `:'')+bsSnip(e.x,T)); }).join('')}${L.length>lim&&!mas[g]?`<button class="bsmas" data-bmas="${g}">Ver ${L.length-lim} más</button>`:''}</div>`; });
     out.innerHTML=(medH?`<div class="isec">Médicos</div>${medH}`:'')+H
       +(TOOLS.length?`<div class="isec">Herramientas del Panel</div><div class="card recl2">${TOOLS.map(x=>`<button class="recb" data-bt="${x[0]}"><span class="gi" style="background:var(--acc)">${TEMO[x[0]]||'🔧'}</span><span><b>${esc(x[1])}</b></span><span class="rf">${si('right')}</span></button>`).join('')}</div>`:'')
       +(REC.length?`<div class="isec">Recursos y pantallas</div><div class="card recl2">${REC.map((r,j)=>`<button class="recb" data-br="${j}"><span class="gi" style="background:#64748B">${si(r[2])}</span><span><b>${r[1]}</b></span><span class="rf">${si('right')}</span></button>`).join('')}</div>`:'')
@@ -4030,6 +4062,7 @@ function renderRec(){
       ${it('recFarma','pill','#E5484D','Farmacoteca e infusiones','Diluciones, calculadora, electrolitos y SNG')}
       ${it('recProt','clip','#8B5CF6','Protocolos UPC','Hipófisis, cardiocirugía, heparina, insulina, Mg y sedación')}
       ${it('recAis','germ','#12A594','Aislamientos','Precaución y duración según el germen',RECURSOS.aisl)}
+      ${it('recPm','dna','#0891B2','Paneles moleculares','Los ex FilmArray: cómo se llaman ahora')}
       ${it('recIC','phone','#F59E0B','Rol de llamado','Interconsultores de turno hoy')}</div>
     <div class="isec">La app</div><div class="card recl2">
       ${it('recAcc','key','#0E7490','Claves y accesos','Mails, plataformas y códigos de acceso')}
@@ -4038,7 +4071,7 @@ function renderRec(){
       ${it('recBuz','chat','#A855F7','Escribirle a la jefatura','Sugerencias o problemas · puede ser anónimo')}
       ${it('recTut','info','#64748B','Tutorial','Cómo usar la app y qué significa cada color')}</div>
     ${pushCard()}`;
-  $('#recIC').onclick=()=>icModal(); $('#recTut').onclick=()=>tutorial(0); $('#recBuz').onclick=()=>buzMedModal(); $('#recCom').onclick=()=>comListaModal(); $('#recAcc').onclick=()=>accesosModal(); $('#recFarma').onclick=()=>farmaModal('inf'); $('#recProt').onclick=()=>protoModal(); $('#recPrem').onclick=()=>premiosModal(); wirePushCard();
+  $('#recIC').onclick=()=>icModal(); $('#recTut').onclick=()=>tutorial(0); $('#recBuz').onclick=()=>buzMedModal(); $('#recCom').onclick=()=>comListaModal(); $('#recAcc').onclick=()=>accesosModal(); $('#recFarma').onclick=()=>farmaModal('inf'); $('#recProt').onclick=()=>protoModal(); $('#recPm').onclick=()=>pmolModal(); $('#recPrem').onclick=()=>premiosModal(); wirePushCard();
   if(window.UPC_PWA) $('#recMan').onclick=()=>abrirManual();
 }
 // el manual usa la sesión del PIN: antes de abrirlo se confirma que sigue vigente (si no, pide el PIN acá mismo)
@@ -4528,6 +4561,7 @@ function tutorial(k){
     ['📚','Recursos',`<p>En la pestaña <b>📚 Recursos</b>:</p>
       <p><b>📖 Manual del residente</b>: la guía de la UPC, con buscador y checklists. Se abre dentro de la app con tu PIN.</p>
       <p><b>🦠 Aislamientos</b>: qué precaución y por cuánto tiempo, según el germen.</p>
+      <p><b>🧬 Paneles moleculares</b>: cómo se llaman ahora los ex FilmArray (también en la 🔍 lupa).</p>
       <p><b>📞 Rol de llamado</b>: qué especialista está de llamado hoy y el PDF del mes.</p>
       <p><b>💬 Escribirle a la jefatura</b>: sugerencias, pedidos o problemas. Puede ser anónimo.</p>
       <p><b>ℹ️ Tutorial</b>: esta guía, cuando quieras.</p>`]];
