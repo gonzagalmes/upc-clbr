@@ -1352,7 +1352,7 @@ main#view{position:relative; z-index:1}
 
 <script>
 window.__appStarted=true;
-const APP_V='4.28.0';
+const APP_V='4.28.1';
 
 // ================= memoria en la planilla (v4.6) =================
 // En el iPhone, Safari borra la memoria del navegador de la app al cerrarse (la app vive dentro de un marco de Google).
@@ -6124,6 +6124,8 @@ function cambioChoqueLineas(t){
 // programado hasta el 31/12) y los premios congelados (getPremiosAnio). Sin cambios en Code.gs.
 // Antes de WRAP_DESDE solo lo ven los de WRAP_PRUEBA; la tarjeta de Inicio queda hasta WRAP_HASTA y después sigue en Recursos.
 const WRAP_Y='2026', WRAP_DESDE='2026-12-26', WRAP_HASTA='2027-01-31', WRAP_PRUEBA=['Galmés'];
+// v4.28.1: como en Mis turnos, el relevo de las 13 (UCI día hábil no festivo que figura desde las 16) cuenta desde las 13 (igual que DESDE13 en Code.gs)
+const WRAP_DESDE13=['Galmés'];
 function wrapPuede(n){ n=n||S.me; return !!n && (todayIso()>=WRAP_DESDE || WRAP_PRUEBA.includes(n)); }
 const wrapVistoK=()=>'upc-wrap-visto|'+WRAP_Y;
 function wrapVisto(){ try{ return !!localStorage.getItem(wrapVistoK()); }catch(e){ return false; } }
@@ -6137,7 +6139,8 @@ async function wrapDatos(){
     const P={}, by=n=>P[n]||(P[n]={n,h:0,u:{uci:0,utia:0,utib:0},mes:Array(12).fill(0),noches:new Set(),dom:new Set(),fest:new Set(),segs:[]});
     const F=festivos(), all=[];
     ks.forEach((k,mi)=>forEachBlock(k,(u,i,b)=>{ if(i.slice(0,4)!==y) return; segs(u,i,b).forEach(s=>{
-      const A=dayNum(i)*24+s.a, Z=dayNum(i)*24+s.z, o=by(s.n), H=Z-A; if(H<=0) return;
+      const w=dow(i), a0=(WRAP_DESDE13.includes(s.n)&&u==='uci'&&s.a===16&&w>=1&&w<=5&&!F[i])?13:s.a;
+      const A=dayNum(i)*24+a0, Z=dayNum(i)*24+s.z, o=by(s.n), H=Z-A; if(H<=0) return;
       o.h+=H; o.u[u]=(o.u[u]||0)+H; o.mes[mi]+=H; o.segs.push({A,Z,u,i});
       for(let N=Math.floor(A/24)*24+3; N<Z; N+=24) if(N>=A) o.noches.add(N);
       if(dow(i)===0) o.dom.add(i); if(F[i]) o.fest.add(i);
@@ -6145,13 +6148,14 @@ async function wrapDatos(){
     Object.values(P).forEach(o=>{
       const S2=o.segs.sort((a,b)=>a.A-b.A), runs=[];
       S2.forEach(x=>{ const r=runs[runs.length-1]; if(r && x.A<=r.Z+.01) r.Z=Math.max(r.Z,x.Z); else runs.push({A:x.A,Z:x.Z,i:x.i}); });
-      o.m24=runs.filter(r=>r.Z-r.A>=24).length; const L=runs.reduce((m,r)=>r.Z-r.A>m.Z-m.A?r:m,{A:0,Z:0}); o.largo=Math.round(L.Z-L.A); o.largoI=L.i;
+      o.m24=runs.filter(r=>r.Z-r.A>=23).length;   // 23 h (domingo 9 → lunes 8) = turno de 24 h
+       const L=runs.reduce((m,r)=>r.Z-r.A>m.Z-m.A?r:m,{A:0,Z:0}); o.largo=Math.round(L.Z-L.A); o.largoI=L.i;
       const nav=(d,h)=>{ const t=dayNum(d)*24+h; return S2.some(x=>x.A<=t&&x.Z>t); };
       o.nav24=nav(y+'-12-24',23); o.nav31=nav(y+'-12-31',23);
       o.nN=o.noches.size; o.h=Math.round(o.h);
     });
-    // dupla: con quién compartió más días en la misma unidad (cualquier superposición de horario)
-    const porDia={}; all.forEach(x=>(porDia[x.i+'|'+x.u]=porDia[x.i+'|'+x.u]||[]).push(x));
+    // dupla: con quién compartió más días al mismo tiempo en la misma unidad; UTI A y UTI B cuentan como una sola UTI (trabajan en equipo)
+    const porDia={}; all.forEach(x=>{ const k=x.i+'|'+(x.u==='uci'?'uci':'uti'); (porDia[k]=porDia[k]||[]).push(x); });
     const duo={}; Object.entries(porDia).forEach(([k,L])=>{ for(let a=0;a<L.length;a++) for(let b=a+1;b<L.length;b++){ const p=L[a], q=L[b]; if(p.n===q.n || !(p.A<q.Z && q.A<p.Z)) continue;
       [[p.n,q.n],[q.n,p.n]].forEach(([m,o])=>{ const D=duo[m]||(duo[m]={}); (D[o]=D[o]||new Set()).add(k); }); } });
     S.wrapD={P,duo,PA};
@@ -6176,7 +6180,7 @@ function wrapDe(n){
   const excl=!!(PA&&(PA.excl||[]).includes(n));
   const fest=[...o.fest].sort(), f18=fest.find(i=>i.slice(5)==='09-18'||i.slice(5)==='09-19');
   return {n, h:o.h, dias:Math.round(o.h/24), pct, nN:o.nN, rkN, nL:L.length, m24:o.m24, largo:o.largo, largoI:o.largoI, dom:o.dom.size, nav24:o.nav24, nav31:o.nav31,
-    ut:ut.map(([u,h])=>[u,Math.round(100*h/tot)]).filter(x=>x[1]>0), mes:o.mes.map(Math.round), mi, mx:Math.round(mx), nFest:fest.length, f18,
+    ut:ut.filter(x=>x[1]>0).map(([u,h])=>[u,Math.max(1,Math.round(100*h/tot)),Math.round(h),100*h/tot]), mes:o.mes.map(Math.round), mi, mx:Math.round(mx), nFest:fest.length, f18,
     dupla:dk?{n:dk,c:D[dk].size}:null, med, excl};
 }
 
@@ -6264,10 +6268,10 @@ function wrapSlides(w){
   const chips=[w.dom?`📅 ${w.dom} ${w.dom===1?'domingo':'domingos'} de turno`:'', w.largo?`⏳ Tu turno más largo: ${w.largo} h`:'', w.nav24?'🎄 Te tocó el 24/12':'', w.nav31?'🎆 Te tocó el 31/12':''].filter(Boolean);
   L.push(`<div class="w-sl w-s4"><div class="w-k w-up">Maratones</div>${w.m24?`<div class="w-big w-up2" style="font-size:72px"><span data-n="${w.m24}">0</span> × 24 h</div><div class="w-t w-up3">${w.m24===1?'turno de 24 horas seguidas':'turnos de 24 horas seguidas'} 💪</div>`:`<div class="w-big w-up2" style="font-size:72px">${w.largo} h</div><div class="w-t w-up3">tu turno más largo del año 💪</div>`}
     ${chips.length?`<div class="w-chips w-up3">${chips.map(c=>`<span>${c}</span>`).join('')}</div>`:''}</div>`);
-  let acc=0; const cg=w.ut.map(([u,p])=>{ const a=acc; acc+=p; return `${WRAP_UC[u]} ${a}% ${acc}%`; }).join(',');
+  let acc=0; const cg=w.ut.map(([u,p,h,pr])=>{ const a=acc; acc+=pr; return `${WRAP_UC[u]} ${a.toFixed(2)}% ${acc.toFixed(2)}%`; }).join(',');
   const casa=w.ut[0];
-  L.push(`<div class="w-sl w-s5"><div class="w-k w-up">Tu unidad</div><div class="w-dona" style="background:conic-gradient(${cg})"></div><div class="w-t w-up2" style="text-align:center">${casa[1]>=99?`Todo el año en ${UNITS[casa[0]]} 🏠`:`${UNITS[casa[0]]} fue tu casa 🏠`}</div>
-    <div class="w-ley w-up3" style="margin-top:12px">${w.ut.map(([u,p])=>`<span style="--c:${WRAP_UC[u]}">${UNITS[u]} ${p} %</span>`).join('')}</div></div>`);
+  L.push(`<div class="w-sl w-s5"><div class="w-k w-up">Tu unidad</div><div class="w-dona" style="background:conic-gradient(${cg})"></div><div class="w-t w-up2" style="text-align:center">${w.ut.length===1?`Todo el año en ${UNITS[casa[0]]} 🏠`:`${UNITS[casa[0]]} fue tu casa 🏠`}</div>
+    <div class="w-ley w-up3" style="margin-top:12px">${w.ut.map(([u,p,h,pr])=>`<span style="--c:${WRAP_UC[u]}">${UNITS[u]} ${pr<1?h+' h':p+' %'}</span>`).join('')}</div></div>`);
   if(w.dupla&&w.dupla.c>1) L.push(`<div class="w-sl w-s6"><div class="w-k w-up">Tu dupla</div><div class="w-duo w-up2">${av(w.n)}${av(w.dupla.n)}</div><div class="w-t w-up2" style="text-align:center">${esc(nom(w.dupla.n))} 🤝</div>
     <div class="w-s w-up3" style="text-align:center">Coincidieron en <b>${w.dupla.c} turnos</b>.<br>La dupla más repetida de tu año.</div></div>`);
   const mxh=Math.max(1,...w.mes), M=MESES[w.mi];
