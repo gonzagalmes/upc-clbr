@@ -174,6 +174,7 @@ main.in{padding-block:18px 60px; display:flex; flex-direction:column; gap:16px}
 .blk.celeste .nm{color:#fff; font-weight:700}
 .blk.celeste .h{color:#fff; opacity:.9}
 .blk .lab2{font-size:10.5px; font-weight:700; color:#fff; opacity:.95; line-height:1.2}
+.blk.solp{outline:2px dashed #E0A100; outline-offset:-2px} .blk .lab2.sp{color:#9A6700; opacity:1}
 /* en la compu el celeste ya se explica con el color y la leyenda: sin texto extra, así no se desalinean los sectores */
 @media (min-width: 761px){ .cal .blk .lab2{display:none} }
 .blk.rojo .nm{color:#fff; font-weight:800; text-transform:uppercase; letter-spacing:.03em; font-size:11.5px}
@@ -1009,6 +1010,7 @@ button.cp{cursor:pointer}
 .cp.pa .nm{color:var(--dim)} .cp.pa .avt.pc{border-color:var(--dim2); color:var(--dim2)}
 .cp .ph{font-size:12px; font-weight:600; color:var(--dim); margin-left:auto; white-space:nowrap}
 .ctag{font-size:10.5px; font-weight:700; padding:1px 6px; border-radius:6px; white-space:nowrap}
+.ctag.sp{background:#FFF4D6; color:#9A6700; border:1px dashed #E0A100} .cp.solp{outline:2px dashed #E0A100; outline-offset:1px; border-radius:8px}
 .ctag.am{background:var(--amar-bg); color:var(--amar)} .ctag.ce{background:var(--cel-bg); color:var(--cel)} .ctag.rf{background:var(--verde-bg); color:var(--verde)}
 .cp.cel .nm{text-decoration:line-through; text-decoration-color:color-mix(in srgb, var(--cel) 60%, transparent)}
 .chips2{display:flex; gap:7px; overflow-x:auto; scrollbar-width:none; margin:0 -16px 2px; padding:0 16px}
@@ -1758,7 +1760,7 @@ function bsIndice(){
   // 🧬 paneles moleculares (ex FilmArray)
   try{ PMOL.forEach((r,i)=>I.push({g:'pm',ic:'🧬',c:'#0891B2',t:r[3],s:'Antes: '+r[2],x:pmolX(r),go:()=>pmolModal(i)})); }catch(e){}
   // 📞 rol de llamado (especialidades, no las personas)
-  try{ IC_ESP.forEach(E=>I.push({g:'ic',ic:E.e,c:'#F59E0B',t:E.t,s:'Rol de llamado',x:IC_SL.filter(r=>r[0]===E.k).map(r=>r[1]).join(' ')+' interconsulta llamado',go:()=>icModal(null,E.k)})); }catch(e){}
+  try{ IC_ESP.forEach(E=>I.push({g:'ic',ic:E.e,c:'#F59E0B',t:E.t,s:'Rol de llamado',x:IC_SL.filter(r=>r[0]===E.k).map(r=>r[1]).join(' ')+' '+(E.x||'')+' interconsulta llamado',go:()=>icModal(null,E.k)})); }catch(e){}
   // 🔑 accesos: solo el nombre
   try{ let A=S.acc; if(!A){ A=JSON.parse(localStorage.getItem('upc-acc-pue')||'[]'); } (A||[]).forEach(a=>a&&a.t&&I.push({g:'acc',ic:'🔑',c:'#0E7490',t:a.t,s:a.g==='pue'?'Claves y accesos · código':'Claves y accesos · sistema',x:'clave acceso contraseña',go:()=>accesosModal()})); }catch(e){}
   return I;
@@ -1815,10 +1817,14 @@ function badgeAct(){ try{ if(!('setAppBadge' in navigator)) return; let n=0;
   n?navigator.setAppBadge(n).catch(()=>{}):navigator.clearAppBadge().catch(()=>{}); }catch(e){} }
 
 // ================= planilla =================
+// v4.27.1: pedido de reemplazo esperando aprobación (solo lo ve la jefatura): borde punteado ámbar + "⏳ pidió reemplazo"
+function solPend(u,i,x){ if(!ADMIN||!i) return null; const k=`${i.slice(0,7)}|${u}|${+i.slice(8)}|${x}`;
+  return (ADMIN.sols||[]).find(q=>`${q.ym}|${q.u}|${q.d}|${q.x}`===k) || ((INIT.sols||[]).includes(k)?{}:null); }
 function blkHtml(b,u,i,x,mode){
-  const cls=['blk', b.e, (b.r&&b.e==='vacio')?'ref':'', S.me&&(b.m||[]).some(p=>p.n===S.me)?'mine':''];
+  const sp=solPend(u,i,x);
+  const cls=['blk', b.e, (b.r&&b.e==='vacio')?'ref':'', S.me&&(b.m||[]).some(p=>p.n===S.me)?'mine':'', sp?'solp':''];
   let names;
-  if(b.m&&b.m.length) names=b.m.map(p=>`<span class="nm${p.n===S.me?' me':''}">${esc(p.n)}${p.h?`<i>${hshort(p.h)}</i>`:''}</span>`).join('')+(b.e==='celeste'?'<span class="lab2">busca reemplazo</span>':'');
+  if(b.m&&b.m.length) names=b.m.map(p=>`<span class="nm${p.n===S.me?' me':''}">${esc(p.n)}${p.h?`<i>${hshort(p.h)}</i>`:''}</span>`).join('')+(b.e==='celeste'?'<span class="lab2">busca reemplazo</span>':sp?'<span class="lab2 sp">⏳ pidió reemplazo</span>':'');
   else names=`<span class="nm lab">${b.e==='rojo'?'Por cubrir':(b.r?'Refuerzo':'Por asignar')}</span>`;
   const inner=`<span class="h">${esc(hshort(b.h))}</span><span class="nms">${names}</span>`;
   const mio = mode==='view' && S.me && (b.m||[]).some(p=>p.n===S.me) && i>=todayIso();
@@ -1985,8 +1991,9 @@ function cpHtml(b,x,u,i,src,dd,hasS){
   const at=(click?` data-ck="${src}|${u}|${dd}|${x}"`:'')+` data-bk="${src}|${u}|${dd}|${x}"`, tg=click?'button':'span';
   if(!(b.m||[]).length){ const abierta=b.e==='rojo'||esRefLibre(b); const t=b.e==='rojo'?'Por cubrir':esRefLibre(b)?'Refuerzo libre':'Sin asignar';
     return `<${tg} class="cp ${abierta?'pc':'pa'}"${at}>${sx}<i class="avt pc">?</i><span class="nm">${t}</span>${b.r&&b.e==='rojo'?'<span class="ctag rf">refuerzo</span>':''}</${tg}>`; }
-  const tag=b.e==='amarillo'?'<span class="ctag am">cambio</span>':b.e==='celeste'?'<span class="ctag ce">busca reemplazo</span>':(b.e==='verde'||b.r)?'<span class="ctag rf">refuerzo</span>':'';
-  return b.m.map(p=>`<${tg} class="cp${p.n===S.me?' yo':''}${b.e==='celeste'?' cel':''}"${at}>${sx}${avHtml(p.n)}<span class="nm">${esc(p.n)}</span>${p.h&&hshort(p.h)!==hshort(b.h)?`<span class="ph">${esc(hshort(p.h))}</span>`:''}${tag}</${tg}>`).join('');
+  const sp=b.e!=='celeste'&&solPend(u,i,x);
+  const tag=sp?'<span class="ctag sp">⏳ pidió reemplazo</span>':b.e==='amarillo'?'<span class="ctag am">cambio</span>':b.e==='celeste'?'<span class="ctag ce">busca reemplazo</span>':(b.e==='verde'||b.r)?'<span class="ctag rf">refuerzo</span>':'';
+  return b.m.map(p=>`<${tg} class="cp${p.n===S.me?' yo':''}${b.e==='celeste'?' cel':''}${sp?' solp':''}"${at}>${sx}${avHtml(p.n)}<span class="nm">${esc(p.n)}</span>${p.h&&hshort(p.h)!==hshort(b.h)?`<span class="ph">${esc(hshort(p.h))}</span>`:''}${tag}</${tg}>`).join('');
 }
 // transición suave (si el navegador la soporta)
 function trans(fn, dir){ if(document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches){ document.documentElement.dataset.vt=dir||'';
@@ -3679,14 +3686,20 @@ const IC_ESP=[
  {k:'eda',t:'Endoscopia',e:'🔦',n:'Hemorragia digestiva alta no controlada o ingestión de pilas: L–V 8 a 19 h y sáb 8 a 12 h, llamar al servicio de endoscopia; resto de horarios, según rol.'},
  {k:'ncx',t:'Neurocirugía',e:'🧠',fijo:[['24/7','WhatsApp +569 3438 0914']],n:'1) Envía por WhatsApp el RUT del paciente. 2) Llama y presenta el caso. Contesta el neurocirujano asignado.'},
  {k:'nrx',t:'Neurorradiología',e:'🩻',fijo:[['A cargo','Dr. Rodrigo Riveros'],['También','Dr. Alejandro Venegas']],n:'Cualquiera de los dos; en general se contacta a Riveros, que deriva.'},
- {k:'otr',t:'Otras',e:'➕',n:'Oftalmología: solo horario hábil, en Clínica de la Mujer, previa coordinación.'}];
+ {k:'otr',t:'Otras',e:'➕',x:'psiquiatria psiquiatra adultos maxilofacial maxilo facial oftalmologia oftalmologo',n:'Oftalmología: solo horario hábil, en Clínica de la Mujer, previa coordinación. Psiquiatría adultos: contactar por WhatsApp para coordinar la interconsulta en los horarios programados.'}];
 // datos del mes en formato compacto: n = nombres, d = {día: [índices en el orden de IC_SL]}
 const IC_SL=[['tmt','De llamado'],['cir','General y digestivo'],['cir','Vascular'],['cir','Plástico'],['cir','Urología'],['mi','Internista'],['mi','Broncopulmonar'],['mi','Gastroenterología'],['mi','Infectología'],['hd','De llamado'],['neu','08–14',8,14],['neu','14–20',14,20],['neu','20–08',20,32],['eda','De llamado']];
 function icDia(M, iso){
   const r=M&&M.d&&M.d[iso.slice(8)]; if(!r) return null; const D={};
   IC_SL.forEach(([k,l,a,z],j)=>{ const v=r[j]; if(v==null||v<0) return; (D[k]=D[k]||[]).push(a!=null?[l,M.n[v],a,z]:[l,M.n[v]]); });
   const w=dow(iso); D.otr=[['Maxilofacial (24 h)','Dr. Rodolfo Salinas']];
-  if(w>=1&&w<=4) D.otr.push(['Oftalmología (15:00–17:45)','Dr. Alejandro Cerda']); else if(w===5) D.otr.push(['Oftalmología (8:00–12:30)','Dr. Alejandro Cerda']);
+  if(w===3) D.otr.push(['Oftalmología (8:00–12:30)','Dr. Alejandro Cerda',8,12.5]);
+  if(w>=1&&w<=4) D.otr.push(['Oftalmología (15:00–17:45)','Dr. Alejandro Cerda',15,17.75]); else if(w===5) D.otr.push(['Oftalmología (8:00–12:30)','Dr. Alejandro Cerda',8,12.5]);
+  // psiquiatría adultos (rol dic 2026, igual cada semana): L–V San Juan 18–20 · mié también Molina 8–14 · vie también Domazo 15–18 · sáb y dom Domazo según disponibilidad
+  if(w===3) D.otr.push(['Psiquiatría adultos (8–14)','Dr. Gustavo Molina',8,14]);
+  if(w===5) D.otr.push(['Psiquiatría adultos (15–18)','Dra. Javiera Domazo',15,18]);
+  if(w>=1&&w<=5) D.otr.push(['Psiquiatría adultos (18–20)','Dr. Vicente San Juan',18,20]);
+  else D.otr.push(['Psiquiatría adultos (según disponibilidad)','Dra. Javiera Domazo']);
   return D;
 }
 async function cargarRol(){ if(S.rolic && Date.now()-S.rolicT<600000) return S.rolic; try{ S.rolic=await gsj('getRolIC'); S.rolicT=Date.now(); }catch(e){ S.rolic=S.rolic||{}; } return S.rolic; }
