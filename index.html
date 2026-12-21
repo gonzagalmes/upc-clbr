@@ -1352,7 +1352,7 @@ main#view{position:relative; z-index:1}
 
 <script>
 window.__appStarted=true;
-const APP_V='4.27.0';
+const APP_V='4.28.0';
 
 // ================= memoria en la planilla (v4.6) =================
 // En el iPhone, Safari borra la memoria del navegador de la app al cerrarse (la app vive dentro de un marco de Google).
@@ -4281,13 +4281,22 @@ function premHeroPintar(){
 function premPos(L,f){ const vals=[...new Set(L.map(f))]; return o=>vals.indexOf(f(o))+1; }
 async function premiosModal(o){
   o=o||{}; const y=String(o.y||(o.ym?o.ym.slice(0,4):INIT.ymNow.slice(0,4)));
-  S.premV={y, ym:o.ym||null, vista:o.vista||(o.ym?'mes':'anio')}; S.premA=S.premA||{};
+  S.premV={y, ym:o.ym||null, vista:o.vista||(o.ym?'mes':'anio'), tot:!!o.tot&&premTotPuede()}; S.premA=S.premA||{}; S.premT=S.premT||{};
+  if(S.premV.tot && !S.premT[y]){ openModal('<h3>🏆 Premios UPC</h3><div class="loading">Cargando el ranking con todos…</div>',true);
+    try{ S.premT[y]=await gsj('getPremiosTotal',S.me,y,PIN||''); }catch(e){ closeModal(); toast('No se pudo cargar: '+errMsg(e),true); return; } }
   if(!S.premA[y]){ openModal('<h3>🏆 Premios UPC</h3><div class="loading">Cargando… la primera vez puede tardar unos segundos</div>',true);
     try{ S.premA[y]=await gsj('getPremiosAnio',y); }catch(e){ closeModal(); toast('No se pudo cargar: '+errMsg(e),true); return; } }
   premPintar();
 }
+// v4.28: 🔒 ranking con todos (jefatura + continuidad) y 🏛️ Pilares de la UPC
+function premTotPuede(){ return !!(ADMIN&&ADMIN.role==='jefe') || !!(S.me && INIT && (INIT.ptv||[]).includes(S.me)); }
+function premPilaresHtml(y){
+  const L=(INIT&&INIT.pil)||[]; if(!L.length || +y<2026) return '';
+  if(!document.getElementById('pilCss')){ const st=document.createElement('style'); st.id='pilCss'; st.textContent='.ppil{background:linear-gradient(150deg,#0E9C87,#0b4f63);color:#fff;border:0}.ppil .ph3{color:#fff}.ppil p{margin:4px 0 10px;opacity:.92;font-size:14px}.ppil .pl{display:flex;flex-wrap:wrap;gap:8px}.ppil .pl span{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border-radius:999px;padding:4px 10px 4px 4px;font-weight:700;font-size:14px}.ppil .avt{width:26px;height:26px;font-size:11px}.ppriv{background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--fg);border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:13.5px}'; document.head.appendChild(st); }
+  return `<div class="card ppil"><h3 class="ph3">🏛️ Pilares de la UPC ${esc(y)}</h3><p>Mención especial a quienes sostienen la unidad con su horario fijo de continuidad, todos los días del año. ¡Gracias! 💙</p><div class="pl">${L.map(n=>`<span>${avHtml(n)}${esc(nom(n))}</span>`).join('')}</div></div>`;
+}
 function premPintar(){
-  const V=S.premV, A=S.premA[V.y], M=A.meses||[], jefe=!!(ADMIN&&ADMIN.role==='jefe'), MED=['🥇','🥈','🥉'];
+  const V=S.premV, A=(V.tot?S.premT:S.premA)[V.y], M=A.meses||[], jefe=!!(ADMIN&&ADMIN.role==='jefe'), MED=['🥇','🥈','🥉'];
   const cerr=M.filter(m=>!m.vivo);
   if(!V.ym || !M.some(m=>m.ym===V.ym)) V.ym=(cerr.slice(-1)[0]||M.slice(-1)[0]||{}).ym;
   const yMax=+INIT.ymNow.slice(0,4), nm=n=>esc(nom(n));
@@ -4307,6 +4316,7 @@ function premPintar(){
         <div class="pk" style="margin-top:12px">🏆 Más horas del año</div>
         ${h1.length?`<div class="pw">${h1.map(o=>nm(o.n)).join(' y ')}</div><div class="pws">${h1[0].h} horas</div>`:''}
         <div class="pnote">${A.cerrado?`Año ${V.y} cerrado.`:`Puntos hasta ${ult||'—'}${viv?` · horas hasta hoy`:''}. El resultado final sale el 1 de enero.`}</div></div>
+      ${premPilaresHtml(V.y)}
       ${P.length?`<div class="card"><h3 class="ph3">👑 Puntos <small>🥇 3 · 🥈 2 · 🥉 1 · 🎖️ galardón 1</small></h3>${filas(P,pP,o=>o.p+' pts',meds)}</div>`:''}
       ${H.length?`<div class="card"><h3 class="ph3">🏆 Horas del año</h3>${filas(H,pH,o=>o.h+' h')}</div>`:''}
       <div class="card"><h3 class="ph3">📅 Mes a mes</h3>${M.slice().reverse().map(m=>{ const P1=m.P, g1=(P1.podio||[])[0];
@@ -4319,12 +4329,14 @@ function premPintar(){
       ${m.vivo?`<div class="pnote2">🔴 Mes en curso · los premios se entregan el 1/${(+m.ym.slice(5))%12+1}</div>`:premiosCard(P)}
       <div class="card"><h3 class="ph3">${m.vivo?'Ranking en vivo':'Ranking final'} <small>${R0.length} médicos</small></h3>
         ${R0.map(o=>{ const q=pR(o); return `<div class="rk${o.n===S.me?' yo':''}"><span>${MED[q-1]||q}</span><b>${nm(o.n)}</b><span class="h">${o.h} h</span></div>`; }).join('')||'<div class="sm-dim">Sin horas.</div>'}
-        <div class="sm-dim" style="margin-top:8px">No compiten la jefatura${(P.cont||[]).length?' ni quienes hacen continuidad':''}.${m.vivo?'':' Los premios de cada mes quedan guardados como salieron el día 1.'}</div></div>`;
+        <div class="sm-dim" style="margin-top:8px">${V.tot?'🔒 Incluye a la continuidad y a la jefatura (solo horas de turno, sin horario de jefatura).':`No compiten la jefatura${(P.cont||[]).length?' ni quienes hacen continuidad':''}.`}${m.vivo?'':' Los premios de cada mes quedan guardados como salieron el día 1.'}</div></div>`;
   }
-  const share=jefe&&M.length&&(V.vista==='anio'?(A.puntos||[]).length||(A.horas||[]).length:!M.find(m=>m.ym===V.ym).vivo);
+  const share=!V.tot&&jefe&&M.length&&(V.vista==='anio'?(A.puntos||[]).length||(A.horas||[]).length:!M.find(m=>m.ym===V.ym).vivo);
   openModal(`<h3>🏆 Premios UPC</h3>
     <div class="pyr"><button data-py="-1" ${+V.y<=2023?'disabled':''}>‹</button><b>${V.y}</b><button data-py="1" ${+V.y>=yMax?'disabled':''}>›</button></div>
     <div class="dtabs" style="margin:2px 0 10px"><button class="dtab${V.vista==='anio'?' on':''}" data-pv="anio">👑 El año</button><button class="dtab${V.vista==='mes'?' on':''}" data-pv="mes">📅 Cada mes</button></div>
+    ${premTotPuede()?`<div class="dtabs ptot" style="margin:0 0 10px"><button class="dtab${V.tot?'':' on'}" data-pt="0">🏆 Oficial</button><button class="dtab${V.tot?' on':''}" data-pt="1">🔒 Con todos</button></div>`:''}
+    ${V.tot?'<div class="pnote2 ppriv">🔒 Vista privada · solo la ven la jefatura y la continuidad. Por favor, no la compartas.</div>':''}
     ${body}
     <div class="mrow"><button class="btn" id="mX">Cerrar</button>${share?'<button class="btn pri" id="pShare">📤 Imagen para WhatsApp</button>':''}</div>`, true);
   const Mo=$('#modal');
@@ -4332,7 +4344,8 @@ function premPintar(){
   Mo.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{ V.vista=b.dataset.pv; premPintar(); });
   Mo.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{ V.ym=b.dataset.pm; V.vista='mes'; premPintar(); Mo.scrollTop=0; });
   Mo.querySelectorAll('[data-pmv]').forEach(b=>b.onclick=()=>{ const i=M.findIndex(m=>m.ym===V.ym)+ +b.dataset.pmv; if(M[i]){ V.ym=M[i].ym; premPintar(); } });
-  Mo.querySelectorAll('[data-py]').forEach(b=>b.onclick=()=>premiosModal({y:String(+V.y+ +b.dataset.py), vista:V.vista}));
+  Mo.querySelectorAll('[data-py]').forEach(b=>b.onclick=()=>premiosModal({y:String(+V.y+ +b.dataset.py), vista:V.vista, tot:V.tot}));
+  Mo.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>premiosModal({y:V.y, ym:V.ym, vista:V.vista, tot:b.dataset.pt==='1'}));
   const sh=$('#pShare'); if(sh) sh.onclick=()=>premShareModal();
 }
 
@@ -6159,6 +6172,7 @@ function wrapDe(n){
     if(Q.todoterreno&&Q.todoterreno.ns.includes(n)) med.push({e:'🧭',t:'Todoterreno',m:mes});
     if(Q.buho&&Q.buho.ns.includes(n)) med.push({e:'🦉',t:'Búho',m:mes});
     if(Q.maraton&&Q.maraton.ns.includes(n)) med.push({e:'💪',t:'Maratón',m:mes}); });
+  if(((INIT&&INIT.pil)||[]).includes(n)) med.unshift({e:'🏛️',t:'Pilar de la UPC',m:WRAP_Y});
   const excl=!!(PA&&(PA.excl||[]).includes(n));
   const fest=[...o.fest].sort(), f18=fest.find(i=>i.slice(5)==='09-18'||i.slice(5)==='09-19');
   return {n, h:o.h, dias:Math.round(o.h/24), pct, nN:o.nN, rkN, nL:L.length, m24:o.m24, largo:o.largo, largoI:o.largoI, dom:o.dom.size, nav24:o.nav24, nav31:o.nav31,
