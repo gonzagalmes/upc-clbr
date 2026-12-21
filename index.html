@@ -1631,13 +1631,14 @@ function renderIni(){
   const v=$('#view'); v.classList.add('vini');
   const n=agruparPend(INIT.pend||[]).length, uu=[...new Set(agruparPend(INIT.pend||[]).map(g=>UNITS[g.u]||'').filter(Boolean))];
   const av=ADMIN?avisosJefe():null, nC=ADMIN?cambiosN():0;
-  v.innerHTML=`<div id="iniPrem"></div>${heroHtml()}
+  v.innerHTML=`<div id="iniPrem"></div><div id="iniWrap"></div>${heroHtml()}
     <div class="isec"><span class="ilive"><i></i>Ahora en la UPC</span><button id="iVer">Ver el día</button></div>
     <div id="iniLive">${liveHtml()}</div>
     <div id="iniAv"></div>
     ${n?`<button class="card cta" id="iPend"><span class="em">${n}</span><span><b>${n===1?'Turno por cubrir':'Turnos por cubrir'}</b><small>${esc(uu.join(' · ')||'Anótate si puedes')}</small></span><span class="ch">${si('right')}</span></button>`:''}
     ${ADMIN&&((av&&av.tot)||nC)?`<button class="card cta" id="iAdm"><span class="em" style="background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc)">${(av?av.tot:0)+nC}</span><span><b>Para revisar en el Panel</b><small>${esc(nC?`${nC} ${plural(nC,'cambio','cambios')} para visar`:(av.txt||''))}</small></span><span class="ch">${si('right')}</span></button>`:''}`;
   renderUpcoming();
+  try{ wrapCardPintar(); }catch(e){}
   const g=(id,f)=>{ const b=$(id); if(b) b.onclick=f; };
   g('#iMe',()=>pickName());
   g('#iVer',()=>quienModal(todayIso()));
@@ -1652,6 +1653,7 @@ function renderIni(){
 Object.assign(SVG,{ down:'<path d="m6 9.5 6 6 6-6"/>', book:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/>',
   pill:'<rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="M9.2 8.1l5.6 7.8"/>',
   clip:'<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5V3.5h6v1M8.5 10h7M8.5 13.5h7M8.5 17h4.5"/>',
+  gift:'<rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5V20h14v-7.5M12 8.5V20M12 8.5C10 8.5 7.5 8 7.5 6a2 2 0 0 1 4.5-.5c0 1-.5 3-0 3M12 8.5c2 0 4.5-.5 4.5-2.5a2 2 0 0 0-4.5-.5"/>',
   dna:'<path d="M7 3c0 5 10 4 10 9s-10 4-10 9M17 3c0 5-10 4-10 9s10 4 10 9M8.5 4.8h7M7.5 12h9M8.5 19.2h7"/>',
   germ:'<circle cx="12" cy="12" r="4.5"/><path d="M12 3.5v3.5M12 17v3.5M3.5 12H7M17 12h3.5M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',
   phone:'<path d="M5 3.5h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 6.6 6.6l1.4-2.3 4.5 1.8V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.1 1.5 1.5 0 0 1 5 3.5z"/>',
@@ -4076,6 +4078,7 @@ function renderRec(){
       ${it('recProt','clip','#8B5CF6','Protocolos UPC','Hipófisis, cardiocirugía, heparina, insulina, Mg y sedación')}
       ${it('recAis','germ','#12A594','Aislamientos','Precaución y duración según el germen',RECURSOS.aisl)}
       ${it('recPm','dna','#0891B2','Paneles moleculares','Los ex FilmArray: cómo se llaman ahora')}
+      ${wrapPuede()?it('recWrap','gift','#7b2ff7','UPC Wrapped '+WRAP_Y,'Tu año en la UPC, en historias'):''}
       ${it('recIC','phone','#F59E0B','Rol de llamado','Interconsultores de turno hoy')}</div>
     <div class="isec">La app</div><div class="card recl2">
       ${it('recAcc','key','#0E7490','Claves y accesos','Mails, plataformas y códigos de acceso')}
@@ -4084,7 +4087,7 @@ function renderRec(){
       ${it('recBuz','chat','#A855F7','Escribirle a la jefatura','Sugerencias o problemas · puede ser anónimo')}
       ${it('recTut','info','#64748B','Tutorial','Cómo usar la app y qué significa cada color')}</div>
     ${pushCard()}`;
-  $('#recIC').onclick=()=>icModal(); $('#recTut').onclick=()=>tutorial(0); $('#recBuz').onclick=()=>buzMedModal(); $('#recCom').onclick=()=>comListaModal(); $('#recAcc').onclick=()=>accesosModal(); $('#recFarma').onclick=()=>farmaModal('inf'); $('#recProt').onclick=()=>protoModal(); $('#recPm').onclick=()=>pmolModal(); $('#recPrem').onclick=()=>premiosModal(); wirePushCard();
+  $('#recIC').onclick=()=>icModal(); $('#recTut').onclick=()=>tutorial(0); $('#recBuz').onclick=()=>buzMedModal(); $('#recCom').onclick=()=>comListaModal(); $('#recAcc').onclick=()=>accesosModal(); $('#recFarma').onclick=()=>farmaModal('inf'); $('#recProt').onclick=()=>protoModal(); $('#recPm').onclick=()=>pmolModal(); { const w=$('#recWrap'); if(w) w.onclick=()=>wrapAbrir(); } $('#recPrem').onclick=()=>premiosModal(); wirePushCard();
   if(window.UPC_PWA) $('#recMan').onclick=()=>abrirManual();
 }
 // el manual usa la sesión del PIN: antes de abrirlo se confirma que sigue vigente (si no, pide el PIN acá mismo)
@@ -6101,6 +6104,243 @@ function cambioChoqueCorto(t){ const [A,Z]=tdRango(t); return /^sup/.test(t.id)?
 function cambioChoqueLineas(t){
   const runs=[]; [...t.segs].sort((x,y)=>x.A-y.A).forEach(s=>{ const r=runs.find(r=>r.i===s.i && r.u===s.u && r.s===s.s && Math.abs(r.Z-s.A)<.01); if(r) r.Z=s.Z; else runs.push({i:s.i,u:s.u,s:s.s,a:s.a,A:s.A,Z:s.Z,chg:s.chg}); });
   return runs.map(r=>{ r.horas=r.Z-r.A; r.fin=(r.a+r.horas)%24; return `<li>${esc(runTxt(r))}${r.chg?' <b>← este</b>':''}</li>`; }).join('');
+}
+
+// ================= 🎁 UPC Wrapped (v4.28, 21 dic 2026) =================
+// Resumen del año estilo historias. Todo se calcula en el celular con el calendario publicado del año (incluye lo ya
+// programado hasta el 31/12) y los premios congelados (getPremiosAnio). Sin cambios en Code.gs.
+// Antes de WRAP_DESDE solo lo ven los de WRAP_PRUEBA; la tarjeta de Inicio queda hasta WRAP_HASTA y después sigue en Recursos.
+const WRAP_Y='2026', WRAP_DESDE='2026-12-26', WRAP_HASTA='2027-01-31', WRAP_PRUEBA=['Galmés'];
+function wrapPuede(n){ n=n||S.me; return !!n && (todayIso()>=WRAP_DESDE || WRAP_PRUEBA.includes(n)); }
+const wrapVistoK=()=>'upc-wrap-visto|'+WRAP_Y;
+function wrapVisto(){ try{ return !!localStorage.getItem(wrapVistoK()); }catch(e){ return false; } }
+
+// ---- datos: un pase por todos los médicos (para rankings y dupla) ----
+async function wrapDatos(){
+  const y=WRAP_Y, ks=Array.from({length:12},(_,j)=>y+'-'+pad(j+1));
+  if(!S.wrapD){
+    await Promise.all(ks.map(k=>loadMonth(k).catch(()=>null)));
+    let PA=null; try{ PA=await gsj('getPremiosAnio',y); }catch(e){}
+    const P={}, by=n=>P[n]||(P[n]={n,h:0,u:{uci:0,utia:0,utib:0},mes:Array(12).fill(0),noches:new Set(),dom:new Set(),fest:new Set(),segs:[]});
+    const F=festivos(), all=[];
+    ks.forEach((k,mi)=>forEachBlock(k,(u,i,b)=>{ if(i.slice(0,4)!==y) return; segs(u,i,b).forEach(s=>{
+      const A=dayNum(i)*24+s.a, Z=dayNum(i)*24+s.z, o=by(s.n), H=Z-A; if(H<=0) return;
+      o.h+=H; o.u[u]=(o.u[u]||0)+H; o.mes[mi]+=H; o.segs.push({A,Z,u,i});
+      for(let N=Math.floor(A/24)*24+3; N<Z; N+=24) if(N>=A) o.noches.add(N);
+      if(dow(i)===0) o.dom.add(i); if(F[i]) o.fest.add(i);
+      all.push({n:s.n,u,i,A,Z}); }); }));
+    Object.values(P).forEach(o=>{
+      const S2=o.segs.sort((a,b)=>a.A-b.A), runs=[];
+      S2.forEach(x=>{ const r=runs[runs.length-1]; if(r && x.A<=r.Z+.01) r.Z=Math.max(r.Z,x.Z); else runs.push({A:x.A,Z:x.Z,i:x.i}); });
+      o.m24=runs.filter(r=>r.Z-r.A>=24).length; const L=runs.reduce((m,r)=>r.Z-r.A>m.Z-m.A?r:m,{A:0,Z:0}); o.largo=Math.round(L.Z-L.A); o.largoI=L.i;
+      const nav=(d,h)=>{ const t=dayNum(d)*24+h; return S2.some(x=>x.A<=t&&x.Z>t); };
+      o.nav24=nav(y+'-12-24',23); o.nav31=nav(y+'-12-31',23);
+      o.nN=o.noches.size; o.h=Math.round(o.h);
+    });
+    // dupla: con quién compartió más días en la misma unidad (cualquier superposición de horario)
+    const porDia={}; all.forEach(x=>(porDia[x.i+'|'+x.u]=porDia[x.i+'|'+x.u]||[]).push(x));
+    const duo={}; Object.entries(porDia).forEach(([k,L])=>{ for(let a=0;a<L.length;a++) for(let b=a+1;b<L.length;b++){ const p=L[a], q=L[b]; if(p.n===q.n || !(p.A<q.Z && q.A<p.Z)) continue;
+      [[p.n,q.n],[q.n,p.n]].forEach(([m,o])=>{ const D=duo[m]||(duo[m]={}); (D[o]=D[o]||new Set()).add(k); }); } });
+    S.wrapD={P,duo,PA};
+  }
+  return S.wrapD;
+}
+function wrapDe(n){
+  const {P,duo,PA}=S.wrapD, o=P[n]; if(!o||!o.h) return null;
+  const L=Object.values(P).filter(x=>x.h>0), menos=L.filter(x=>x.h<o.h).length, pct=L.length>1?Math.round(100*menos/(L.length-1)):100;
+  const rkN=1+L.filter(x=>x.nN>o.nN).length;
+  const D=duo[n]||{}, dk=Object.keys(D).sort((a,b)=>D[b].size-D[a].size||a.localeCompare(b,'es'))[0];
+  const ut=Object.entries(o.u).sort((a,b)=>b[1]-a[1]), tot=ut.reduce((s,x)=>s+x[1],0)||1;
+  const mx=Math.max(...o.mes), mi=o.mes.indexOf(mx);
+  const med=[]; const MD={o:['🥇','Oro'],pl:['🥈','Plata'],b:['🥉','Bronce']};
+  ((PA&&PA.meses)||[]).filter(m=>!m.vivo).forEach(m=>{ const Q=m.P||{}, mes=MESES[+m.ym.slice(5)-1];
+    (Q.podio||[]).forEach(q=>{ if(q.ns.includes(n)) med.push({e:['🥇','🥈','🥉'][q.pos-1],t:['Oro','Plata','Bronce'][q.pos-1],m:mes}); });
+    if(Q.revelacion&&Q.revelacion.some(x=>x.n===n)) med.push({e:'🌟',t:'Revelación',m:mes});
+    if(Q.todoterreno&&Q.todoterreno.ns.includes(n)) med.push({e:'🧭',t:'Todoterreno',m:mes});
+    if(Q.buho&&Q.buho.ns.includes(n)) med.push({e:'🦉',t:'Búho',m:mes});
+    if(Q.maraton&&Q.maraton.ns.includes(n)) med.push({e:'💪',t:'Maratón',m:mes}); });
+  const excl=!!(PA&&(PA.excl||[]).includes(n));
+  const fest=[...o.fest].sort(), f18=fest.find(i=>i.slice(5)==='09-18'||i.slice(5)==='09-19');
+  return {n, h:o.h, dias:Math.round(o.h/24), pct, nN:o.nN, rkN, nL:L.length, m24:o.m24, largo:o.largo, largoI:o.largoI, dom:o.dom.size, nav24:o.nav24, nav31:o.nav31,
+    ut:ut.map(([u,h])=>[u,Math.round(100*h/tot)]).filter(x=>x[1]>0), mes:o.mes.map(Math.round), mi, mx:Math.round(mx), nFest:fest.length, f18,
+    dupla:dk?{n:dk,c:D[dk].size}:null, med, excl};
+}
+
+// ---- pantalla ----
+function wrapCss(){
+  if(document.getElementById('wrpCss')) return; const st=document.createElement('style'); st.id='wrpCss'; st.textContent=`
+#wrp{position:fixed;inset:0;z-index:9000;background:#05070b;display:flex;justify-content:center;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none}
+#wrp *{box-sizing:border-box;margin:0;color:inherit;font-family:inherit;text-transform:none;letter-spacing:normal;text-align:inherit}#wrp u{text-decoration:underline}
+#wrp .w-st{position:relative;width:100%;max-width:440px;height:100%;overflow:hidden}
+#wrp .w-bars{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;right:10px;display:flex;gap:4px;z-index:5}
+#wrp .w-bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+#wrp .w-bars b{display:block;height:100%;width:0;background:#fff}
+#wrp .w-top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 22px);left:14px;right:8px;display:flex;align-items:center;gap:8px;z-index:6;font-size:13px;font-weight:700}
+#wrp .w-top .w-lg{display:flex;gap:2px}#wrp .w-top .w-lg s{width:4px;height:14px;border-radius:2px;display:block}
+#wrp .w-top button{background:none;border:0;color:#fff;font-size:20px;min-width:44px;min-height:44px;cursor:pointer;opacity:.9}
+#wrp .w-top .w-mu{margin-left:auto}
+#wrp .w-sl{position:absolute;inset:0;padding:calc(env(safe-area-inset-top,0px) + 96px) 28px calc(env(safe-area-inset-bottom,0px) + 60px);display:flex;flex-direction:column;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s}
+#wrp .w-sl.w-on{opacity:1;pointer-events:auto}
+#wrp .w-k{font-size:15px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+#wrp .w-big{font-size:84px;font-weight:900;line-height:.95;letter-spacing:-.03em;margin:10px 0}
+#wrp .w-t{font-size:28px;font-weight:800;line-height:1.15}
+#wrp .w-s{font-size:17px;line-height:1.4;opacity:.9;margin-top:14px}
+#wrp .w-on .w-up{animation:wup .7s cubic-bezier(.2,.8,.2,1) both}#wrp .w-on .w-up2{animation:wup .7s .25s cubic-bezier(.2,.8,.2,1) both}#wrp .w-on .w-up3{animation:wup .7s .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes wup{from{opacity:0;transform:translateY(26px)}}@keyframes wpop{from{opacity:0;transform:scale(.4) rotate(-12deg)}}
+#wrp .w-s1{background:radial-gradient(120% 80% at 20% 10%,#ff4d6d 0,#7b2ff7 45%,#120b2e 100%)}
+#wrp .w-s2{background:linear-gradient(160deg,#0f2027,#203a43 50%,#2c5364)}
+#wrp .w-s3{background:radial-gradient(90% 60% at 70% 20%,#3b2a7a,#0b0b24 70%)}
+#wrp .w-s4{background:linear-gradient(170deg,#D93D44 0%,#7a1020 100%)}
+#wrp .w-s5{background:linear-gradient(160deg,#0E9C87,#06433b)}
+#wrp .w-s6{background:linear-gradient(160deg,#f7971e,#d4145a)}
+#wrp .w-s7{background:linear-gradient(165deg,#1d4e89,#0b1d3a)}
+#wrp .w-s8{background:radial-gradient(100% 70% at 50% 0%,#5a4300,#0d0a00 75%)}
+#wrp .w-s9{background:linear-gradient(170deg,#141e30,#243b55)}
+#wrp .w-reloj{position:absolute;right:-60px;top:110px;width:260px;height:260px;border-radius:50%;border:14px solid rgba(255,255,255,.12)}
+#wrp .w-reloj:after{content:"";position:absolute;left:50%;top:50%;width:8px;height:100px;background:rgba(255,255,255,.25);transform-origin:50% 0;border-radius:4px}
+#wrp .w-on .w-reloj:after{animation:wgira 6s linear infinite}@keyframes wgira{to{transform:rotate(360deg)}}
+#wrp .w-estr{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 15%,#fff,transparent),radial-gradient(1px 1px at 40% 60%,#fff,transparent),radial-gradient(2px 2px at 85% 45%,#fff,transparent),radial-gradient(1px 1px at 10% 80%,#fff,transparent),radial-gradient(1.5px 1.5px at 60% 85%,#fff,transparent),radial-gradient(1px 1px at 30% 10%,#fff,transparent);opacity:.8}
+#wrp .w-luna{position:absolute;right:30px;top:90px;width:120px;height:120px;border-radius:50%;box-shadow:-26px 14px 0 0 #F6E7B0;transform:rotate(-20deg)}
+#wrp .w-dona{width:200px;height:200px;border-radius:50%;margin:8px auto 18px;position:relative}
+#wrp .w-dona:after{content:"";position:absolute;inset:38px;border-radius:50%;background:#06433b}
+#wrp .w-on .w-dona{animation:wpop .9s cubic-bezier(.2,1.2,.4,1) both}
+#wrp .w-ley{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:14px;font-weight:700}
+#wrp .w-ley span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:6px}
+#wrp .w-duo{display:flex;align-items:center;justify-content:center;margin:6px 0 22px}
+#wrp .w-av{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:34px;font-weight:900;border:4px solid #fff;box-shadow:0 8px 24px #0006;background:hsl(var(--h) 62% var(--l))}
+#wrp .w-av+.w-av{margin-left:-18px}
+#wrp .w-barras{display:flex;align-items:flex-end;gap:5px;height:170px;margin:18px 0 8px}
+#wrp .w-barras i{flex:1;background:rgba(255,255,255,.28);border-radius:5px 5px 2px 2px;height:var(--h);transform-origin:bottom;min-height:3px}
+#wrp .w-barras i.w-max{background:#fff;box-shadow:0 0 18px #fff9}
+#wrp .w-on .w-barras i{animation:wcrece .8s cubic-bezier(.2,.9,.3,1) both}@keyframes wcrece{from{transform:scaleY(0)}}
+#wrp .w-meses{display:flex;gap:5px;font-size:10px;opacity:.75}#wrp .w-meses span{flex:1;text-align:center}
+#wrp .w-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#wrp .w-chips span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:700}
+#wrp .w-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+#wrp .w-md{background:rgba(255,255,255,.08);border:1px solid rgba(255,215,90,.35);border-radius:16px;padding:12px 6px;text-align:center}
+#wrp .w-md b{display:block;font-size:38px}#wrp .w-md small{font-size:11.5px;opacity:.85;line-height:1.2;display:block;margin-top:4px}
+#wrp .w-on .w-md{animation:wpop .6s cubic-bezier(.2,1.4,.4,1) both}
+#wrp .w-card{background:linear-gradient(150deg,#ff4d6d,#7b2ff7);border-radius:24px;padding:22px;box-shadow:0 20px 60px #0009}
+#wrp .w-card .w-row{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:15px}#wrp .w-card .w-row b{font-size:22px;text-align:right}
+#wrp .w-btns{display:flex;gap:10px;margin-top:20px;position:relative;z-index:7}
+#wrp .w-btns button{flex:1;font:inherit;font-weight:800;font-size:15px;padding:14px;border-radius:14px;border:0;background:#fff;color:#111;min-height:48px;cursor:pointer}
+#wrp .w-btns button.w-sec{background:rgba(255,255,255,.15);color:#fff}
+#wrp .w-tap{position:absolute;top:0;bottom:0;width:35%;z-index:4}#wrp .w-tap.w-l{left:0}#wrp .w-tap.w-r{right:0;width:65%}
+#wrp .w-confeti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#wrp .w-confeti i{position:absolute;top:-20px;width:8px;height:14px;border-radius:2px;animation:wcae linear infinite}@keyframes wcae{to{transform:translateY(110vh) rotate(720deg)}}
+#wrp .w-load{margin:auto;text-align:center;font-weight:700;opacity:.85}
+@media (prefers-reduced-motion:reduce){#wrp *{animation:none!important;transition:none!important}}
+.wcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;border-radius:18px;padding:16px;margin-bottom:12px;color:#fff;cursor:pointer;font:inherit;background:radial-gradient(120% 120% at 10% 0%,#ff4d6d 0,#7b2ff7 55%,#2a1460 100%);box-shadow:0 10px 30px #7b2ff733}
+.wcard .wg{font-size:34px;line-height:1}.wcard b{display:block;font-size:17px}.wcard small{display:block;opacity:.9;font-size:13.5px;margin-top:2px}.wcard .ch{margin-left:auto;opacity:.9}
+.wcard.vis{background:linear-gradient(120deg,#2a1460,#7b2ff7);box-shadow:none;padding:12px 16px}.wcard.vis .wg{font-size:26px}
+.wotro{display:block;margin:-4px 0 12px auto;background:none;border:0;color:var(--dim);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;min-height:32px}`;
+  document.head.appendChild(st);
+}
+const WRAP_UC={uci:'#D93D44',utia:'#0E9C87',utib:'#2D78C4'};
+function wrapSlides(w){
+  const pila=String(nom(w.n)||w.n).split(/\s+/)[0], ordinal=k=>k===1?'1.<sup>er</sup>':k===2?'2.º':k===3?'3.<sup>er</sup>':k+'.º';
+  const av=n=>{ const [h,l]=avHue(n); return `<div class="w-av" style="--h:${h};--l:${l}%">${esc(avIni(n))}</div>`; };
+  const fmtN=n=>Number(n).toLocaleString('es-CL');
+  const L=[];
+  L.push(`<div class="w-sl w-s1"><div class="w-confeti" data-cf></div><div class="w-k w-up">Clínica Bupa Reñaca · UPC</div><div class="w-big w-up2" style="font-size:72px">UPC<br>Wrapped<br>${WRAP_Y}</div><div class="w-t w-up3">${esc(pila)}, este fue<br>tu año en la UPC 🎁</div><div class="w-s w-up3">Toca para avanzar →</div></div>`);
+  L.push(`<div class="w-sl w-s2"><div class="w-reloj"></div><div class="w-k w-up">Horas de turno</div><div class="w-big w-up2"><span data-n="${w.h}">0</span> h</div>
+    <div class="w-t w-up3">Es como haber vivido <u>${w.dias} días</u> seguidos en la clínica 🏥</div>${w.nL>2?`<div class="w-s w-up3">${w.pct>=50?`Más que el ${w.pct} % de la UPC.`:`Sumaste horas a la UPC todo el año 💙`}</div>`:''}</div>`);
+  if(w.nN) L.push(`<div class="w-sl w-s3"><div class="w-estr"></div><div class="w-luna"></div><div class="w-k w-up">Noches</div><div class="w-big w-up2"><span data-n="${w.nN}">0</span> 🌙</div>
+    <div class="w-t w-up3">${w.nN===1?'noche de guardia.':'noches de guardia.'}${w.rkN<=3&&w.nL>3?`<br>El ${ordinal(w.rkN)} búho del año 🦉`:''}</div></div>`);
+  const chips=[w.dom?`📅 ${w.dom} ${w.dom===1?'domingo':'domingos'} de turno`:'', w.largo?`⏳ Tu turno más largo: ${w.largo} h`:'', w.nav24?'🎄 Te tocó el 24/12':'', w.nav31?'🎆 Te tocó el 31/12':''].filter(Boolean);
+  L.push(`<div class="w-sl w-s4"><div class="w-k w-up">Maratones</div>${w.m24?`<div class="w-big w-up2" style="font-size:72px"><span data-n="${w.m24}">0</span> × 24 h</div><div class="w-t w-up3">${w.m24===1?'turno de 24 horas seguidas':'turnos de 24 horas seguidas'} 💪</div>`:`<div class="w-big w-up2" style="font-size:72px">${w.largo} h</div><div class="w-t w-up3">tu turno más largo del año 💪</div>`}
+    ${chips.length?`<div class="w-chips w-up3">${chips.map(c=>`<span>${c}</span>`).join('')}</div>`:''}</div>`);
+  let acc=0; const cg=w.ut.map(([u,p])=>{ const a=acc; acc+=p; return `${WRAP_UC[u]} ${a}% ${acc}%`; }).join(',');
+  const casa=w.ut[0];
+  L.push(`<div class="w-sl w-s5"><div class="w-k w-up">Tu unidad</div><div class="w-dona" style="background:conic-gradient(${cg})"></div><div class="w-t w-up2" style="text-align:center">${casa[1]>=99?`Todo el año en ${UNITS[casa[0]]} 🏠`:`${UNITS[casa[0]]} fue tu casa 🏠`}</div>
+    <div class="w-ley w-up3" style="margin-top:12px">${w.ut.map(([u,p])=>`<span style="--c:${WRAP_UC[u]}">${UNITS[u]} ${p} %</span>`).join('')}</div></div>`);
+  if(w.dupla&&w.dupla.c>1) L.push(`<div class="w-sl w-s6"><div class="w-k w-up">Tu dupla</div><div class="w-duo w-up2">${av(w.n)}${av(w.dupla.n)}</div><div class="w-t w-up2" style="text-align:center">${esc(nom(w.dupla.n))} 🤝</div>
+    <div class="w-s w-up3" style="text-align:center">Coincidieron en <b>${w.dupla.c} turnos</b>.<br>La dupla más repetida de tu año.</div></div>`);
+  const mxh=Math.max(1,...w.mes), M=MESES[w.mi];
+  const fest=w.nFest?`🇨🇱 Trabajaste ${w.nFest===1?'1 feriado':w.nFest+' feriados'}${w.f18?', incluidas las Fiestas Patrias':''}.`:'';
+  L.push(`<div class="w-sl w-s7"><div class="w-k w-up">Tu mes más intenso</div><div class="w-t w-up2">${M[0].toUpperCase()+M.slice(1)} 🔥 · ${w.mx} h</div>
+    <div class="w-barras">${w.mes.map((h,j)=>`<i${j===w.mi?' class="w-max"':''} style="--h:${Math.round(100*h/mxh)}%"></i>`).join('')}</div>
+    <div class="w-meses">${MESES.map(m=>`<span>${m[0].toUpperCase()}</span>`).join('')}</div>${fest?`<div class="w-s w-up3">${fest}</div>`:''}</div>`);
+  if(w.med.length) L.push(`<div class="w-sl w-s8"><div class="w-k w-up">Tus galardones ${WRAP_Y}</div><div class="w-grid">${w.med.slice(0,9).map((m,j)=>`<div class="w-md" style="animation-delay:${j*.1}s"><b>${m.e}</b><small>${m.t}<br>${m.m}</small></div>`).join('')}</div>
+    <div class="w-s w-up3">${w.med.length===1?'Una medalla en el año 🏆':w.med.length+' medallas en el año.'+(w.med.length>=5?' ¡Leyenda de la UPC! 🏆':' 🏆')}</div></div>`);
+  const fil=[['⏱️ Horas',fmtN(w.h)],['🌙 Noches',w.nN],[w.m24?'💪 Turnos de 24 h':'⏳ Turno más largo',w.m24||w.largo+' h'],['🏠 Unidad',UNITS[casa[0]]],w.dupla&&w.dupla.c>1?['🤝 Dupla',nom(w.dupla.n).split(/\s+/).slice(-1)[0]]:null,w.med.length?['🏅 Medallas',w.med.length]:null].filter(Boolean);
+  L.push(`<div class="w-sl w-s9"><div class="w-confeti" data-cf></div><div class="w-card w-up"><div style="font-size:13px;font-weight:800;letter-spacing:.12em;opacity:.85">UPC WRAPPED ${WRAP_Y}</div><div class="w-t" style="margin-top:6px">${esc(nom(w.n))}</div>
+    ${fil.map(([a,b])=>`<div class="w-row"><span>${a}</span><b>${esc(String(b))}</b></div>`).join('')}</div>
+    <div class="w-t w-up2" style="margin-top:20px;font-size:22px">¡Gracias por este ${WRAP_Y}! 💙</div><div class="w-btns w-up3"><button data-wsh>📤 Compartir</button><button class="w-sec" data-wre>↺ Volver a ver</button></div></div>`);
+  return {html:L.join(''), fil};
+}
+let WAC=null, wSonando=false;
+function wrapMusica(ctx,t0,dur){
+  const bpm=112, b=60/bpm, out=ctx.createGain(); out.gain.value=.55; out.connect(ctx.destination);
+  const rev=ctx.createConvolver(); { const L=ctx.sampleRate*1.6, buf=ctx.createBuffer(2,L,ctx.sampleRate); for(let c=0;c<2;c++){ const d=buf.getChannelData(c); for(let i=0;i<L;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/L,3); } rev.buffer=buf; }
+  const wet=ctx.createGain(); wet.gain.value=.22; rev.connect(wet); wet.connect(out);
+  const f=m=>440*Math.pow(2,(m-69)/12);
+  const nota=(m,t,len,tipo,vol,corte)=>{ const o=ctx.createOscillator(), g=ctx.createGain(), lp=ctx.createBiquadFilter(); o.type=tipo; o.frequency.value=f(m); lp.type='lowpass'; lp.frequency.value=corte||2400;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.012); g.gain.exponentialRampToValueAtTime(.0008,t+len); o.connect(lp); lp.connect(g); g.connect(out); g.connect(rev); o.start(t); o.stop(t+len+.05); };
+  const bombo=t=>{ const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.setValueAtTime(140,t); o.frequency.exponentialRampToValueAtTime(42,t+.18); g.gain.setValueAtTime(.9,t); g.gain.exponentialRampToValueAtTime(.001,t+.3); o.connect(g); g.connect(out); o.start(t); o.stop(t+.32); };
+  const ruido=(t,len,vol,hp)=>{ const L=Math.floor(ctx.sampleRate*len), buf=ctx.createBuffer(1,L,ctx.sampleRate), d=buf.getChannelData(0); for(let i=0;i<L;i++) d[i]=Math.random()*2-1;
+    const s=ctx.createBufferSource(), g=ctx.createGain(), fl=ctx.createBiquadFilter(); s.buffer=buf; fl.type='highpass'; fl.frequency.value=hp; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+len); s.connect(fl); fl.connect(g); g.connect(out); g.connect(rev); s.start(t); };
+  const acordes=[[60,64,67],[55,59,62],[57,60,64],[53,57,60]], bajo=[36,43,45,41], compases=Math.ceil(dur/(4*b));
+  for(let c=0;c<compases;c++){ const tc=t0+c*4*b, A=acordes[c%4], intro=c<2;
+    A.forEach(m=>nota(m,tc,4*b*.95,'sawtooth',.045,1200));
+    nota(bajo[c%4],tc,b*1.8,'triangle',.32,600); nota(bajo[c%4],tc+2*b,b*1.8,'triangle',.28,600);
+    for(let k=0;k<8;k++){ const m=A[[0,1,2,1,0,2,1,2][k]]+12+(k===6?12:0); nota(m,tc+k*b/2,b*.45,'triangle',intro?.06:.11,3400); }
+    if(!intro){ for(let k=0;k<4;k++){ bombo(tc+k*b); ruido(tc+k*b+b/2,.05,.12,7000); } ruido(tc+b,.18,.25,1500); ruido(tc+3*b,.18,.25,1500); }
+    if(c%4===3&&!intro) [72,74,76,79].forEach((m,k)=>nota(m,tc+2*b+k*b/2,b*.5,'square',.05,2600));
+  }
+}
+function wrapMusicaOn(){ if(wSonando) return; try{ WAC=new (window.AudioContext||window.webkitAudioContext)(); WAC.resume(); wrapMusica(WAC, WAC.currentTime+.05, 75); wSonando=true; const m=document.querySelector('#wrp .w-mu'); if(m) m.textContent='🔊'; }catch(e){} }
+function wrapMusicaOff(){ try{ if(WAC) WAC.close(); }catch(e){} WAC=null; wSonando=false; }
+
+async function wrapAbrir(n){
+  n=n||S.me; if(!n){ pickName(()=>wrapAbrir()); return; }
+  wrapCss(); wrapCerrar();
+  const box=document.createElement('div'); box.id='wrp'; box.setAttribute('role','dialog'); box.setAttribute('aria-label','UPC Wrapped '+WRAP_Y);
+  box.innerHTML='<div class="w-st"><div class="w-sl w-s1 w-on"><div class="w-load">🎁 Armando tu año…</div></div></div>'; document.body.appendChild(box);
+  document.documentElement.classList.add('nosc');
+  let w=null; try{ await wrapDatos(); w=wrapDe(n); }catch(e){ console.warn('wrapped',e); }
+  if(!document.getElementById('wrp')) return;
+  if(!w){ box.querySelector('.w-load').innerHTML=`No encontramos turnos de ${esc(nom(n))} en ${WRAP_Y}.<div class="w-btns"><button data-wx>Cerrar</button></div>`; box.querySelector('[data-wx]').onclick=wrapCerrar; return; }
+  const {html,fil}=wrapSlides(w);
+  box.innerHTML=`<div class="w-st"><div class="w-bars"></div><div class="w-top"><span class="w-lg"><s style="background:#D93D44"></s><s style="background:#0E9C87"></s><s style="background:#2D78C4"></s></span>UPC Wrapped ${WRAP_Y}<button class="w-mu" aria-label="Música">🔇</button><button class="w-wx" aria-label="Cerrar">×</button></div>${html}<div class="w-tap w-l"></div><div class="w-tap w-r"></div></div>`;
+  if(n===S.me) lsSet(wrapVistoK(),todayIso());
+  const SL=[...box.querySelectorAll('.w-sl')], DUR=6500; box.querySelector('.w-bars').innerHTML=SL.map(()=>'<i><b></b></i>').join('');
+  const B=[...box.querySelectorAll('.w-bars b')];
+  box.querySelectorAll('[data-cf]').forEach(c=>{ c.innerHTML=Array.from({length:40},()=>`<i style="left:${Math.random()*100}%;background:${['#FFD84D','#4DD2FF','#6CFF6C','#FF7AE5','#fff'][Math.floor(Math.random()*5)]};animation-duration:${2.5+Math.random()*3}s;animation-delay:${-Math.random()*4}s"></i>`).join(''); });
+  let i=0, t0=0, pausa=false;
+  const cuenta=s=>s.querySelectorAll('[data-n]').forEach(e=>{ const v=+e.dataset.n, a=performance.now(); const f=x=>{ const p=Math.min(1,(x-a)/1100); e.textContent=Math.round(v*(1-Math.pow(1-p,3))).toLocaleString('es-CL'); if(p<1&&document.getElementById('wrp')) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  const ir=k=>{ if(k<0) k=0; if(k>=SL.length) return; i=k; SL.forEach((s,j)=>s.classList.toggle('w-on',j===i)); B.forEach((b,j)=>b.style.width=j<i?'100%':'0'); cuenta(SL[i]); t0=performance.now(); };
+  const tick=x=>{ if(!document.getElementById('wrp')) return; requestAnimationFrame(tick); if(pausa){ t0=x-(B[i]?parseFloat(B[i].style.width||0)/100*DUR:0); return; } const p=(x-t0)/DUR; if(B[i]) B[i].style.width=Math.min(100,p*100)+'%'; if(p>=1&&i<SL.length-1) ir(i+1); };
+  box.querySelector('.w-tap.w-l').onclick=()=>ir(i-1); box.querySelector('.w-tap.w-r').onclick=()=>ir(i+1);
+  box.addEventListener('pointerdown',e=>{ if(!e.target.closest('button')) wrapMusicaOn(); },{once:true});
+  box.querySelector('.w-mu').onclick=e=>{ e.stopPropagation(); if(!wSonando) return wrapMusicaOn(); if(WAC.state==='running'){ WAC.suspend(); e.currentTarget.textContent='🔇'; } else { WAC.resume(); e.currentTarget.textContent='🔊'; } };
+  box.querySelector('.w-wx').onclick=wrapCerrar;
+  box.addEventListener('keydown',e=>{ if(e.key==='ArrowRight') ir(i+1); else if(e.key==='ArrowLeft') ir(i-1); else if(e.key==='Escape') wrapCerrar(); });
+  document.addEventListener('visibilitychange',()=>{ pausa=document.hidden; });
+  box.querySelector('[data-wre]').onclick=e=>{ e.stopPropagation(); ir(0); };
+  box.querySelector('[data-wsh]').onclick=async e=>{ e.stopPropagation();
+    const txt=`🎁 Mi UPC Wrapped ${WRAP_Y}\n`+fil.map(([a,b])=>`${a}: ${b}`).join('\n')+`\n\n¡Gracias por este ${WRAP_Y}! 💙`;
+    try{ if(navigator.share){ await navigator.share({title:'UPC Wrapped '+WRAP_Y, text:txt}); return; } }catch(x){ if(x&&x.name==='AbortError') return; }
+    try{ await navigator.clipboard.writeText(txt); toast('Copiado: pégalo donde quieras ✓'); }catch(x){ toast('No se pudo compartir',true); } };
+  box.tabIndex=-1; box.focus();
+  ir(0); requestAnimationFrame(tick);
+}
+function wrapCerrar(){ const b=document.getElementById('wrp'); if(b) b.remove(); wrapMusicaOff(); document.documentElement.classList.remove('nosc'); if(S.tab==='ini') wrapCardPintar(); }
+// la jefatura puede mirar el de cualquier médico (para revisar antes de abrirlo a todos)
+function wrapOtro(){
+  const L=((INIT&&INIT.medicos)||[]).slice().sort((a,b)=>String(a.nom||a.n).localeCompare(String(b.nom||b.n),'es'));
+  openModal(`<h3>🎁 Ver el Wrapped de…</h3><p class="hint">Solo lo ves tú (jefatura). No se le marca como visto al médico.</p>
+    <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px">${L.map(m=>`<button class="btn" data-wn="${esc(m.n)}" style="text-align:left">${esc(m.nom||m.n)}</button>`).join('')}</div>
+    <div class="mrow" style="justify-content:flex-end"><button class="btn" id="mX">Cerrar</button></div>`, true);
+  $('#mX').onclick=closeModal; $('#modal').querySelectorAll('[data-wn]').forEach(b=>b.onclick=()=>{ closeModal(); wrapAbrir(b.dataset.wn); });
+}
+// Inicio: tarjeta del Wrapped (hasta fin de enero; después queda en Recursos)
+function wrapCardPintar(){
+  const box=$('#iniWrap'); if(!box) return; wrapCss();
+  if(!wrapPuede() || todayIso()>WRAP_HASTA){ box.innerHTML=''; return; }
+  const vis=wrapVisto(), prueba=todayIso()<WRAP_DESDE;
+  box.innerHTML=`<button class="wcard${vis?' vis':''}" id="wOpen"><span class="wg">🎁</span><span><b>${vis?'Volver a ver tu UPC Wrapped':'Tu UPC Wrapped '+WRAP_Y}</b><small>${prueba?'Vista previa · se abre a todos el '+(+WRAP_DESDE.slice(8))+'/'+(+WRAP_DESDE.slice(5,7)):vis?'Tu año en la UPC':'Tu año en la UPC, en historias ✨'}</small></span><span class="ch">${si('right')}</span></button>${ADMIN?'<button class="wotro" id="wOtro">Ver el de otro médico</button>':''}`;
+  $('#wOpen').onclick=()=>wrapAbrir(); const o=$('#wOtro'); if(o) o.onclick=wrapOtro;
 }
 </script>
 </body>
