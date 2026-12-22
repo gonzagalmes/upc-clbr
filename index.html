@@ -1352,7 +1352,7 @@ main#view{position:relative; z-index:1}
 
 <script>
 window.__appStarted=true;
-const APP_V='4.31.0', SRV_MIN='4.31.0';   // v4.31: el Index ya no va en Apps Script; solo se avisa si el Code.gs es más viejo de lo que la app necesita
+const APP_V='4.31.2', SRV_MIN='4.31.0';   // v4.31: el Index ya no va en Apps Script; solo se avisa si el Code.gs es más viejo de lo que la app necesita
 function verCmp(a,b){ const p=String(a).split('.').map(Number), q=String(b).split('.').map(Number); for(let i=0;i<3;i++){ const d=(p[i]||0)-(q[i]||0); if(d) return d; } return 0; }
 
 // ================= memoria en la planilla (v4.6) =================
@@ -6327,7 +6327,9 @@ function v431Css(){ if($('#v431Css')) return; const st=document.createElement('s
 .cpc{border-radius:12px;padding:9px 12px;margin:6px 0;color:#fff;display:flex;flex-direction:column;gap:2px}
 .cpc.uci{background:#C62828}.cpc.uti{background:#0F8B8D}.cpc.susp{opacity:.55}.cpc.susp .ct{text-decoration:line-through}
 .cpc .ct{font-weight:800}.cpc small{opacity:.9}.cpc .tg{align-self:flex-start;font-size:11px;font-weight:800;background:rgba(0,0,0,.25);border-radius:6px;padding:1px 6px}
-.clt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.clt label{display:block;font-size:13px;color:var(--dim)}.clt input,.clt select{width:100%}
+.clt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg.calcg{display:grid!important;grid-template-columns:1fr 1fr;gap:4px}.seg.calcg button{height:auto!important;min-height:40px;padding:6px 8px!important;font-size:13.5px!important;line-height:1.2;white-space:normal}
+.seg.calcg4 button{font-size:13.5px!important;padding:0 4px!important}.clt label{display:block;font-size:13px;color:var(--dim)}.clt input,.clt select{width:100%}
 .clr{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--surface)}
 .clr b.v{font-size:22px;font-variant-numeric:tabular-nums}.clr .n{color:var(--dim);font-size:13px}
 .cltb{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}.cltb td{padding:4px 6px;border-bottom:1px solid var(--line)}
@@ -6354,15 +6356,15 @@ async function cuposModal(){
 const CALC_T=[['vm','🫁 Ventilación'],['sc','📋 Scores'],['hd','💧 Agua y electrolitos'],['rn','🧪 Renal y ácido-base']];
 function calcModal(t){
   v431Css(); S.calc=S.calc||{t:'vm'}; if(t) S.calc.t=t; const T=S.calc.t, v=k=>S.calc[k]??'';
-  const inp=(k,l,ph,step)=>`<label>${l}<input class="inp" data-ck="${k}" type="number" inputmode="decimal" step="${step||'any'}" placeholder="${ph||''}" value="${esc(String(v(k)))}"></label>`;
+  const inp=(k,l)=>`<label>${l}<input class="inp" data-ck="${k}" type="text" inputmode="decimal" autocomplete="off" value="${esc(String(v(k)))}"></label>`;   // texto + teclado decimal: acepta coma y punto
   const sel=(k,l,ops)=>`<label>${l}<select class="inp" data-ck="${k}">${ops.map(([val,tx])=>`<option value="${val}"${String(v(k))===String(val)?' selected':''}>${tx}</option>`).join('')}</select></label>`;
   let H='';
   if(T==='vm') H=`<div class="clt">${sel('sx','Sexo',[['','—'],['m','Hombre'],['f','Mujer']])}${inp('talla','Talla (cm)','170')}${inp('vt','Vt (ml)','420')}${inp('fr','FR','18')}${inp('ppk','P pico','28')}${inp('pplat','P meseta','22')}${inp('peep','PEEP','8')}${inp('pao2','PaO₂','80')}${inp('fio2','FiO₂ (%)','50')}</div><div id="calcR"></div>`;
-  if(T==='sc') H=`<div class="seg" style="margin-bottom:8px">${[['sofa','SOFA'],['qsofa','qSOFA'],['gcs','Glasgow'],['curb','CURB-65']].map(([k,l])=>`<button data-cs="${k}" style="--c:var(--acc)" class="${(v('s')||'sofa')===k?'on':''}">${l}</button>`).join('')}</div>${calcScoreHtml(v('s')||'sofa',sel)}<div id="calcR"></div>`;
+  if(T==='sc') H=`<div class="seg calcg4" style="margin-bottom:8px">${[['sofa','SOFA'],['qsofa','qSOFA'],['gcs','Glasgow'],['curb','CURB-65']].map(([k,l])=>`<button data-cs="${k}" style="--c:var(--acc)" class="${(v('s')||'sofa')===k?'on':''}">${l}</button>`).join('')}</div>${calcScoreHtml(v('s')||'sofa',sel)}<div id="calcR"></div>`;
   if(T==='hd') H=`<div class="clt">${sel('sx','Sexo',[['','—'],['m','Hombre'],['f','Mujer']])}${inp('edad','Edad','60')}${inp('peso','Peso (kg)','70')}${inp('na','Na (mEq/l)','150')}${inp('glu','Glicemia (mg/dl)','100')}${sel('inf','Solución a infundir',[['0','SG 5 % (Na 0)'],['34','SF 0,22 % (Na 34)'],['77','SF 0,45 % (Na 77)'],['130','Ringer lactato (Na 130, K 4)'],['154','SF 0,9 % (Na 154)'],['513','NaCl 3 % (Na 513)']])}</div><div id="calcR"></div>`;
   if(T==='rn') H=`<div class="clt">${sel('sx','Sexo',[['','—'],['m','Hombre'],['f','Mujer']])}${inp('edad','Edad','60')}${inp('peso','Peso (kg)','70')}${inp('cr','Creatinina (mg/dl)','1,0')}${inp('na','Na','140')}${inp('cl','Cl','104')}${inp('hco3','HCO₃','24')}${inp('alb','Albúmina (g/dl)','4')}${inp('ca','Calcio total (mg/dl)','9')}${inp('glu','Glicemia (mg/dl)','100')}${inp('bun','BUN (mg/dl)','15')}${inp('pco2','PaCO₂','40')}</div><div id="calcR"></div>`;
   openModal(`<h3>🫁 Calculadoras</h3><div class="sub">Fórmulas estándar de la UPC. Revísalas siempre contra el paciente: son una ayuda, no reemplazan tu criterio.</div>
-    <div class="seg">${CALC_T.map(([k,l])=>`<button data-ct="${k}" style="--c:var(--acc)" class="${T===k?'on':''}">${l}</button>`).join('')}</div>${H}
+    <div class="seg calcg">${CALC_T.map(([k,l])=>`<button data-ct="${k}" style="--c:var(--acc)" class="${T===k?'on':''}">${l}</button>`).join('')}</div>${H}
     <div class="mrow"><button class="btn" id="calcBorrar">Borrar datos</button><button class="btn pri" id="mX">Cerrar</button></div>`, true);
   const M=$('#modal');
   M.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>calcModal(b.dataset.ct));
