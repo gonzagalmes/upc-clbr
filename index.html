@@ -1352,7 +1352,7 @@ main#view{position:relative; z-index:1}
 
 <script>
 window.__appStarted=true;
-const APP_V='4.29.0';
+const APP_V='4.29.1';
 
 // ================= memoria en la planilla (v4.6) =================
 // En el iPhone, Safari borra la memoria del navegador de la app al cerrarse (la app vive dentro de un marco de Google).
@@ -1408,16 +1408,16 @@ function tiemposRes(){ const o={b:BOOTT, c:(navigator.connection&&navigator.conn
 // Solo en UPC CLBR. Si Firestore falla, no tiene el dato o el espejo no dio señales hace más de 75 min → Apps Script como siempre.
 const FS_URL='https://firestore.googleapis.com/v1/projects/upc-clbr/databases/(default)/documents/', FS_MAX=75*60e3;
 let FS_MAL=false, FS_OK=0;
-function fsPuede(){ try{ return !!window.UPC_PWA && !FS_MAL && !/[?&]fs=0/.test(location.search); }catch(e){ return false; } }
+function fsPuede(){ try{ return !!window.UPC_PWA && (!FS_MAL || Date.now()-FS_MAL>10*60e3) && !/[?&]fs=0/.test(location.search); }catch(e){ return false; } }   // si falló, vuelve a probar a los 10 min
 async function fsLeer(path){ const t0=Date.now(), ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),5000);
   try{ const r=await fetch(FS_URL+path,{cache:'no-store',signal:ctl.signal});
-    if(!r.ok){ if(path==='pub/init' || r.status===403) FS_MAL=true; throw new Error('firestore '+r.status); }
+    if(!r.ok){ if(path==='pub/init' || r.status===403) FS_MAL=Date.now(); throw new Error('firestore '+r.status); }
     const f=((await r.json()).fields)||{}, k='fs:'+path.split('/')[0], L=(TIEMPOS[k]=TIEMPOS[k]||[]); L.push(Date.now()-t0); if(L.length>20) L.shift();
     return {j:f.j&&f.j.stringValue, ok:+((f.ok||{}).integerValue||0)}; }
-  catch(e){ if(e&&e.name==='AbortError') FS_MAL=true; throw e; } finally{ clearTimeout(to); } }
+  catch(e){ if(e&&e.name==='AbortError') FS_MAL=Date.now(); throw e; } finally{ clearTimeout(to); } }
 async function fsTry(fn,args){
   try{
-    if(fn==='getInit'||fn==='getPendientes'){ const d=await fsLeer('pub/init'); if(!d.j || Date.now()-d.ok>FS_MAX) return null; FS_OK=Date.now();
+    if(fn==='getInit'||fn==='getPendientes'){ const d=await fsLeer('pub/init'); if(!d.j || Date.now()-d.ok>FS_MAX) return null; FS_OK=Date.now(); FS_MAL=false;
       return fn==='getInit' ? d.j : JSON.stringify(JSON.parse(d.j).pend||[]); }
     if(fn==='getMonth' && !args[1] && FS_OK && Date.now()-FS_OK<FS_MAX){ const d=await fsLeer('mes/'+args[0]); return d.j||null; }
   }catch(e){}
@@ -6272,7 +6272,7 @@ async function fsModal(subir){
       ${r.full?'Carga completa: ✓':'Carga completa: <b>pendiente</b> (se hace sola en los próximos 5 min, o toca “Subir todo ahora”)'}<br>
       ${r.err?`<span style="color:var(--rojo,#d33)">⚠️ Último error (${hace(r.err.t)}): ${esc(r.err.e)}</span><br>`:''}
       ${r.subidos!=null?`✓ Subidos ${r.subidos} documentos<br>`:''}
-      Este celular: ${window.UPC_PWA?(FS_MAL?'lee de la planilla (no pudo leer la base rápida)':FS_OK?`lee de la base rápida${tl?` · ${tl} ms por lectura`:''}`:'todavía no la usó en esta sesión'):'la app de Google siempre lee de la planilla'}</div>
+      Este dispositivo: ${window.UPC_PWA?(FS_MAL?'lee de la planilla (no pudo leer la base rápida)':FS_OK?`lee de la base rápida${tl?` · ${tl} ms por lectura`:''}`:'todavía no la usó en esta sesión'):'la app de Google siempre lee de la planilla'}</div>
     <div class="mrow"><button class="btn" id="mX">Cerrar</button><button class="btn pri" id="fsUp">Subir todo ahora</button></div>`);
   $('#mX').onclick=closeModal; $('#fsUp').onclick=()=>fsModal(true);
 }
