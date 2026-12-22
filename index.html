@@ -1352,7 +1352,7 @@ main#view{position:relative; z-index:1}
 
 <script>
 window.__appStarted=true;
-const APP_V='4.29.2';
+const APP_V='4.30.0';
 
 // ================= memoria en la planilla (v4.6) =================
 // En el iPhone, Safari borra la memoria del navegador de la app al cerrarse (la app vive dentro de un marco de Google).
@@ -1411,9 +1411,9 @@ let FS_MAL=false, FS_OK=0;
 function fsPuede(){ try{ return !!window.UPC_PWA && (!FS_MAL || Date.now()-FS_MAL>10*60e3) && !/[?&]fs=0/.test(location.search); }catch(e){ return false; } }   // si falló, vuelve a probar a los 10 min
 async function fsLeer(path){ const t0=Date.now(), ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),5000);
   try{ const r=await fetch(FS_URL+path,{cache:'no-store',signal:ctl.signal});
-    if(!r.ok){ if(path==='pub/init' || r.status===403) FS_MAL=Date.now(); throw new Error('firestore '+r.status); }
+    if(!r.ok){ if(path==='pub/init') FS_MAL=Date.now(); throw new Error('firestore '+r.status); }
     const f=((await r.json()).fields)||{}, k='fs:'+path.split('/')[0], L=(TIEMPOS[k]=TIEMPOS[k]||[]); L.push(Date.now()-t0); if(L.length>20) L.shift();
-    return {j:f.j&&f.j.stringValue, ok:+((f.ok||{}).integerValue||0)}; }
+    return {j:f.j&&f.j.stringValue, ok:+((f.ok||{}).integerValue||0), ts:+((f.ts||{}).integerValue||0)}; }
   catch(e){ if(e&&e.name==='AbortError') FS_MAL=Date.now(); throw e; } finally{ clearTimeout(to); } }
 async function fsTry(fn,args){
   try{
@@ -1422,12 +1422,29 @@ async function fsTry(fn,args){
     if(fn==='getMonth' && !args[1] && FS_OK && Date.now()-FS_OK<FS_MAX){ const d=await fsLeer('mes/'+args[0]); return d.j||null; }
   }catch(e){}
   return null; }
-function gs(fn,...args){ if((fn==='getInit'||fn==='getPendientes'||(fn==='getMonth'&&!args[1])) && fsPuede()) return fsTry(fn,args).then(v=>v!=null?v:gsAS(fn,...args)); return gsAS(fn,...args); }
+// v4.30 (fase 2): lo personal (avisos, comunicados, memoria, cuota) desde p/{clave del médico}; lo del jefe (login y meses con borradores) desde j/{clave}
+const FS_P={misAvisos:'av', misComunicados:'com', getMemo:'memo', getCuo:'cuo'};
+function fskJ(){ try{ return localStorage.getItem('upc-fskj')||''; }catch(e){ return ''; } }
+async function fsTry2(fn,args){
+  try{
+    if(FS_P[fn] && args[0]===S.me && tokK() && FS_OK && Date.now()-FS_OK<FS_MAX){ const d=await fsLeer('p/'+tokK()); if(!d.j) return null; const v=JSON.parse(d.j)[FS_P[fn]]; if(v==null) return null; return typeof v==='string'?v:JSON.stringify(v); }
+    if(fn==='login' && args[0] && args[0]===PIN_GUARDADO() && fskJ()){ const d=await fsLeer('j/'+fskJ()); if(!d.j||Date.now()-d.ts>FS_MAX) return null; FS_OKJ=Date.now();
+      setTimeout(()=>{ gsAS('login',args[0]).then(t=>{ try{ const o=JSON.parse(t); if(ADMIN&&o.role) Object.assign(ADMIN,o); if(o.fsk) localStorage.setItem('upc-fskj',o.fsk); }catch(e){} }).catch(()=>{}); }, 4000);   // migraciones y datos frescos en segundo plano
+      return d.j; }
+    if(fn==='getMonth' && args[1] && fskJ() && FS_OKJ && Date.now()-FS_OKJ<FS_MAX && ADMIN && ADMIN.role==='jefe'){ const d=await fsLeer('j/'+fskJ()+'/m/'+args[0]); return d.j||null; }
+  }catch(e){}
+  return null; }
+let FS_OKJ=0;
+function PIN_GUARDADO(){ try{ return leerPin(); }catch(e){ return null; } }
+function gs(fn,...args){
+  if((fn==='getInit'||fn==='getPendientes'||(fn==='getMonth'&&!args[1])) && fsPuede()) return fsTry(fn,args).then(v=>v!=null?v:gsAS(fn,...args));
+  if((FS_P[fn]||fn==='login'||fn==='getMonth') && fsPuede()) return fsTry2(fn,args).then(v=>v!=null?v:gsAS(fn,...args).then(t=>{ if(fn==='login'){ try{ const o=JSON.parse(t); if(o.fsk) localStorage.setItem('upc-fskj',o.fsk); }catch(e){} } return t; }));
+  return gsAS(fn,...args); }
 function gsAS(fn,...args){ return new Promise((res,rej)=>{ const id=++GS_ID; GS_PEND.set(id,{fn,t:Date.now()});
   const fin=f=>v=>{ if(!GS_PEND.has(id)) return; const t=GS_PEND.get(id); GS_PEND.delete(id); clearTimeout(to); try{ const L=(TIEMPOS[fn]=TIEMPOS[fn]||[]); L.push(Date.now()-t.t); if(L.length>20) L.shift(); }catch(e){} f(v); };
   const to=setTimeout(fin(rej).bind(null,new Error(`el servidor no respondió a "${fn}" en 60 s`)),60000);
   google.script.run.withSuccessHandler(fin(res)).withFailureHandler(fin(e=>{ if(/^(Error: )?PIN:/.test(String((e&&e.message)||e)) && window.UPC_PWA && !PIN_FONDO.includes(fn)) pinPedir().then(()=>gs(fn,...args).then(res,rej), rej); else rej(e); }))[fn](...args); }); }
-const PIN_FONDO=['misComunicados','comLeido','getMemo','setMemo','misAvisos','getMiDisp','getCuo','pushRegistrar','avisoVisto'];   // llamadas de fondo: no abren la ventana del PIN
+const PIN_FONDO=['miFsk','misComunicados','comLeido','getMemo','setMemo','misAvisos','getMiDisp','getCuo','pushRegistrar','avisoVisto'];   // llamadas de fondo: no abren la ventana del PIN
 function gsPendTxt(){ const now=Date.now(); return [...GS_PEND.values()].map(x=>`${x.fn} (${Math.round((now-x.t)/1000)} s)`).join(', '); }
 async function gsj(fn,...args){ return JSON.parse(await gs(fn,...args)); }
 function errMsg(e){ return String((e&&e.message)||e||'algo falló').replace(/^Error:\s*/,'').replace(/^PIN:\s*/,''); }
@@ -1650,7 +1667,8 @@ function renderIni(){
   const v=$('#view'); v.classList.add('vini');
   const n=agruparPend(INIT.pend||[]).length, uu=[...new Set(agruparPend(INIT.pend||[]).map(g=>UNITS[g.u]||'').filter(Boolean))];
   const av=ADMIN?avisosJefe():null, nC=ADMIN?cambiosN():0;
-  v.innerHTML=`<div id="iniPrem"></div><div id="iniWrap"></div>${heroHtml()}
+  const UG=agruparPend((INIT.pend||[]).filter(p=>pendIso(p)>=todayIso() && pendUrg(p))).filter(g=>!S.me||!g.ps.every(p=>(p.p||[]).includes(S.me)));
+  v.innerHTML=`${UG.length?`<button class="card urgc" id="iUrg"><span class="ut">🚨 ${UG.length>1?UG.length+' turnos urgentes':'Turno urgente'} · falta cubrir</span>${UG.slice(0,4).map(g=>`<span class="ul"><b>${UNITS[g.u]}</b> ${esc(fmtD(pendIso(g)))} · ${esc(g.h)} h${g.c?' · busca reemplazo':''}</span>`).join('')}${UG.length>4?`<span class="ul">y ${UG.length-4} más</span>`:''}<span class="ub">Anotarme →</span></button>`:''}<div id="iniPrem"></div><div id="iniWrap"></div>${heroHtml()}
     <div class="isec"><span class="ilive"><i></i>Ahora en la UPC</span><button id="iVer">Ver el día</button></div>
     <div id="iniLive">${liveHtml()}</div>
     <div id="iniAv"></div>
@@ -1662,6 +1680,8 @@ function renderIni(){
   g('#iMe',()=>pickName());
   g('#iVer',()=>quienModal(todayIso()));
   g('#iPend',()=>{ S.tab='sign'; render(); scrollTo(0,0); });
+  g('#iUrg',()=>{ S.tab='sign'; render(); scrollTo(0,0); });
+  if(!$('#urgCss')){ const st=document.createElement('style'); st.id='urgCss'; st.textContent=`.urgc{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;border:2px solid #E5484D!important;background:color-mix(in srgb,#E5484D 10%,var(--surface))!important;padding:12px 14px;margin-bottom:12px;font:inherit;color:inherit;cursor:pointer}.urgc .ut{font-weight:800;color:#E5484D;font-size:16px}.urgc .ul{font-size:14px}.urgc .ub{margin-top:6px;font-weight:800;color:#fff;background:#E5484D;border-radius:10px;padding:6px 12px}@media (prefers-reduced-motion:no-preference){.urgc{animation:urgL 2.4s ease-in-out infinite}@keyframes urgL{50%{box-shadow:0 0 0 6px color-mix(in srgb,#E5484D 18%,transparent)}}}`; document.head.appendChild(st); }
   g('#iAdm',()=>{ S.tab='admin'; render(); scrollTo(0,0); });
   g('#iCal',()=>{ S.tab='mine'; render().then(()=>{ const c=$('#view .calc'); if(c){ c.scrollIntoView({behavior:'smooth',block:'center'}); c.classList.add('flash'); setTimeout(()=>c.classList.remove('flash'),1600); } }); });
   g('#iRep',()=>{ const r=proxRun(); if(r) cambioModal(r); });
@@ -3518,7 +3538,7 @@ const COM_PLANT=()=>{
     {k:'cuo',b:'💰 Cuota',t:'💰 Cuota del fondo común',c:`¡Hola! 🙌 Les recuerdo pagar la cuota del fondo común UPC de ${mes}.\nPueden pagar por suscripción de Mercado Pago o por transferencia: los datos están en la app → Mis turnos → Tu cuota.\n¡Gracias! 🙏`,dest:'deben',quedar:true},
     {k:'pend',b:'🔴 Turnos sin cubrir',t:'🔴 Hay turnos sin cubrir',c:`Hay ${nP||'varios'} ${nP===1?'turno pendiente':'turnos pendientes'} en los próximos días.\nSi puedes tomar alguno, anótate en la app → Anotarse ✋`,dest:'todos',quedar:false},
     {k:'disp',b:'🗓️ Disponibilidad',t:'🗓️ Confirma tu disponibilidad',c:`Si tienes horario fijo, confirma tu disponibilidad de ${sig} en la app → Mis turnos → Mi disponibilidad 🙏`,dest:'todos',quedar:true}];
-  if(INIT.asado&&INIT.asado.ev) L.push({k:'asado',b:'🔥 Asado',t:'🔥 Código Asado',c:`¡Todavía no confirmaste el asado del ${fmtD(INIT.asado.ev.fecha)}! 🍖\nEntra a la app y responde si vas y con cuánta gente 🙌`,dest:'asado',quedar:false});
+  if(asadoVivo()) L.push({k:'asado',b:'🔥 Asado',t:'🔥 Código Asado',c:`¡Todavía no confirmaste el asado del ${fmtD(INIT.asado.ev.fecha)}! 🍖\nEntra a la app y responde si vas y con cuánta gente 🙌`,dest:'asado',quedar:false});
   return L;
 };
 async function comModal(){
@@ -4119,7 +4139,10 @@ async function abrirManual(q){
 // ================= 🔐 PIN por médico (v4.14, app UPC CLBR) =================
 // La sesión (90 días) queda en este celular: localStorage upc-tok = {n, t, e}. pwa.js la manda en cada llamada.
 function tokGet(){ try{ const o=JSON.parse(localStorage.getItem('upc-tok')||'null'); return o&&o.n===S.me&&o.e>Date.now()?o:null; }catch(e){ return null; } }
-function tokSet(n,r){ try{ localStorage.setItem('upc-tok', JSON.stringify({n, t:r.tok, e:Date.now()+(r.dias||90)*864e5})); }catch(e){} }
+function tokSet(n,r){ try{ localStorage.setItem('upc-tok', JSON.stringify({n, t:r.tok, e:Date.now()+(r.dias||90)*864e5, k:r.fsk||''})); }catch(e){} }
+// v4.30: clave de su documento privado en la base rápida (sesiones viejas la piden una vez)
+function tokK(){ const o=tokGet(); return o&&o.k||''; }
+function fskPedir(){ const o=tokGet(); if(!o||o.k||!window.UPC_PWA||S.fskPid) return; S.fskPid=1; gsj('miFsk',S.me).then(r=>{ const z=tokGet(); if(z&&r&&r.fsk){ z.k=r.fsk; try{ localStorage.setItem('upc-tok',JSON.stringify(z)); }catch(e){} } }).catch(()=>{}); }
 function tokBorrar(){ try{ localStorage.removeItem('upc-tok'); }catch(e){} }
 let PIN_P=null;
 // para acciones que el usuario pidió y van por llamadas "de fondo": si falta el PIN, lo pide y reintenta
@@ -4667,7 +4690,7 @@ function loginModal(){
   $('#pinForm').onsubmit=e=>{ e.preventDefault(); go(); }; $('#pinNo').onclick=closeModal;
   setTimeout(()=>$('#pinIn').focus(),50);
 }
-function logout(){ ADMIN=null; PIN=null; try{ sessionStorage.removeItem('upc-pin'); localStorage.removeItem('upc-pin2'); }catch(e){} Object.keys(MONTHS).forEach(k=>delete MONTHS[k]); S.tab='ini'; boot(); }
+function logout(){ ADMIN=null; PIN=null; try{ sessionStorage.removeItem('upc-pin'); localStorage.removeItem('upc-pin2'); localStorage.removeItem('upc-fskj'); }catch(e){} Object.keys(MONTHS).forEach(k=>delete MONTHS[k]); S.tab='ini'; boot(); }
 
 async function renderAdmin(){
   if(!ADMIN){ $('#view').innerHTML=`<div class="card empty">Este panel es solo para el jefe técnico y secretaría.<br><br><button class="btn pri" id="lg">Ingresar con clave</button></div>`; $('#lg').onclick=loginModal; return; }
@@ -4775,7 +4798,7 @@ function toolTiles(k,W,drafts){
   t(1,'td','Turnos de…','Uno a 4 médicos en las 3 unidades juntas');
   t(1,'eq','Equidad', 'Horas por médico');
   if(jefe) t(1,'fest','Festivos','Marcar o agregar');
-  if(jefe && ADMIN.nav) t(1,'nav','Noches 24 y 31','Rotación de diciembre');
+  if(jefe && ADMIN.nav && +todayIso().slice(5,7)>=10) t(1,'nav','Noches 24 y 31','Rotación de diciembre');   // v4.30: solo de octubre a diciembre
   if(jefe && ADMIN.rot) t(1,'rot','Rotación de finde','Próximos 6 fines de semana');
   if(jefe && ADMIN.esquema) t(1,'esq','Horario habitual','Fijos de lunes a viernes y rotación de finde');
   if(jefe && window.UPC_PWA) t(1,'fs','Base rápida','Estado de Firestore');
@@ -4783,7 +4806,7 @@ function toolTiles(k,W,drafts){
   if(jefe){ const M=(S.rolic||{})[INIT.ymNow]||{}, nd=Object.keys(M.d||{}).length; t(1,'ic','Rol de llamado', S.rolic?`${MESES[+INIT.ymNow.slice(5)-1]}: PDF ${M.pdf?'✓':'falta'} · lista ${nd?'✓':'falta'}`:'PDF de interconsultores del mes'); }
   if(jefe) t(1,'hrs','Horas del mes','Planilla Excel por médico');
   t(1,'log','Registro de cambios', 'Quién cambió qué');
-  if(jefe && INIT.asado && INIT.asado.ev){ const R=asadoResumen(); t(1,'asado','Asado UPC', `${R.si.length} van · ${R.tot} personas · ${R.falta.length} faltan`); }
+  if(jefe && asadoVivo()){ const R=asadoResumen(); t(1,'asado','Asado UPC', `${R.si.length} van · ${R.tot} personas · ${R.falta.length} faltan`); }
   if(jefe && window.UPC_PWA) t(1,'pins','PIN de los médicos','Quién creó su PIN · códigos');
   if(jefe) t(1,'com','Comunicado','Avisar algo a los médicos al instante');
   if(jefe){ const nb=INIT.buzN||0; t(1,'buz','Buzón', nb?`${nb} ${plural(nb,'mensaje nuevo','mensajes nuevos')}`:'Mensajes de los médicos', nb?'warn':'', !!nb); }
@@ -4882,6 +4905,7 @@ function editBlock(k,u,d,x){
       <p class="hint" style="margin:0">Si dos médicos <b>se reparten</b> el bloque (médico 1 de 14 a 21 / médico 2 de 21 a 8), pon el horario de cada uno. Si son <b>dos médicos a la vez</b>, usa dos bloques separados (uno por médico).</p>
     </div>
     <div><div class="hint" style="margin-bottom:6px">Color del bloque</div><div class="states">${st.map(([v,l])=>`<button data-st="${v}" class="${(b.e||'')===v?'on':''}">${l}</button>`).join('')}</div></div>
+    <label class="tgl" style="margin:2px 0"><input type="checkbox" id="eUrg"${b.urg?' checked':''}> 🚨 Urgente: aviso especial a todos y se repite cada 6 h hasta que alguien se anote (solo si queda por cubrir o busca reemplazo)</label>
     ${anotHtml}
     <div class="box" id="logBox" hidden><label class="tgl"><input type="checkbox" id="logOn" checked> Agregar al registro de cambios del mes</label><input id="logTxt" class="inp" style="font-family:var(--f-mono); font-size:13px"></div>
     <div class="box" id="multi" hidden style="border-color:var(--cel); background:var(--cel-bg)"></div>
@@ -4945,7 +4969,7 @@ function editBlock(k,u,d,x){
     try{
       const abierto=e=>e==='rojo'||e==='celeste', antes=b.e||'', publicado=mo.estado==='publicado';
       const [rA,rZ]=rango(), runsN=nb.m.length?segsDe(nb.m[0].n):[];
-      Object.assign(MONTHS[k], await gsj('adminSaveBlocks',PIN,k,u,d,items.map(it=>({x:it.x, blk:{h:it.blk.h,m:it.blk.m,e:it.blk.e,p:it.blk.p}})),note));
+      Object.assign(MONTHS[k], await gsj('adminSaveBlocks',PIN,k,u,d,items.map(it=>({x:it.x, blk:{h:it.blk.h,m:it.blk.m,e:it.blk.e,p:it.blk.p,urg:$('#eUrg').checked?1:0}})),note));
       if(ADMIN.sols) items.forEach(it=>{ ADMIN.sols=ADMIN.sols.filter(q=>!(q.ym===k && q.u===u && q.d===d && q.x===it.x && (it.blk.e==='celeste' || !it.blk.m.some(p=>p.n===q.n)))); });
       const nbMsg = g ? {...nb, h:`${rA} a ${rZ%24}`, s:b.s} : {...nb, s:b.s};
       closeModal(); render(); toast(items.length>1?`${items.length} bloques guardados ✓`:'Bloque guardado ✓');
@@ -5148,14 +5172,16 @@ async function ensureAppUrl(){ if(!INIT.appUrl){ try{ INIT.appUrl=await gs('getA
 function hTxt(h){ const r=hrs(h); return r?`de ${r[0]} a ${r[1]%24} h`:String(h||''); }
 function pendIso(p){ return isoOf(p.ym,p.d); }
 function esUrgente(i){ return dayNum(i)-dayNum(todayIso())<=2; }   // desde 2 días antes (ej: viernes → desde el miércoles)
+// v4.30: también es urgente si la jefatura lo marcó a mano (b.urg / p.urg)
+function pendUrg(p){ return esUrgente(pendIso(p)) || !!p.urg; }
 // festivo: la clínica paga la hora con recargo → se aclara al lado de la fecha
 function festTxt(i){ return festivos()[i]?' (festivo · pago con recargo)':''; }
-function pendLinea(p, conUrg){ return `${conUrg&&esUrgente(pendIso(p))?'🚨 URGENTE · ':''}${fmtD(pendIso(p))}${festTxt(pendIso(p))} ${hTxt(p.h)}`; }
+function pendLinea(p, conUrg){ return `${conUrg&&pendUrg(p)?'🚨 URGENTE · ':''}${fmtD(pendIso(p))}${festTxt(pendIso(p))} ${hTxt(p.h)}`; }
 // si quedan iguales (ej: sector A y B a la misma hora) se juntan: "… · se requieren 2 médicos"
 function juntarLineas(L){ const o=[]; L.forEach(t=>{ const x=o.find(z=>z.t===t); if(x) x.n++; else o.push({t,n:1}); }); return o.map(z=>z.t+(z.n>1?` · se requieren ${z.n} médicos`:'')); }
 function pendDe(g){ return agruparPend((INIT.pend||[]).filter(p=>GRUPOS[g].us.includes(p.u) && pendIso(p)>=todayIso())); }
 // refuerzo: "Sábado 05/12" (+ horario si no es el habitual de 9 a 14)
-function refLinea(p){ const i=pendIso(p); return `${esUrgente(i)?'🚨 URGENTE · ':''}${WDL[dow(i)]} ${i.slice(8)}/${i.slice(5,7)}${festTxt(i)}${p.h&&p.h!=='9 a 14'?' '+hTxt(p.h):''}`; }
+function refLinea(p){ const i=pendIso(p); return `${pendUrg(p)?'🚨 URGENTE · ':''}${WDL[dow(i)]} ${i.slice(8)}/${i.slice(5,7)}${festTxt(i)}${p.h&&p.h!=='9 a 14'?' '+hTxt(p.h):''}`; }
 function msgGrupo(g){
   const P0=pendDe(g), P=P0.filter(p=>!p.r), R=P0.filter(p=>p.r), multi=GRUPOS[g].us.length>1;
   const lista=q=>juntarLineas(q.map(p=>pendLinea(p,true))).map(t=>'• '+t).join('\n');
@@ -5164,7 +5190,7 @@ function msgGrupo(g){
   const body=partes.filter(Boolean).join('\n\n');
   return `🔴 TURNOS PENDIENTES ${GRUPOS[g].t}:\n\n${body}\n\n👉 Anótate en la app`;
 }
-function msgUno(u,i,b){ return `🔴 TURNO PENDIENTE ${UNITS[u]}:\n\n${esUrgente(i)?'🚨 URGENTE · ':''}${fmtD(i)}${festTxt(i)} ${hTxt(b.h)}\n\n👉 Anótate en la app`; }
+function msgUno(u,i,b){ return `🔴 TURNO PENDIENTE ${UNITS[u]}:\n\n${esUrgente(i)||(b&&b.urg)?'🚨 URGENTE · ':''}${fmtD(i)}${festTxt(i)} ${hTxt(b.h)}\n\n👉 Anótate en la app`; }
 function msgCubierto(u,i,b){ return `✅ CUBIERTO ${UNITS[u]}:\n\n${fmtD(i)} ${hTxt(b.h)}`; }
 function grupoModal(titulo, sub, msg){
   openModal(`<h3>${esc(titulo)}</h3><div class="sub">${esc(sub)}</div><div class="msg">${esc(msg)}</div>
@@ -5194,7 +5220,7 @@ async function pushPendModal(g){
   pintar();
 }
 function pendCard(){
-  const P=agruparPend((INIT.pend||[]).filter(p=>pendIso(p)>=todayIso())), urg=P.filter(p=>esUrgente(pendIso(p)));
+  const P=agruparPend((INIT.pend||[]).filter(p=>pendIso(p)>=todayIso())), urg=P.filter(p=>p.ps.some(pendUrg));
   const n=g=>pendDe(g).length;
   const anot=anotNuevos().length>0;
   return `<div class="card"><h3>Turnos pendientes${anot?BANG:''}</h3>
@@ -5877,6 +5903,7 @@ async function boot(){
     preloadNow();
     setTimeout(()=>avisoCuota(),600);
     setTimeout(()=>{ try{ pushIniciar(); }catch(e){} },3500);
+    setTimeout(()=>{ try{ fskPedir(); }catch(e){} },2500);
     try{ const q=new URLSearchParams(location.search), tb=q.get('tab'); if(tb && ['ini','cal','sign','mine','rec'].includes(tb)){ q.delete('tab'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash); S.tab=tb; await render(); } }catch(e){}
     try{ const q=new URLSearchParams(location.search), cid=q.get('cambio'); if(cid){ q.delete('cambio'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash); S.cambPop=1; cambioAbrir(cid); } }catch(e){}
     try{ const q=new URLSearchParams(location.search); if(q.get('manual')==='1'){ q.delete('manual'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash); S.tab='rec'; await render(); setTimeout(()=>abrirManual(),300); } }catch(e){}
@@ -6272,6 +6299,7 @@ async function fsModal(subir){
       ${r.full?'Carga completa: ✓':'Carga completa: <b>pendiente</b> (se hace sola en los próximos 5 min, o toca “Subir todo ahora”)'}<br>
       ${r.err?`<span style="color:var(--rojo,#d33)">⚠️ Último error (${hace(r.err.t)}): ${esc(r.err.e)}</span><br>`:''}
       ${r.subidos!=null?`✓ Subidos ${r.subidos} documentos<br>`:''}
+      Lo tuyo (avisos, memoria${ADMIN&&ADMIN.role==='jefe'?', Panel':''}): ${tokK()||fskJ()?'✓ con clave':'⏳ sin clave todavía (se pide sola)'}${FS_OKJ?' · Panel desde la base rápida':''}<br>
       Este dispositivo: ${window.UPC_PWA?(FS_MAL?'lee de la planilla (no pudo leer la base rápida)':FS_OK?`lee de la base rápida${tl?` · ${tl} ms por lectura`:''}`:'todavía no la usó en esta sesión'):'la app de Google siempre lee de la planilla'}</div>
     <div class="mrow"><button class="btn" id="mX">Cerrar</button><button class="btn pri" id="fsUp">Subir todo ahora</button></div>`);
   $('#mX').onclick=closeModal; $('#fsUp').onclick=()=>fsModal(true);
