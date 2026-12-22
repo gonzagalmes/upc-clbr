@@ -4779,7 +4779,7 @@ function toolTiles(k,W,drafts){
   const all=[...G[0],...G[1]], id=x=>(x.match(/data-tool="(\w+)"/)||[])[1];
   const GR=[['mes','Mes y turnos','cal','var(--acc)',['mes','td','rep','varios','disp','eq','fest','nav','rot','hrs','log']],['com','Comunicación','chat','#A855F7',['com','buz','finde','sem','auto']],['med','Médicos','users','#12A594',['pins','uso','vac','cum','ic']],['plata','Plata y eventos','coin','#16A34A',['cuo','asado','prem']]];
   const usados=new Set(GR.flatMap(g=>g[4])); const resto=all.filter(x=>!usados.has(id(x))); if(resto.length) GR[0][4].push(...resto.map(id));
-  if(!S.tgOpen){ S.tgOpen={}; GR.forEach(g=>{ if(all.some(x=>g[4].includes(id(x))&&x.includes('class="bang"'))) S.tgOpen[g[0]]=1; }); if(!Object.keys(S.tgOpen).length) S.tgOpen.mes=1; }
+  if(!S.tgOpen) S.tgOpen={}; // todo cerrado al entrar; el ! del encabezado avisa si hay algo para revisar
   return GR.map(([gk,tit,ic,c,ids])=>{ const L=ids.map(t=>all.find(x=>id(x)===t)).filter(Boolean); if(!L.length) return ''; const op=!!S.tgOpen[gk], bang=L.some(x=>x.includes('class="bang"'));
     return `<div class="card tgp"><button class="tgh" data-tg="${gk}"><span class="gi" style="background:color-mix(in srgb,${c} 18%,transparent);color:${c}">${si(ic)}</span>${tit}${bang?' <span class="tgb">!</span>':''}<span class="n">${L.length}</span><span class="ch">${si(op?'down':'right')}</span></button>${op?`<div class="tools">${L.join('')}</div>`:''}</div>`; }).join('');
 }
@@ -5830,6 +5830,8 @@ function updPill(on){ let el=$('#updPill'); if(!on){ if(el) el.remove(); return;
 async function boot(){
   const slow=setTimeout(()=>{ if(!INIT) $('#view').innerHTML='<div class="card empty">Está tardando más de lo normal… Si sigues viendo esto, recarga la página o prueba desde el celular con datos móviles (algunas redes bloquean Google).<br><br><button class="btn pri" onclick="location.reload()">Recargar</button></div>'; }, 25000);
   let cache=null, decoOk=false; try{ cache=JSON.parse(localStorage.getItem('upc-cache')||'null'); }catch(e){}
+  // la clave del jefe se valida desde el arranque, en paralelo con todo lo demás (antes esperaba a que terminara el resto)
+  const pin0=leerPin(), loginP=pin0?gsj('login',pin0).then(a=>({a}),()=>({})):null;
   if(cache && cache.v===APP_V && cache.INIT && Date.now()-cache.t<14*864e5){
     try{ INIT=cache.INIT; Object.entries(INIT.months||{}).forEach(([k,v])=>{ MONTHS[k]=v; }); clearTimeout(slow); fillWho(); try{ decoIniciar(); decoOk=true; }catch(e){}
       updPill(true); await render(); BOOTT.cache=Date.now()-T0; }catch(e){ console.warn('cache',e); }
@@ -5847,9 +5849,8 @@ async function boot(){
     const avP=S.me?Promise.race([gsj('misAvisos',S.me).catch(()=>[]), new Promise(r=>setTimeout(()=>r([]),5000))]):Promise.resolve([]);
     const comP=S.me?Promise.race([gsj('misComunicados',S.me).catch(()=>[]), new Promise(r=>setTimeout(()=>r([]),5000))]):Promise.resolve([]);
     $('#foot').textContent=`UPC CLBR · versión ${APP_V}`+(INIT.v===APP_V?'':` · ⚠️ Index.html y Code.gs no coinciden (servidor ${INIT.v||'anterior a 2.7'}): pega los dos de la misma versión e implementa de nuevo`);
+    if(loginP){ const L=await loginP; if(L.a){ try{ ADMIN=L.a; PIN=pin0; Object.keys(MONTHS).forEach(k=>delete MONTHS[k]); INIT.festivos=Object.fromEntries(ADMIN.festAll.filter(f=>f.on).map(f=>[f.f,f.n])); await preloadNow(); await render(); BOOTT.jefe=Date.now()-T0; }catch(e){ ADMIN=null; PIN=null; } } }
     await Promise.all([cargarMiDisp().catch(()=>{}), memoP]); S.avisos=await avP; S.coms=await comP;
-    let pin=leerPin();
-    if(pin){ try{ ADMIN=await gsj('login',pin); PIN=pin; Object.keys(MONTHS).forEach(k=>delete MONTHS[k]); INIT.festivos=Object.fromEntries(ADMIN.festAll.filter(f=>f.on).map(f=>[f.f,f.n])); await preloadNow(); }catch(e){ ADMIN=null; PIN=null; } }
     await render(); updPill(false); BOOTT.lista=Date.now()-T0;
     preloadNow();
     setTimeout(()=>avisoCuota(),600);
