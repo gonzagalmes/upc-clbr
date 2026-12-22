@@ -6262,11 +6262,11 @@ function wrapSlides(w){
   const L=[];
   L.push(`<div class="w-sl w-s1"><div class="w-confeti" data-cf></div><div class="w-k w-up">Clínica Bupa Reñaca · UPC</div><div class="w-big w-up2" style="font-size:72px">UPC<br>Wrapped<br>${WRAP_Y}</div><div class="w-t w-up3">${esc(pila)}, este fue<br>tu año en la UPC 🎁</div><div class="w-s w-up3">Toca para avanzar →</div></div>`);
   L.push(`<div class="w-sl w-s2"><div class="w-reloj"></div><div class="w-k w-up">Horas de turno</div><div class="w-big w-up2"><span data-n="${w.h}">0</span> h</div>
-    <div class="w-t w-up3">Es como haber vivido <u>${w.dias} días</u> seguidos en la clínica 🏥</div>${w.nL>2?`<div class="w-s w-up3">${w.pct>=50?`Más que el ${w.pct} % de la UPC.`:`Sumaste horas a la UPC todo el año 💙`}</div>`:''}</div>`);
+    <div class="w-t w-up3">Es como haber vivido <u>${w.dias} días</u> seguidos en la clínica 🏥</div>${w.nL>2&&w.pct>=50?`<div class="w-s w-up3">Más que el ${w.pct} % de la UPC.</div>`:''}</div>`);
   if(w.nN) L.push(`<div class="w-sl w-s3"><div class="w-estr"></div><div class="w-luna"></div><div class="w-k w-up">Noches</div><div class="w-big w-up2"><span data-n="${w.nN}">0</span> 🌙</div>
     <div class="w-t w-up3">${w.nN===1?'noche de guardia.':'noches de guardia.'}${w.rkN<=3&&w.nL>3?`<br>El ${ordinal(w.rkN)} búho del año 🦉`:''}</div></div>`);
   const chips=[w.dom?`📅 ${w.dom} ${w.dom===1?'domingo':'domingos'} de turno`:'', w.largo?`⏳ Tu turno más largo: ${w.largo} h`:'', w.nav24?'🎄 Te tocó el 24/12':'', w.nav31?'🎆 Te tocó el 31/12':''].filter(Boolean);
-  L.push(`<div class="w-sl w-s4"><div class="w-k w-up">Maratones</div>${w.m24?`<div class="w-big w-up2" style="font-size:72px"><span data-n="${w.m24}">0</span> × 24 h</div><div class="w-t w-up3">${w.m24===1?'turno de 24 horas seguidas':'turnos de 24 horas seguidas'} 💪</div>`:`<div class="w-big w-up2" style="font-size:72px">${w.largo} h</div><div class="w-t w-up3">tu turno más largo del año 💪</div>`}
+  if(w.m24||w.largo>=16) L.push(`<div class="w-sl w-s4"><div class="w-k w-up">Maratones</div>${w.m24?`<div class="w-big w-up2" style="font-size:72px"><span data-n="${w.m24}">0</span> × 24 h</div><div class="w-t w-up3">${w.m24===1?'turno de 24 horas seguidas':'turnos de 24 horas seguidas'} 💪</div>`:`<div class="w-big w-up2" style="font-size:72px">${w.largo} h</div><div class="w-t w-up3">tu turno más largo del año 💪</div>`}
     ${chips.length?`<div class="w-chips w-up3">${chips.map(c=>`<span>${c}</span>`).join('')}</div>`:''}</div>`);
   let acc=0; const cg=w.ut.map(([u,p,h,pr])=>{ const a=acc; acc+=pr; return `${WRAP_UC[u]} ${a.toFixed(2)}% ${acc.toFixed(2)}%`; }).join(',');
   const casa=w.ut[0];
