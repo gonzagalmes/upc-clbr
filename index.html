@@ -1352,13 +1352,14 @@ main#view{position:relative; z-index:1}
 
 <script>
 window.__appStarted=true;
-const APP_V='4.30.0';
+const APP_V='4.31.0', SRV_MIN='4.31.0';   // v4.31: el Index ya no va en Apps Script; solo se avisa si el Code.gs es más viejo de lo que la app necesita
+function verCmp(a,b){ const p=String(a).split('.').map(Number), q=String(b).split('.').map(Number); for(let i=0;i<3;i++){ const d=(p[i]||0)-(q[i]||0); if(d) return d; } return 0; }
 
 // ================= memoria en la planilla (v4.6) =================
 // En el iPhone, Safari borra la memoria del navegador de la app al cerrarse (la app vive dentro de un marco de Google).
 // Lo que no debe repetirse (confeti, avisos, cumpleaños, tutorial, "!" ya vistos) se guarda también en la planilla
 // (pestaña Memoria), por médico. El resto (tema, nombre, clave) sigue solo en el dispositivo.
-const MEMO_RX=/^upc-(asado-luego|asado-av\||cumple|cuo-premio|cuo-aviso|tuto|mp-ok|rep-excl|cuo-rec\||anot-visto|disp-visto|finde-ok|sem-env|sem-visto|prem-visto\|)/;
+const MEMO_RX=/^upc-(pp-|asado-luego|asado-av\||cumple|cuo-premio|cuo-aviso|tuto|mp-ok|rep-excl|cuo-rec\||anot-visto|disp-visto|finde-ok|sem-env|sem-visto|prem-visto\|)/;
 let MEMO={}, MEMO_N='', MEMO_T=null, MEMO_CAMB={};
 function memoCargar(n){
   n=n||''; if(n===MEMO_N && n) return Promise.resolve();
@@ -1403,7 +1404,7 @@ function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 // llamadas al servidor: si Google no contesta en 60 s, se corta con un error claro (antes quedaba "Cargando…" para siempre)
 const GS_PEND=new Map(); let GS_ID=0;
 const TIEMPOS={}, T0=Date.now(), BOOTT={};
-function tiemposRes(){ const o={b:BOOTT, c:(navigator.connection&&navigator.connection.effectiveType)||''}; Object.entries(TIEMPOS).forEach(([k,L])=>{ o[k]=[Math.round(L.reduce((a,b)=>a+b,0)/L.length), Math.max(...L), L.length]; }); return o; }
+function tiemposRes(){ const o={b:BOOTT, c:(navigator.connection&&navigator.connection.effectiveType)||''}; try{ const h=JSON.parse(localStorage.getItem('upc-herr')||'{}'); if(Object.keys(h).length){ o.h=h; localStorage.removeItem('upc-herr'); } }catch(e){} Object.entries(TIEMPOS).forEach(([k,L])=>{ o[k]=[Math.round(L.reduce((a,b)=>a+b,0)/L.length), Math.max(...L), L.length]; }); return o; }
 // ⚡ v4.29: lo público (init, meses publicados, pendientes) se lee de Firestore, un espejo que mantiene Apps Script.
 // Solo en UPC CLBR. Si Firestore falla, no tiene el dato o el espejo no dio señales hace más de 75 min → Apps Script como siempre.
 const FS_URL='https://firestore.googleapis.com/v1/projects/upc-clbr/databases/(default)/documents/', FS_MAX=75*60e3;
@@ -1672,6 +1673,7 @@ function renderIni(){
     <div class="isec"><span class="ilive"><i></i>Ahora en la UPC</span><button id="iVer">Ver el día</button></div>
     <div id="iniLive">${liveHtml()}</div>
     <div id="iniAv"></div>
+    ${ppCardHtml()}
     ${n?`<button class="card cta" id="iPend"><span class="em">${n}</span><span><b>${n===1?'Turno por cubrir':'Turnos por cubrir'}</b><small>${esc(uu.join(' · ')||'Anótate si puedes')}</small></span><span class="ch">${si('right')}</span></button>`:''}
     ${ADMIN&&((av&&av.tot)||nC)?`<button class="card cta" id="iAdm"><span class="em" style="background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc)">${(av?av.tot:0)+nC}</span><span><b>Para revisar en el Panel</b><small>${esc(nC?`${nC} ${plural(nC,'cambio','cambios')} para visar`:(av.txt||''))}</small></span><span class="ch">${si('right')}</span></button>`:''}`;
   renderUpcoming();
@@ -1681,6 +1683,7 @@ function renderIni(){
   g('#iVer',()=>quienModal(todayIso()));
   g('#iPend',()=>{ S.tab='sign'; render(); scrollTo(0,0); });
   g('#iUrg',()=>{ S.tab='sign'; render(); scrollTo(0,0); });
+  g('#iPP',()=>ppModal());
   if(!$('#urgCss')){ const st=document.createElement('style'); st.id='urgCss'; st.textContent=`.urgc{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;border:2px solid #E5484D!important;background:color-mix(in srgb,#E5484D 10%,var(--surface))!important;padding:12px 14px;margin-bottom:12px;font:inherit;color:inherit;cursor:pointer}.urgc .ut{font-weight:800;color:#E5484D;font-size:16px}.urgc .ul{font-size:14px}.urgc .ub{margin-top:6px;font-weight:800;color:#fff;background:#E5484D;border-radius:10px;padding:6px 12px}@media (prefers-reduced-motion:no-preference){.urgc{animation:urgL 2.4s ease-in-out infinite}@keyframes urgL{50%{box-shadow:0 0 0 6px color-mix(in srgb,#E5484D 18%,transparent)}}}`; document.head.appendChild(st); }
   g('#iAdm',()=>{ S.tab='admin'; render(); scrollTo(0,0); });
   g('#iCal',()=>{ S.tab='mine'; render().then(()=>{ const c=$('#view .calc'); if(c){ c.scrollIntoView({behavior:'smooth',block:'center'}); c.classList.add('flash'); setTimeout(()=>c.classList.remove('flash'),1600); } }); });
@@ -1693,6 +1696,9 @@ Object.assign(SVG,{ down:'<path d="m6 9.5 6 6 6-6"/>', book:'<path d="M5 4.5A1.5
   pill:'<rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="M9.2 8.1l5.6 7.8"/>',
   clip:'<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5V3.5h6v1M8.5 10h7M8.5 13.5h7M8.5 17h4.5"/>',
   gift:'<rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5V20h14v-7.5M12 8.5V20M12 8.5C10 8.5 7.5 8 7.5 6a2 2 0 0 1 4.5-.5c0 1-.5 3-0 3M12 8.5c2 0 4.5-.5 4.5-2.5a2 2 0 0 0-4.5-.5"/>',
+  bed:'<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/>',
+  calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/>',
+  grad:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5M22 9v6"/>',
   dna:'<path d="M7 3c0 5 10 4 10 9s-10 4-10 9M17 3c0 5-10 4-10 9s10 4 10 9M8.5 4.8h7M7.5 12h9M8.5 19.2h7"/>',
   germ:'<circle cx="12" cy="12" r="4.5"/><path d="M12 3.5v3.5M12 17v3.5M3.5 12H7M17 12h3.5M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',
   phone:'<path d="M5 3.5h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 6.6 6.6l1.4-2.3 4.5 1.8V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.1 1.5 1.5 0 0 1 5 3.5z"/>',
@@ -3848,9 +3854,11 @@ function confirmarCambio(r,n){
     catch(e){ toast(errMsg(e), true); b.disabled=false; b.textContent=okTxt; } };
 }
 function pedirModal(r){ cambioModal(r); }
-function pedirModalForm(r){
+async function pedirModalForm(r){
+  let lib=''; try{ await cambioPrecargar(r); v431Css(); lib=libresHtml(libresDe(r.i, r.a, r.a+r.horas, null, [S.me], r.u)); }catch(e){}
   openModal(`<h3>Pedir reemplazo</h3><div class="sub">${fmtD(r.i)} · ${UNITS[r.u]}${r.s?' sector '+esc(r.s):''} · ${r.a} a ${r.fin} (${r.horas} h)</div>
     <p class="hint" style="margin:0">Le llega un aviso a la jefatura. Si lo aprueba, el turno aparece en <b style="color:var(--cel)">celeste</b> para que otro médico se anote. <b>Hasta que alguien lo tome, el turno sigue siendo tuyo.</b></p>
+    ${lib?`<div class="box"><div class="t">💡 ¿A quién preguntarle?</div>${lib}<p class="hint" style="margin:4px 0 0">Es solo una guía según el calendario: no sabemos los trabajos de afuera ni quién quiere hacer más horas.</p></div>`:''}
     <textarea id="rqNota" class="inp" style="min-height:70px; font-family:var(--f-body)" placeholder="Comentario para la jefatura (opcional)"></textarea>
     <div class="mrow"><button class="btn" id="mX">Cancelar</button><button class="btn pri" id="rqOk">Enviar solicitud</button></div>`);
   $('#mX').onclick=()=>cambioModal(r);
@@ -4112,6 +4120,8 @@ function renderRec(){
     return href?`<a class="recb" id="${id}" href="${href}" ${/^https?:/.test(href)?'target="_blank" rel="noopener"':''}>${inner}</a>`:`<button class="recb" id="${id}">${inner}</button>`; };
   $('#view').innerHTML=`<div class="isec">Clínica</div><div class="card recl2">
       ${it('recMan','book','#3E7BFA','Manual del residente','Guía de la UPC para el turno',window.UPC_PWA?null:RECURSOS.manual)}
+      ${it('recCup','bed','#C62828','Pedidos de cupo UPC','Cirugías y cupos programados de la semana')}
+      ${it('recCalc','calc','#2563EB','Calculadoras','Ventilación, scores, agua y electrolitos, renal')}
       ${it('recFarma','pill','#E5484D','Farmacoteca e infusiones','Diluciones, calculadora, electrolitos y SNG')}
       ${it('recProt','clip','#8B5CF6','Protocolos UPC','Hipófisis, cardiocirugía, heparina, insulina, Mg y sedación')}
       ${it('recAis','germ','#12A594','Aislamientos','Precaución y duración según el germen',RECURSOS.aisl)}
@@ -4123,10 +4133,13 @@ function renderRec(){
       ${it('recPrem','trophy','#D99A00','Premios UPC','Ranking de cada mes y el campeón del año')}
       ${it('recCom','bell','#E5484D','Comunicados',(S.coms||[]).length?`${S.coms.length} sin leer · y los anteriores para releer`:'Los avisos de la jefatura, para releer')}
       ${it('recBuz','chat','#A855F7','Escribirle a la jefatura','Sugerencias o problemas · puede ser anónimo')}
-      ${it('recTut','info','#64748B','Tutorial','Cómo usar la app y qué significa cada color')}</div>
+      ${it('recPP','grad','#7b2ff7','Primeros pasos','PIN, avisos, manual y quién es quién')}
+      ${it('recTut','info','#64748B','Cómo usar la app','Qué significa cada color, anotarse y reemplazos')}</div>
     ${pushCard()}`;
   $('#recIC').onclick=()=>icModal(); $('#recTut').onclick=()=>tutorial(0); $('#recBuz').onclick=()=>buzMedModal(); $('#recCom').onclick=()=>comListaModal(); $('#recAcc').onclick=()=>accesosModal(); $('#recFarma').onclick=()=>farmaModal('inf'); $('#recProt').onclick=()=>protoModal(); $('#recPm').onclick=()=>pmolModal(); { const w=$('#recWrap'); if(w) w.onclick=()=>wrapAbrir(); } $('#recPrem').onclick=()=>premiosModal(); wirePushCard();
   if(window.UPC_PWA) $('#recMan').onclick=()=>abrirManual();
+  $('#recCup').onclick=()=>cuposModal(); $('#recCalc').onclick=()=>calcModal(); $('#recPP').onclick=()=>ppModal();
+  $('#view').querySelectorAll('.recb').forEach(b=>b.addEventListener('click',()=>usoHerr('r:'+b.id.replace(/^rec/,'')),{capture:true}));
 }
 // el manual usa la sesión del PIN: antes de abrirlo se confirma que sigue vigente (si no, pide el PIN acá mismo)
 async function abrirManual(q){
@@ -4827,6 +4840,7 @@ function toolTiles(k,W,drafts){
     return `<div class="card tgp"><button class="tgh" data-tg="${gk}"><span class="gi" style="background:color-mix(in srgb,${c} 18%,transparent);color:${c}">${si(ic)}</span>${tit}${bang?' <span class="tgb">!</span>':''}<span class="n">${L.length}</span><span class="ch">${si(op?'down':'right')}</span></button>${op?`<div class="tools">${L.join('')}</div>`:''}</div>`; }).join('');
 }
 function abrirTool(id){
+  usoHerr('p:'+id);
   const A=S.adm||{}, k=A.k, W=A.W, M=()=>$('#modal');
   if(id==='chk'){ S.showIssues=true; S.dockMin=false; S.showSeen=false; S.dockYm=k; renderDock(k); return; }
   if(id==='td') return tdAbrir({});
@@ -4905,6 +4919,7 @@ function editBlock(k,u,d,x){
       <p class="hint" style="margin:0">Si dos médicos <b>se reparten</b> el bloque (médico 1 de 14 a 21 / médico 2 de 21 a 8), pon el horario de cada uno. Si son <b>dos médicos a la vez</b>, usa dos bloques separados (uno por médico).</p>
     </div>
     <div><div class="hint" style="margin-bottom:6px">Color del bloque</div><div class="states">${st.map(([v,l])=>`<button data-st="${v}" class="${(b.e||'')===v?'on':''}">${l}</button>`).join('')}</div></div>
+    ${(b.e==='rojo'||b.e==='celeste'||(b.r&&!(b.m||[]).length))?(()=>{ try{ v431Css(); const q=hrs(b.h); return q?`<div class="box"><div class="t">💡 Para preguntar (toca uno para elegirlo)</div>${libresHtml(libresDe(i,q[0],q[1],`${k}|${u}|${d}|${x}`,null,u), true)}</div>`:''; }catch(e){ return ''; } })():''}
     <label class="tgl" style="margin:2px 0"><input type="checkbox" id="eUrg"${b.urg?' checked':''}> 🚨 Urgente: aviso especial a todos y se repite cada 6 h hasta que alguien se anote (solo si queda por cubrir o busca reemplazo)</label>
     ${anotHtml}
     <div class="box" id="logBox" hidden><label class="tgl"><input type="checkbox" id="logOn" checked> Agregar al registro de cambios del mes</label><input id="logTxt" class="inp" style="font-family:var(--f-mono); font-size:13px"></div>
@@ -4917,6 +4932,7 @@ function editBlock(k,u,d,x){
     catch(e){ toast('No se pudo: '+errMsg(e),true); bt.disabled=false; bt.textContent='Partir'; } };
   let est=b.e||'', confirmed=false;
   const M=$('#modal');
+  M.querySelectorAll('[data-lib]').forEach(c=>c.onclick=()=>{ const sel=$('#n0'), w=c.dataset.lib; if(![...sel.options].some(o=>o.value===w)) sel.add(new Option(w,w)); sel.value=w; sel.dispatchEvent(new Event('change')); toast(nom(w)+' elegido · revisa el color y guarda'); });
   M.querySelectorAll('[data-st]').forEach(s=>s.onclick=()=>{ est=s.dataset.st; M.querySelectorAll('[data-st]').forEach(z=>z.classList.toggle('on',z===s)); });
   // Si "entra/sale" abarca varios bloques del mismo día (y sector), se aplica a todos (ej: 9 a 9 = las 24 h del sábado)
   const dayList=DL(mo,d);
@@ -5896,7 +5912,7 @@ async function boot(){
     const memoP=memoCargar(S.me);
     const avP=S.me?Promise.race([gsj('misAvisos',S.me).catch(()=>[]), new Promise(r=>setTimeout(()=>r([]),5000))]):Promise.resolve([]);
     const comP=S.me?Promise.race([gsj('misComunicados',S.me).catch(()=>[]), new Promise(r=>setTimeout(()=>r([]),5000))]):Promise.resolve([]);
-    $('#foot').textContent=`UPC CLBR · versión ${APP_V}`+(INIT.v===APP_V?'':` · ⚠️ Index.html y Code.gs no coinciden (servidor ${INIT.v||'anterior a 2.7'}): pega los dos de la misma versión e implementa de nuevo`);
+    $('#foot').textContent=`UPC CLBR · versión ${APP_V}`+(verCmp(INIT.v||'0',SRV_MIN)>=0?'':` · ⚠️ El servidor está en ${INIT.v||'una versión vieja'} y esta app necesita ${SRV_MIN}: pega el Code.gs nuevo e implementa`);
     if(loginP){ const L=await loginP; if(L.a){ try{ ADMIN=L.a; PIN=pin0; Object.keys(MONTHS).forEach(k=>delete MONTHS[k]); INIT.festivos=Object.fromEntries(ADMIN.festAll.filter(f=>f.on).map(f=>[f.f,f.n])); await preloadNow(); await render(); BOOTT.jefe=Date.now()-T0; }catch(e){ ADMIN=null; PIN=null; } } }
     await Promise.all([cargarMiDisp().catch(()=>{}), memoP]); S.avisos=await avP; S.coms=await comP;
     await render(); updPill(false); BOOTT.lista=Date.now()-T0;
@@ -6304,6 +6320,146 @@ async function fsModal(subir){
     <div class="mrow"><button class="btn" id="mX">Cerrar</button><button class="btn pri" id="fsUp">Subir todo ahora</button></div>`);
   $('#mX').onclick=closeModal; $('#fsUp').onclick=()=>fsModal(true);
 }
+
+// ================= v4.31: 🛏️ cupos · 🫁 calculadoras · 🎓 primeros pasos · 🟢 libres para preguntar · 📊 uso de herramientas =================
+function v431Css(){ if($('#v431Css')) return; const st=document.createElement('style'); st.id='v431Css'; st.textContent=`
+.cpd{margin:10px 0 4px;font-weight:800;font-size:15px}.cpd small{color:var(--dim);font-weight:500}
+.cpc{border-radius:12px;padding:9px 12px;margin:6px 0;color:#fff;display:flex;flex-direction:column;gap:2px}
+.cpc.uci{background:#C62828}.cpc.uti{background:#0F8B8D}.cpc.susp{opacity:.55}.cpc.susp .ct{text-decoration:line-through}
+.cpc .ct{font-weight:800}.cpc small{opacity:.9}.cpc .tg{align-self:flex-start;font-size:11px;font-weight:800;background:rgba(0,0,0,.25);border-radius:6px;padding:1px 6px}
+.clt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.clt label{display:block;font-size:13px;color:var(--dim)}.clt input,.clt select{width:100%}
+.clr{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--surface)}
+.clr b.v{font-size:22px;font-variant-numeric:tabular-nums}.clr .n{color:var(--dim);font-size:13px}
+.cltb{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}.cltb td{padding:4px 6px;border-bottom:1px solid var(--line)}
+.ppst{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.ppst .ok{font-size:20px;width:26px;text-align:center}.ppst .tx{flex:1}.ppst .tx small{display:block;color:var(--dim)}
+.lib{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.lib span,.lib button{border-radius:999px;padding:4px 10px;font-size:13px;border:1px solid var(--line);background:var(--surface);color:inherit;font:inherit;font-size:13px}
+.lib .g{border-color:#16A34A;background:color-mix(in srgb,#16A34A 12%,var(--surface))}.lib .y{border-color:#D99A00;background:color-mix(in srgb,#D99A00 12%,var(--surface))}`; document.head.appendChild(st); }
+
+// ---------- 📊 qué herramientas se usan (se manda con el ping, sin datos personales) ----------
+function usoHerr(k){ try{ const o=JSON.parse(localStorage.getItem('upc-herr')||'{}'); o[k]=(o[k]||0)+1; localStorage.setItem('upc-herr',JSON.stringify(o)); }catch(e){} }
+
+// ---------- 🛏️ pedidos de cupo UPC de la semana ----------
+async function cuposModal(){
+  v431Css(); openModal('<h3>🛏️ Pedidos de cupo UPC</h3><div class="loading">Cargando…</div>', true);
+  let C; try{ C=await gsj('getCupos',S.me,PIN||''); }catch(e){ openModal(`<h3>🛏️ Pedidos de cupo UPC</h3><p>${esc(errMsg(e))}</p><div class="mrow"><button class="btn" id="mX">Cerrar</button></div>`); $('#mX').onclick=closeModal; return; }
+  const L=(C.L||[]).filter(x=>!/ped/i.test(x.u||'')).sort((a,b)=>(a.f+(a.h||'')).localeCompare(b.f+(b.h||''))), dias=[...new Set(L.map(x=>x.f))];
+  const card=x=>{ const uti=/^uti/.test(x.u||''); return `<div class="cpc ${uti?'uti':'uci'}${x.susp?' susp':''}">${x.susp?'<span class="tg">⛔ CIRUGÍA SUSPENDIDA</span>':x.prog?'<span class="tg">Cupo programado</span>':''}<span class="ct">${uti?(x.u==='utia'?'UTI A':x.u==='utib'?'UTI B':'UTI'):'UCI'}${x.h?' · '+esc(x.h):''} · ${esc(x.cir||'')}</span>${x.dr?`<small>${esc(x.dr)}</small>`:''}<small>${esc(x.pac||'Paciente por confirmar')}</small>${x.nota?`<small>${esc(x.nota)}</small>`:''}</div>`; };
+  openModal(`<h3>🛏️ Pedidos de cupo UPC</h3><div class="sub">Cirugías y cupos programados que piden cama en la UPC.${C.act?' Actualizado '+esc(C.act)+'.':''} Las camas libres no están acá: eso cambia todo el día.</div>
+    ${dias.length?dias.map(f=>`<div class="cpd">${esc(fmtD(f))}${f===todayIso()?' <small>· hoy</small>':''}</div>${L.filter(x=>x.f===f).map(card).join('')}`).join(''):'<div class="card empty">Todavía no hay pedidos de cupo cargados para estos días.</div>'}
+    <p class="hint">🔒 Puede tener datos de pacientes: no lo compartas fuera de la UPC.</p><div class="mrow"><button class="btn pri" id="mX">Cerrar</button></div>`, true);
+  $('#mX').onclick=closeModal;
+}
+
+// ---------- 🫁 calculadoras de la UPC ----------
+const CALC_T=[['vm','🫁 Ventilación'],['sc','📋 Scores'],['hd','💧 Agua y electrolitos'],['rn','🧪 Renal y ácido-base']];
+function calcModal(t){
+  v431Css(); S.calc=S.calc||{t:'vm'}; if(t) S.calc.t=t; const T=S.calc.t, v=k=>S.calc[k]??'';
+  const inp=(k,l,ph,step)=>`<label>${l}<input class="inp" data-ck="${k}" type="number" inputmode="decimal" step="${step||'any'}" placeholder="${ph||''}" value="${esc(String(v(k)))}"></label>`;
+  const sel=(k,l,ops)=>`<label>${l}<select class="inp" data-ck="${k}">${ops.map(([val,tx])=>`<option value="${val}"${String(v(k))===String(val)?' selected':''}>${tx}</option>`).join('')}</select></label>`;
+  let H='';
+  if(T==='vm') H=`<div class="clt">${sel('sx','Sexo',[['','—'],['m','Hombre'],['f','Mujer']])}${inp('talla','Talla (cm)','170')}${inp('vt','Vt (ml)','420')}${inp('fr','FR','18')}${inp('ppk','P pico','28')}${inp('pplat','P meseta','22')}${inp('peep','PEEP','8')}${inp('pao2','PaO₂','80')}${inp('fio2','FiO₂ (%)','50')}</div><div id="calcR"></div>`;
+  if(T==='sc') H=`<div class="seg" style="margin-bottom:8px">${[['sofa','SOFA'],['qsofa','qSOFA'],['gcs','Glasgow'],['curb','CURB-65']].map(([k,l])=>`<button data-cs="${k}" style="--c:var(--acc)" class="${(v('s')||'sofa')===k?'on':''}">${l}</button>`).join('')}</div>${calcScoreHtml(v('s')||'sofa',sel)}<div id="calcR"></div>`;
+  if(T==='hd') H=`<div class="clt">${sel('sx','Sexo',[['','—'],['m','Hombre'],['f','Mujer']])}${inp('edad','Edad','60')}${inp('peso','Peso (kg)','70')}${inp('na','Na (mEq/l)','150')}${inp('glu','Glicemia (mg/dl)','100')}${sel('inf','Solución a infundir',[['0','SG 5 % (Na 0)'],['34','SF 0,22 % (Na 34)'],['77','SF 0,45 % (Na 77)'],['130','Ringer lactato (Na 130, K 4)'],['154','SF 0,9 % (Na 154)'],['513','NaCl 3 % (Na 513)']])}</div><div id="calcR"></div>`;
+  if(T==='rn') H=`<div class="clt">${sel('sx','Sexo',[['','—'],['m','Hombre'],['f','Mujer']])}${inp('edad','Edad','60')}${inp('peso','Peso (kg)','70')}${inp('cr','Creatinina (mg/dl)','1,0')}${inp('na','Na','140')}${inp('cl','Cl','104')}${inp('hco3','HCO₃','24')}${inp('alb','Albúmina (g/dl)','4')}${inp('ca','Calcio total (mg/dl)','9')}${inp('glu','Glicemia (mg/dl)','100')}${inp('bun','BUN (mg/dl)','15')}${inp('pco2','PaCO₂','40')}</div><div id="calcR"></div>`;
+  openModal(`<h3>🫁 Calculadoras</h3><div class="sub">Fórmulas estándar de la UPC. Revísalas siempre contra el paciente: son una ayuda, no reemplazan tu criterio.</div>
+    <div class="seg">${CALC_T.map(([k,l])=>`<button data-ct="${k}" style="--c:var(--acc)" class="${T===k?'on':''}">${l}</button>`).join('')}</div>${H}
+    <div class="mrow"><button class="btn" id="calcBorrar">Borrar datos</button><button class="btn pri" id="mX">Cerrar</button></div>`, true);
+  const M=$('#modal');
+  M.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>calcModal(b.dataset.ct));
+  M.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{ S.calc.s=b.dataset.cs; calcModal(); });
+  M.querySelectorAll('[data-ck]').forEach(i=>i.oninput=i.onchange=()=>{ S.calc[i.dataset.ck]=i.value; calcPintar(); });
+  $('#mX').onclick=closeModal; $('#calcBorrar').onclick=()=>{ S.calc={t:T}; calcModal(); };
+  calcPintar();
+}
+function calcN(k){ const x=String(S.calc[k]??'').replace(',','.').trim(); return x===''?null:+x; }
+function calcScoreHtml(s,sel){
+  if(s==='sofa') return `<div class="clt">${sel('so_r','Respiratorio · PaFi',[['0','≥ 400'],['1','< 400'],['2','< 300'],['3','< 200 con soporte ventilatorio'],['4','< 100 con soporte ventilatorio']])}${sel('so_c','Coagulación · plaquetas (×10³)',[['0','≥ 150'],['1','< 150'],['2','< 100'],['3','< 50'],['4','< 20']])}${sel('so_h','Hígado · bilirrubina (mg/dl)',[['0','< 1,2'],['1','1,2–1,9'],['2','2,0–5,9'],['3','6,0–11,9'],['4','≥ 12']])}${sel('so_cv','Cardiovascular',[['0','PAM ≥ 70'],['1','PAM < 70'],['2','Dopa ≤ 5 o dobuta (cualquier dosis)'],['3','Dopa > 5, nora o adrenalina ≤ 0,1'],['4','Dopa > 15, nora o adrenalina > 0,1']])}${sel('so_n','SNC · Glasgow',[['0','15'],['1','13–14'],['2','10–12'],['3','6–9'],['4','< 6']])}${sel('so_k','Renal · creatinina (mg/dl) o diuresis',[['0','< 1,2'],['1','1,2–1,9'],['2','2,0–3,4'],['3','3,5–4,9 o < 500 ml/día'],['4','≥ 5 o < 200 ml/día']])}</div>`;
+  if(s==='qsofa') return `<div class="clt">${sel('q_fr','FR ≥ 22',[['0','No'],['1','Sí']])}${sel('q_pas','PAS ≤ 100',[['0','No'],['1','Sí']])}${sel('q_m','Alteración de conciencia',[['0','No'],['1','Sí']])}</div>`;
+  if(s==='gcs') return `<div class="clt">${sel('g_o','Ocular',[['4','4 · espontánea'],['3','3 · al estímulo verbal'],['2','2 · a la presión'],['1','1 · ninguna']])}${sel('g_v','Verbal',[['5','5 · orientado'],['4','4 · confuso'],['3','3 · palabras'],['2','2 · sonidos'],['1','1 · ninguna'],['T','T · intubado']])}${sel('g_m','Motor',[['6','6 · obedece'],['5','5 · localiza'],['4','4 · flexión normal (retira)'],['3','3 · flexión anormal'],['2','2 · extensión'],['1','1 · ninguna']])}</div>`;
+  if(s==='curb') return `<div class="clt">${sel('c_c','Confusión',[['0','No'],['1','Sí']])}${sel('c_u','Urea > 42 mg/dl (BUN > 19)',[['0','No'],['1','Sí']])}${sel('c_r','FR ≥ 30',[['0','No'],['1','Sí']])}${sel('c_b','PAS < 90 o PAD ≤ 60',[['0','No'],['1','Sí']])}${sel('c_65','Edad ≥ 65',[['0','No'],['1','Sí']])}</div>`;
+  return '';
+}
+function calcPintar(){
+  const T=S.calc.t, n=calcN, R=$('#calcR'); if(!R) return; const f=(x,d=1)=>x==null||!isFinite(x)?'—':(+x).toFixed(d).replace('.',','), out=[];
+  const box=(t,val,nota)=>out.push(`<div class="clr"><div class="n">${t}</div><b class="v">${val}</b>${nota?`<div class="n">${nota}</div>`:''}</div>`);
+  const sx=S.calc.sx;
+  if(T==='vm'){
+    const ta=n('talla'), pbw=ta&&sx?(sx==='m'?50:45.5)+0.91*(ta-152.4):null;
+    if(pbw){ box('Peso ideal (ARDSnet)',f(pbw)+' kg', (sx==='m'?'50':'45,5')+' + 0,91 × (talla − 152,4)');
+      out.push(`<div class="clr"><div class="n">Vt según peso ideal</div><table class="cltb">${[4,5,6,7,8].map(k=>`<tr><td>${k} ml/kg${k===6?' ⭐':''}</td><td><b>${Math.round(pbw*k)} ml</b></td></tr>`).join('')}</table>${n('vt')?`<div class="n">Tu Vt de ${n('vt')} ml = <b>${f(n('vt')/pbw)} ml/kg</b></div>`:''}</div>`); }
+    const dp=n('pplat')!=null&&n('peep')!=null?n('pplat')-n('peep'):null;
+    if(dp!=null){ box('Driving pressure (P meseta − PEEP)',f(dp,0)+' cmH₂O', dp>15?'⚠️ Mayor a 15: asociada a más mortalidad en SDRA':'Objetivo habitual ≤ 15');
+      if(n('vt')&&dp>0) box('Compliance estática',f(n('vt')/dp,0)+' ml/cmH₂O','Vt / (P meseta − PEEP)'); }
+    if(n('fr')&&n('vt')&&n('ppk')!=null&&dp!=null){ const mp=0.098*n('fr')*(n('vt')/1000)*(n('ppk')-dp/2); box('Poder mecánico (fórmula simplificada)',f(mp)+' J/min', '0,098 × FR × Vt (l) × (P pico − ½ driving pressure)'+(mp>17?' · ⚠️ mayor a 17 J/min':'')); }
+    if(n('pao2')&&n('fio2')){ const fi=n('fio2')>1?n('fio2')/100:n('fio2'), pf=n('pao2')/fi; box('PaFi (PaO₂ / FiO₂)',f(pf,0), pf<=100?'SDRA severo (Berlín, con PEEP ≥ 5)':pf<=200?'SDRA moderado (Berlín, con PEEP ≥ 5)':pf<=300?'SDRA leve (Berlín, con PEEP ≥ 5)':'Sobre 300'); }
+  }
+  if(T==='sc'){ const s=S.calc.s||'sofa', g=k=>+(S.calc[k]||0);
+    if(s==='sofa'){ const t=['so_r','so_c','so_h','so_cv','so_n','so_k'].reduce((a,k)=>a+g(k),0); box('SOFA',t,'Un aumento de 2 o más puntos por una infección = sepsis (Sepsis-3)'); }
+    if(s==='qsofa'){ const t=g('q_fr')+g('q_pas')+g('q_m'); box('qSOFA',t,t>=2?'⚠️ 2 o más: mayor riesgo de mala evolución. Buscar sepsis.':'Menor a 2 no descarta sepsis'); }
+    if(s==='gcs'){ const o=+(S.calc.g_o||4), vv=S.calc.g_v||'5', m=+(S.calc.g_m||6); box('Glasgow', vv==='T'?`${o+m}T`:o+(+vv)+m, `O${o} V${vv} M${m}${vv==='T'?' · intubado: se informa sin verbal':''}`); }
+    if(s==='curb'){ const t=['c_c','c_u','c_r','c_b','c_65'].reduce((a,k)=>a+g(k),0); box('CURB-65',t,t<=1?'Bajo riesgo':t===2?'Riesgo intermedio: considerar hospitalización':'Alto riesgo: considerar UPC si 4–5'); }
+  }
+  const act=()=>{ const p=n('peso'), e=n('edad'); if(!p||!sx) return null; const viejo=e!=null&&e>=65; return p*(sx==='m'?(viejo?0.5:0.6):(viejo?0.45:0.5)); };
+  if(T==='hd'){ const na=n('na'), A=act(), glu=n('glu');
+    if(A) box('Agua corporal total',f(A)+' l', 'Peso × '+(sx==='m'?(n('edad')>=65?'0,5':'0,6'):(n('edad')>=65?'0,45':'0,5')));
+    if(na&&A&&na>140) box('Déficit de agua libre',f(A*(na/140-1))+' l','ACT × (Na / 140 − 1) · bajar el Na máx. 10–12 mEq/l en 24 h');
+    if(na&&glu&&glu>100) box('Na corregido por glicemia',f(na+1.6*(glu-100)/100)+' (Katz) · '+f(na+2.4*(glu-100)/100)+' (Hillier)','+1,6 o +2,4 mEq/l por cada 100 mg/dl sobre 100');
+    if(na&&A&&S.calc.inf!=null&&S.calc.inf!==''){ const ni=+S.calc.inf, k=ni===130?4:0, d=(ni+k-na)/(A+1); box('Cambio de Na por 1 litro (Adrogué-Madias)',(d>0?'+':'')+f(d)+' mEq/l','(Na infusión + K infusión − Na sérico) / (ACT + 1)'); }
+  }
+  if(T==='rn'){ const e=n('edad'), p=n('peso'), cr=n('cr');
+    if(e&&p&&cr&&sx){ const cg=((140-e)*p)/(72*cr)*(sx==='f'?0.85:1); box('Clearance de creatinina (Cockcroft-Gault)',f(cg,0)+' ml/min','Con peso real. En obesos y en falla renal aguda sobreestima: interpretar con cuidado'); }
+    const na=n('na'), cl=n('cl'), h=n('hco3'), alb=n('alb');
+    if(na&&cl&&h!=null){ const ag=na-(cl+h); box('Anión gap',f(ag,0)+(alb!=null?` · corregido por albúmina ${f(ag+2.5*(4-alb),0)}`:''),'Na − (Cl + HCO₃) · normal ~8–12 · corrección +2,5 por cada 1 g/dl de albúmina bajo 4');
+      if(ag>12&&h<24) box('Delta-delta',f((ag-12)/(24-h)),'< 1: acidosis hiperclorémica asociada · 1–2: anión gap puro · > 2: alcalosis metabólica asociada'); }
+    if(h!=null&&n('pco2')!=null&&h<22){ const w=1.5*h+8; box('PaCO₂ esperada (Winter)',f(w-2,0)+' a '+f(w+2,0)+' mmHg','1,5 × HCO₃ + 8 ± 2 · fuera de rango = trastorno respiratorio asociado'); }
+    if(n('ca')!=null&&alb!=null) box('Calcio corregido por albúmina',f(n('ca')+0.8*(4-alb))+' mg/dl','Ca + 0,8 × (4 − albúmina) · si se puede, mejor medir calcio iónico');
+    if(na&&n('glu')!=null&&n('bun')!=null) box('Osmolalidad calculada',f(2*na+n('glu')/18+n('bun')/2.8,0)+' mOsm/kg','2 × Na + glicemia / 18 + BUN / 2,8');
+  }
+  R.innerHTML=out.join('')||'<p class="hint">Completa los datos y aparecen los resultados.</p>';
+}
+
+// ---------- 🎓 primeros pasos (para los que llegan) ----------
+function ppPasos(){ const lg=k=>{ try{ return !!localStorage.getItem(k); }catch(e){ return false; } };
+  return [
+    {k:'pin', t:'Crear tu PIN', d:'Con tu PIN te anotas, pides reemplazos y ves lo tuyo', ok:!!tokGet(), go:()=>{ closeModal(); conPin(()=>gsj('getMemo',S.me)).then(()=>ppModal()).catch(()=>{}); }},
+    {k:'inst', t:'Instalar la app en el celular', d:'Desde el navegador: "Agregar a pantalla de inicio"', ok:typeof pushInstalada==='function'&&pushInstalada(), go:null},
+    {k:'av', t:'Activar los avisos', d:'Turnos por cubrir, urgentes y cambios aprobados', ok:permAvisos()==='granted', go:()=>{ S.tab='rec'; closeModal(); render(); }},
+    {k:'cal', t:'Tus turnos en el calendario del celular', d:'Mis turnos → Calendario del celular', ok:lg('upc-pp-cal'), go:()=>{ try{ localStorage.setItem('upc-pp-cal','1'); }catch(e){} S.tab='mine'; closeModal(); render(); }},
+    {k:'man', t:'Leer el Manual del residente', d:'Cómo funciona la UPC en el turno', ok:lg('upc-pp-man'), go:()=>{ try{ localStorage.setItem('upc-pp-man','1'); }catch(e){} closeModal(); window.UPC_PWA?abrirManual():open(RECURSOS.manual); }},
+    {k:'acc', t:'Ver claves y accesos', d:'Mails, plataformas y códigos de las puertas', ok:lg('upc-pp-acc'), go:()=>{ try{ localStorage.setItem('upc-pp-acc','1'); }catch(e){} accesosModal(); }},
+    {k:'ic', t:'Conocer el Rol de llamado', d:'A quién llamar de cada especialidad', ok:lg('upc-pp-ic'), go:()=>{ try{ localStorage.setItem('upc-pp-ic','1'); }catch(e){} icModal(); }},
+    {k:'tut', t:'Cómo usar la app', d:'Colores del calendario, anotarse, reemplazos', ok:lg('upc-pp-tut'), go:()=>{ try{ localStorage.setItem('upc-pp-tut','1'); }catch(e){} tutorial(0); }}
+  ]; }
+function ppModal(){
+  v431Css(); const P=ppPasos(), n=P.filter(p=>p.ok).length, pil=(INIT.pil||[]);
+  const quien=[['Jefe de la UPC','Puebla'],['Jefe técnico','Galmés']].map(([r,x])=>`<div class="ppst"><span class="ok">👔</span><span class="tx"><b>${esc(nom(x))}</b><small>${r}</small></span></div>`).join('')
+    + (pil.length?`<div class="ppst"><span class="ok">🏛️</span><span class="tx"><b>Continuidad</b><small>${pil.map(x=>esc(nom(x))).join(' · ')}</small></span></div>`:'')
+    + `<div class="ppst"><span class="ok">🗂️</span><span class="tx"><b>Eglis</b><small>Secretaria de la UPC: calendario y registro de turnos</small></span></div>`;
+  openModal(`<h3>🎓 Primeros pasos</h3><div class="sub">${n} de ${P.length} listos. Toca cada uno para hacerlo.</div>
+    ${P.map((p,i)=>`<button class="ppst" data-pp="${i}" style="width:100%;text-align:left;background:none;border-left:0;border-right:0;border-top:0;font:inherit;color:inherit;cursor:pointer"><span class="ok">${p.ok?'✅':'⬜'}</span><span class="tx"><b>${p.t}</b><small>${p.d}</small></span>${si('right')}</button>`).join('')}
+    <h4 style="margin:16px 0 0">👥 Quién es quién</h4>${quien}
+    <div class="mrow">${n<P.length?'<button class="btn" id="ppNo">No mostrar más en Inicio</button>':''}<button class="btn pri" id="mX">Cerrar</button></div>`, true);
+  $('#modal').querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{ const p=P[+b.dataset.pp]; if(p.go) p.go(); else toast(p.d); });
+  $('#mX').onclick=()=>{ closeModal(); if(S.tab==='ini') render(); }; const x=$('#ppNo'); if(x) x.onclick=()=>{ try{ localStorage.setItem('upc-pp-cerrado','1'); }catch(e){} closeModal(); render(); };
+}
+// tarjeta en Inicio solo para los que recién llegan (les falta el PIN, instalar o los avisos) y no la cerraron
+function ppCardHtml(){ if(!S.me) return ''; try{ if(localStorage.getItem('upc-pp-cerrado')) return ''; }catch(e){}
+  const P=ppPasos(), base=P.slice(0,3).filter(p=>p.ok).length; if(base>=3) return '';
+  return `<button class="card cta" id="iPP"><span class="em" style="background:color-mix(in srgb,#7b2ff7 15%,transparent);color:#7b2ff7">${P.filter(p=>p.ok).length}/${P.length}</span><span><b>🎓 Primeros pasos</b><small>PIN, avisos, manual y quién es quién</small></span><span class="ch">${si('right')}</span></button>`; }
+
+// ---------- 🟢 quiénes estarían libres (para preguntar primero; no excluye a nadie) ----------
+function libresDe(i, a, z, ignorarKey, sinNombres, u){
+  const A=dayNum(i)*24+a, Z=dayNum(i)*24+z, S0=allSegs(), out={g:[],y:[],r:[],o:[]};
+  const grp=x=>x==='uci'?'uci':'uti', hace={}; if(u) S0.forEach(s=>{ if(grp(s.u)===grp(u)) hace[s.n]=1; });   // los que no hicieron esa unidad en los meses cargados van aparte
+  const L=((ADMIN&&ADMIN.medicos)||INIT.medicos||[]).filter(m=>m.on!==false).map(m=>m.n).filter(n=>!(sinNombres||[]).includes(n));
+  L.forEach(n=>{ const M=S0.filter(s=>s.n===n && s.key!==ignorarKey);
+    if(M.some(s=>s.A<Z && A<s.Z)) out.r.push(n); else if(u && !hace[n]) out.o.push(n); else if(M.some(s=>s.A<Z+12 && A-12<s.Z)) out.y.push(n); else out.g.push(n); });
+  const ord=x=>x.sort((p,q)=>apeNom(p).localeCompare(apeNom(q),'es')); ord(out.g); ord(out.y); ord(out.r); ord(out.o); return out; }
+function libresHtml(o, clic){ const ch=(n,c)=>clic?`<button class="${c}" data-lib="${esc(n)}">${esc(nom(n))}</button>`:`<span class="${c}">${esc(nom(n))}</span>`;
+  return `${o.g.length?`<div class="hint" style="margin:6px 0 0">🟢 <b>Libres ese día</b> · preguntá primero</div><div class="lib">${o.g.map(n=>ch(n,'g')).join('')}</div>`:''}
+    ${o.y.length?`<div class="hint" style="margin:0">🟡 <b>Con un turno pegado</b> (quedarían más horas seguidas) · también se puede preguntar</div><div class="lib">${o.y.map(n=>ch(n,'y')).join('')}</div>`:''}
+    ${o.r.length?`<details class="cuodet"><summary>⚪ Con turno a esa hora (${o.r.length}) · a veces cambian o triangulan</summary><div class="lib">${o.r.map(n=>ch(n,'')).join('')}</div></details>`:''}
+    ${o.o.length?`<details class="cuodet"><summary>➕ No hicieron esta unidad estos meses (${o.o.length})</summary><div class="lib">${o.o.map(n=>ch(n,'')).join('')}</div></details>`:''}`; }
 
 // ================= 🎁 UPC Wrapped (v4.28, 21 dic 2026) =================
 // Resumen del año estilo historias. Todo se calcula en el celular con el calendario publicado del año (incluye lo ya
