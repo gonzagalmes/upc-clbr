@@ -1352,7 +1352,7 @@ main#view{position:relative; z-index:1}
 
 <script>
 window.__appStarted=true;
-const APP_V='4.28.1';
+const APP_V='4.29.0';
 
 // ================= memoria en la planilla (v4.6) =================
 // En el iPhone, Safari borra la memoria del navegador de la app al cerrarse (la app vive dentro de un marco de Google).
@@ -1404,7 +1404,26 @@ function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 const GS_PEND=new Map(); let GS_ID=0;
 const TIEMPOS={}, T0=Date.now(), BOOTT={};
 function tiemposRes(){ const o={b:BOOTT, c:(navigator.connection&&navigator.connection.effectiveType)||''}; Object.entries(TIEMPOS).forEach(([k,L])=>{ o[k]=[Math.round(L.reduce((a,b)=>a+b,0)/L.length), Math.max(...L), L.length]; }); return o; }
-function gs(fn,...args){ return new Promise((res,rej)=>{ const id=++GS_ID; GS_PEND.set(id,{fn,t:Date.now()});
+// ⚡ v4.29: lo público (init, meses publicados, pendientes) se lee de Firestore, un espejo que mantiene Apps Script.
+// Solo en UPC CLBR. Si Firestore falla, no tiene el dato o el espejo no dio señales hace más de 75 min → Apps Script como siempre.
+const FS_URL='https://firestore.googleapis.com/v1/projects/upc-clbr/databases/(default)/documents/', FS_MAX=75*60e3;
+let FS_MAL=false, FS_OK=0;
+function fsPuede(){ try{ return !!window.UPC_PWA && !FS_MAL && !/[?&]fs=0/.test(location.search); }catch(e){ return false; } }
+async function fsLeer(path){ const t0=Date.now(), ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),5000);
+  try{ const r=await fetch(FS_URL+path,{cache:'no-store',signal:ctl.signal});
+    if(!r.ok){ if(path==='pub/init' || r.status===403) FS_MAL=true; throw new Error('firestore '+r.status); }
+    const f=((await r.json()).fields)||{}, k='fs:'+path.split('/')[0], L=(TIEMPOS[k]=TIEMPOS[k]||[]); L.push(Date.now()-t0); if(L.length>20) L.shift();
+    return {j:f.j&&f.j.stringValue, ok:+((f.ok||{}).integerValue||0)}; }
+  catch(e){ if(e&&e.name==='AbortError') FS_MAL=true; throw e; } finally{ clearTimeout(to); } }
+async function fsTry(fn,args){
+  try{
+    if(fn==='getInit'||fn==='getPendientes'){ const d=await fsLeer('pub/init'); if(!d.j || Date.now()-d.ok>FS_MAX) return null; FS_OK=Date.now();
+      return fn==='getInit' ? d.j : JSON.stringify(JSON.parse(d.j).pend||[]); }
+    if(fn==='getMonth' && !args[1] && FS_OK && Date.now()-FS_OK<FS_MAX){ const d=await fsLeer('mes/'+args[0]); return d.j||null; }
+  }catch(e){}
+  return null; }
+function gs(fn,...args){ if((fn==='getInit'||fn==='getPendientes'||(fn==='getMonth'&&!args[1])) && fsPuede()) return fsTry(fn,args).then(v=>v!=null?v:gsAS(fn,...args)); return gsAS(fn,...args); }
+function gsAS(fn,...args){ return new Promise((res,rej)=>{ const id=++GS_ID; GS_PEND.set(id,{fn,t:Date.now()});
   const fin=f=>v=>{ if(!GS_PEND.has(id)) return; const t=GS_PEND.get(id); GS_PEND.delete(id); clearTimeout(to); try{ const L=(TIEMPOS[fn]=TIEMPOS[fn]||[]); L.push(Date.now()-t.t); if(L.length>20) L.shift(); }catch(e){} f(v); };
   const to=setTimeout(fin(rej).bind(null,new Error(`el servidor no respondió a "${fn}" en 60 s`)),60000);
   google.script.run.withSuccessHandler(fin(res)).withFailureHandler(fin(e=>{ if(/^(Error: )?PIN:/.test(String((e&&e.message)||e)) && window.UPC_PWA && !PIN_FONDO.includes(fn)) pinPedir().then(()=>gs(fn,...args).then(res,rej), rej); else rej(e); }))[fn](...args); }); }
@@ -3243,9 +3262,8 @@ function rotacionModal(){
     return `<tr><td>${fmtD(sat)}</td><td>${txt(A)}</td><td>${txt(B)}</td></tr>`; };
   openModal(`<h3>Rotación de fines de semana</h3><div class="sub">Así se arman los fines de semana al crear un mes nuevo. El que hace domingo hace el sábado siguiente.</div>
     ${UL.map(u=>`<h4 style="margin:6px 0 0; font-family:var(--f-disp); color:var(--${u})">${UNITS[u]}</h4><div style="overflow-x:auto"><table class="logt"><tr><td>Finde</td><td><b>Sábado</b></td><td><b>Domingo</b></td></tr>${[0,1,2,3,4,5].map(j=>fila(u,addDays(sat0,7*j))).join('')}</table></div>`).join('')}
-    <p class="hint" style="margin:0">Si cambia la rotación, avísale a Chat y se actualiza.</p>
-    <div class="mrow"><button class="btn" id="mX">Cerrar</button></div>`, true);
-  $('#mX').onclick=closeModal;
+    <div class="mrow"><button class="btn" id="mX">Cerrar</button>${ADMIN.role==='jefe'?'<button class="btn pri" id="rotEd">✏️ Editar</button>':''}</div>`, true);
+  $('#mX').onclick=closeModal; const re=$('#rotEd'); if(re) re.onclick=()=>esqAbrir('finde');
 }
 
 // ---------- fin de semana UCI en 2 bloques ----------
@@ -4738,7 +4756,7 @@ const TICON={
   rep:'<circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M2 20c0-3 2.2-5 5-5s5 2 5 5M12 20c0-3 2.2-5 5-5s5 2 5 5"/>',
   disp:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M9 15l2 2 4-4"/>'
 };
-const TEMO={td:'👥',varios:'📦',vac:'🏖️',com:'📣',buz:'💬',asado:'🔥',uso:'👀',ic:'📞',hrs:'📊',cum:'🎂',sem:'🔁',mes:'📅',finde:'🔔',cuo:'💰',eq:'⚖️',fest:'⭐',nav:'🎄',rot:'🔄',log:'📜',auto:'💾',rep:'✋',disp:'🗓️',prem:'🏆'};
+const TEMO={esq:'🗓️',fs:'⚡',td:'👥',varios:'📦',vac:'🏖️',com:'📣',buz:'💬',asado:'🔥',uso:'👀',ic:'📞',hrs:'📊',cum:'🎂',sem:'🔁',mes:'📅',finde:'🔔',cuo:'💰',eq:'⚖️',fest:'⭐',nav:'🎄',rot:'🔄',log:'📜',auto:'💾',rep:'✋',disp:'🗓️',prem:'🏆'};
 function toolTiles(k,W,drafts){
   const jefe=ADMIN.role==='jefe', G=[[],[]];
   const t=(g,id,tit,sub,cls,bang)=>G[g].push(`<button class="tool" data-tool="${id}"><span class="ti" aria-hidden="true">${TEMO[id]||'🔧'}</span><span class="tt"><b>${tit}${bang?BANG:''}</b><span class="${cls||''}">${sub}</span></span></button>`);
@@ -4759,6 +4777,8 @@ function toolTiles(k,W,drafts){
   if(jefe) t(1,'fest','Festivos','Marcar o agregar');
   if(jefe && ADMIN.nav) t(1,'nav','Noches 24 y 31','Rotación de diciembre');
   if(jefe && ADMIN.rot) t(1,'rot','Rotación de finde','Próximos 6 fines de semana');
+  if(jefe && ADMIN.esquema) t(1,'esq','Horario habitual','Fijos de lunes a viernes y rotación de finde');
+  if(jefe && window.UPC_PWA) t(1,'fs','Base rápida','Estado de Firestore');
   if(jefe){ const px=proxCumple(); t(1,'cum','Cumpleaños', px?`Próximo: ${esc(nom(px.n))} · ${px.i===todayIso()?'¡hoy! 🎉':px.i===addDays(todayIso(),1)?'mañana':fmtD(px.i)}`:'Calendario del año'); }
   if(jefe){ const M=(S.rolic||{})[INIT.ymNow]||{}, nd=Object.keys(M.d||{}).length; t(1,'ic','Rol de llamado', S.rolic?`${MESES[+INIT.ymNow.slice(5)-1]}: PDF ${M.pdf?'✓':'falta'} · lista ${nd?'✓':'falta'}`:'PDF de interconsultores del mes'); }
   if(jefe) t(1,'hrs','Horas del mes','Planilla Excel por médico');
@@ -4777,7 +4797,7 @@ function toolTiles(k,W,drafts){
     t(0,'disp','Disponibilidad', nN?`${nN} ${nN>1?'cambios nuevos':'cambio nuevo'} · ${txt}`:txt, nN?'warn':'', BG.disp); }
   // v5: grupos que se despliegan (Mes y turnos · Comunicación · Médicos · Plata y eventos)
   const all=[...G[0],...G[1]], id=x=>(x.match(/data-tool="(\w+)"/)||[])[1];
-  const GR=[['mes','Mes y turnos','cal','var(--acc)',['mes','td','rep','varios','disp','eq','fest','nav','rot','hrs','log']],['com','Comunicación','chat','#A855F7',['com','buz','finde','sem','auto']],['med','Médicos','users','#12A594',['pins','uso','vac','cum','ic']],['plata','Plata y eventos','coin','#16A34A',['cuo','asado','prem']]];
+  const GR=[['mes','Mes y turnos','cal','var(--acc)',['mes','td','rep','varios','disp','eq','fest','nav','rot','esq','hrs','log']],['com','Comunicación','chat','#A855F7',['com','buz','finde','sem','auto','fs']],['med','Médicos','users','#12A594',['pins','uso','vac','cum','ic']],['plata','Plata y eventos','coin','#16A34A',['cuo','asado','prem']]];
   const usados=new Set(GR.flatMap(g=>g[4])); const resto=all.filter(x=>!usados.has(id(x))); if(resto.length) GR[0][4].push(...resto.map(id));
   if(!S.tgOpen) S.tgOpen={}; // todo cerrado al entrar; el ! del encabezado avisa si hay algo para revisar
   return GR.map(([gk,tit,ic,c,ids])=>{ const L=ids.map(t=>all.find(x=>id(x)===t)).filter(Boolean); if(!L.length) return ''; const op=!!S.tgOpen[gk], bang=L.some(x=>x.includes('class="bang"'));
@@ -4800,6 +4820,8 @@ function abrirTool(id){
   if(id==='fest') return festModal();
   if(id==='f2') return findeDosBloques();
   if(id==='rot') return rotacionModal();
+  if(id==='esq') return esqAbrir();
+  if(id==='fs') return fsModal();
   if(id==='cuo') return cuotasModal();
   if(id==='rep'){ anotVistos(); setTimeout(()=>{ document.querySelectorAll('[data-tool="rep"] .bang, .card:has([data-grp]) h3 .bang').forEach(x=>x.remove()); const ac=$('#admCnt'), av=avisosJefe(); if(ac){ ac.hidden=!(av&&av.tot); if(av) ac.title=av.txt; } },0); return repartoModal(); }
   if(id==='nav') return nochesModal();
@@ -6118,6 +6140,141 @@ function cambioChoqueCorto(t){ const [A,Z]=tdRango(t); return /^sup/.test(t.id)?
 function cambioChoqueLineas(t){
   const runs=[]; [...t.segs].sort((x,y)=>x.A-y.A).forEach(s=>{ const r=runs.find(r=>r.i===s.i && r.u===s.u && r.s===s.s && Math.abs(r.Z-s.A)<.01); if(r) r.Z=s.Z; else runs.push({i:s.i,u:s.u,s:s.s,a:s.a,A:s.A,Z:s.Z,chg:s.chg}); });
   return runs.map(r=>{ r.horas=r.Z-r.A; r.fin=(r.a+r.horas)%24; return `<li>${esc(runTxt(r))}${r.chg?' <b>← este</b>':''}</li>`; }).join('');
+}
+
+// ================= 🗓️ Horario habitual (v4.29): fijos de lunes a viernes + rotación de finde, editables =================
+// Lo guardado vale para los meses que se creen desde ahora. Lo ya creado se cambia solo si el jefe lo elige, bloque por bloque.
+const ESQ_D=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+function esqCss(){ if($('#esqCss')) return; const st=document.createElement('style'); st.id='esqCss'; st.textContent=`
+.esqd{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;background:var(--surface)}
+.esqd h4{margin:0 0 6px;font-size:15px;display:flex;gap:8px;align-items:baseline}.esqd h4 small{color:var(--dim);font-weight:500}
+.esqb{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;margin:4px 0;font:inherit;color:inherit;cursor:pointer}
+.esqb.mod{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.esqb .s{font-weight:800;width:16px;color:var(--dim)}.esqb .h{font-variant-numeric:tabular-nums;width:64px;flex:none;color:var(--dim)}
+.esqb .m{flex:1;font-weight:700}.esqb .m.lib{color:var(--rojo,#d33);font-weight:600}
+.esqb i{font-style:normal;font-size:11px;border-radius:6px;padding:1px 6px;background:color-mix(in srgb,var(--dim) 18%,transparent);color:var(--dim)}
+.esqadd{border:1px dashed var(--line);background:none;border-radius:10px;padding:6px 10px;color:var(--dim);font:inherit;cursor:pointer;margin-top:2px}
+.esqf label{display:block;font-size:13px;color:var(--dim);margin:10px 0 4px}.esqf .row{gap:6px;flex-wrap:nowrap}
+.esqc{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.esqc input{margin-top:3px}
+.esqbar{position:sticky;bottom:0;background:var(--surface);box-shadow:0 8px 0 8px var(--surface);z-index:2;padding:10px 0 2px;border-top:1px solid var(--line);margin-top:10px}`; document.head.appendChild(st); }
+function esqMeds(){ return (ADMIN.medicos||[]).filter(m=>m.on!==false).map(m=>m.n).sort((a,b)=>apeNom(a).localeCompare(apeNom(b),'es')); }
+function esqAbrir(v){ esqCss(); S.esq={u:(S.esq&&S.esq.u)||S.unit||'uci', v:v||'sem', E:JSON.parse(JSON.stringify(ADMIN.esquema||{})), R:JSON.parse(JSON.stringify(ADMIN.rot||{}))}; esqPintar(); }
+function esqLista(E,R,u,path){ const p=path.split('|'); return p[0]==='E' ? ((E[u]=E[u]||{})[p[1]]=(E[u][p[1]]||[])) : R[u].ciclo[+p[1]][p[2]]; }
+function esqPlant(E,R,u,i){ const w=dow(i); if(R&&R[u]&&(w===6||w===0)){ const sat=w===6?i:addDays(i,-1), n=R[u].ciclo.length, k=Math.round((dayNum(sat)-dayNum(R.ref))/7), W=R[u].ciclo[(((k+R[u].k0)%n)+n)%n]; return w===6?W.sat:W.sun; } return ((E[u]||{})[String(w)])||[]; }
+function esqNoms(b){ return (b.m||[]).map(q=>q.n+(q.h?` (${hshort(q.h)})`:'')).join(' / '); }
+function esqCambios(){ const D=[]; UL.forEach(u=>{ for(let d=0;d<7;d++) if(JSON.stringify(((ADMIN.esquema[u]||{})[d])||[])!==JSON.stringify(((S.esq.E[u]||{})[d])||[])) D.push(`${UNITS[u]} · ${ESQ_D[d]}`);
+  const R0=(ADMIN.rot||{})[u], R1=S.esq.R[u]; if(R0&&R1) R1.ciclo.forEach((w,j)=>{ if(JSON.stringify(w)!==JSON.stringify(R0.ciclo[j])) D.push(`${UNITS[u]} · finde ${j+1}`); }); }); return D; }
+function esqBloq(u,path,b,x,b0){ const mod=!b0||JSON.stringify(b)!==JSON.stringify(b0), n=esqNoms(b);
+  return `<button class="esqb${mod?' mod':''}" data-eb="${path}|${x}">${u==='uci'?`<span class="s">${esc(b.s||'')}</span>`:''}<span class="h">${esc(hshort(b.h))}</span><span class="m${n?'':' lib'}">${n?esc(n):'libre (sale por cubrir)'}</span>${b.e==='cont'?'<i>continuidad</i>':''}${b.r?'<i>refuerzo</i>':''}</button>`; }
+function esqDiaHtml(u,path,tit,sub){ const L=esqLista(S.esq.E,S.esq.R,u,path), L0=(()=>{ try{ return esqLista(JSON.parse(JSON.stringify(ADMIN.esquema)),JSON.parse(JSON.stringify(ADMIN.rot)),u,path); }catch(e){ return []; } })();
+  return `<div class="esqd"><h4>${tit}${sub?` <small>${sub}</small>`:''}</h4>${L.map((b,x)=>esqBloq(u,path,b,x,L0[x])).join('')||'<div class="sm-dim">Sin bloques</div>'}<button class="esqadd" data-ea="${path}">＋ Bloque</button></div>`; }
+function esqPintar(){
+  const E=S.esq, u=E.u, R=E.R[u], ch=esqCambios(), t=todayIso(), sat0=addDays(t,(6-dow(t)+7)%7);
+  let cuerpo='';
+  if(E.v==='sem') cuerpo=[1,2,3,4,5].map(d=>esqDiaHtml(u,'E|'+d,ESQ_D[d])).join('') + (R?'':[6,0].map(d=>esqDiaHtml(u,'E|'+d,ESQ_D[d])).join(''));
+  else if(R){ const n=R.ciclo.length, prox=j=>{ for(let w=0;w<n;w++){ const sat=addDays(sat0,7*w), k=Math.round((dayNum(sat)-dayNum(E.R.ref))/7); if((((k+R.k0)%n)+n)%n===j) return sat; } return null; };
+    cuerpo=R.ciclo.map((w,j)=>{ const s=prox(j); return `<h4 style="margin:14px 0 0">Finde ${j+1} <small class="sm-dim" style="font-weight:500">· el próximo es el sáb ${s?fmtD(s).split(' ')[1]:'—'}</small></h4>${esqDiaHtml(u,`R|${j}|sat`,'Sábado')}${esqDiaHtml(u,`R|${j}|sun`,'Domingo')}`; }).join(''); }
+  openModal(`<h3>🗓️ Horario habitual</h3><div class="sub">Lo que guardes vale para los meses que crees desde ahora. Al guardar te muestro qué cambiaría en los meses ya creados y eliges si aplicarlo.</div>
+    <div class="row"><div class="seg">${UL.map(x=>`<button data-eu="${x}" style="--c:var(--${x})" class="${x===u?'on':''}">${UNITS[x]}</button>`).join('')}</div></div>
+    ${R?`<div class="row"><div class="seg"><button data-ev="sem" style="--c:var(--acc)" class="${E.v==='sem'?'on':''}">Lunes a viernes</button><button data-ev="finde" style="--c:var(--acc)" class="${E.v==='finde'?'on':''}">Fines de semana (rotación de ${R.ciclo.length})</button></div></div>`:''}
+    ${cuerpo}
+    <div class="esqbar"><div class="row" style="justify-content:space-between"><span class="sm-dim">${ch.length?`✏️ ${ch.length} ${ch.length>1?'días cambiados':'día cambiado'} sin guardar`:'Sin cambios'}</span>
+      <span><button class="btn" id="esqX">${ch.length?'Descartar':'Cerrar'}</button> <button class="btn pri" id="esqG"${ch.length?'':' disabled'}>Guardar…</button></span></div></div>`, true);
+  const M=$('#modal');
+  M.querySelectorAll('[data-eu]').forEach(b=>b.onclick=()=>{ E.u=b.dataset.eu; esqPintar(); });
+  M.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>{ E.v=b.dataset.ev; esqPintar(); });
+  M.querySelectorAll('[data-eb]').forEach(b=>b.onclick=()=>{ const p=b.dataset.eb.split('|'), x=+p.pop(); esqEditar(p.join('|'),x); });
+  M.querySelectorAll('[data-ea]').forEach(b=>b.onclick=()=>esqEditar(b.dataset.ea,-1));
+  $('#esqX').onclick=()=>{ if(ch.length && !confirm('¿Descartar los cambios sin guardar?')) return; closeModal(); };
+  $('#esqG').onclick=()=>esqGuardar();
+}
+function esqEditar(path,x){
+  const u=S.esq.u, L=esqLista(S.esq.E,S.esq.R,u,path), b0=x>=0?L[x]:{h:'',m:[],e:'',r:0,p:[],...(u==='uci'?{s:'A'}:{})};
+  const M0=(b0.m&&b0.m.length?b0.m:[{n:''}]).map(q=>({...q})), meds=esqMeds(), p=path.split('|');
+  const donde=p[0]==='E'?ESQ_D[+p[1]]:`Finde ${+p[1]+1} · ${p[2]==='sat'?'Sábado':'Domingo'}`;
+  const fila=(q,j)=>`<div class="row" style="margin:4px 0"><select class="inp" data-mn="${j}" style="flex:1"><option value="">— libre (por cubrir) —</option>${meds.map(n=>`<option value="${esc(n)}"${n===q.n?' selected':''}>${esc(apeNom(n))}</option>`).join('')}</select>${M0.length>1?`<input class="inp" data-mh="${j}" placeholder="ej. 14 a 21" value="${esc(q.h||'')}" style="width:96px">`:''}</div>`;
+  const pintar=()=>{ openModal(`<h3>${x>=0?'Editar bloque':'Bloque nuevo'}</h3><div class="sub">${UNITS[u]} · ${donde}</div><div class="esqf">
+    ${u==='uci'?`<label>Sector</label><div class="seg"><button data-es="A" style="--c:var(--acc)" class="${b0.s!=='B'?'on':''}">A</button><button data-es="B" style="--c:var(--acc)" class="${b0.s==='B'?'on':''}">B</button></div>`:''}
+    <label>Horario del bloque</label><input class="inp" id="esqH" placeholder="ej. 8 a 16" value="${esc(b0.h||'')}">
+    <label>${M0.length>1?'Médicos (cada uno con su parte)':'Médico'}</label>${M0.map(fila).join('')}
+    ${M0.length<2?'<button class="esqadd" id="esqRep">＋ Repartir el bloque con otro médico</button>':'<button class="esqadd" id="esqUno">Un solo médico</button>'}
+    <label style="display:flex;gap:8px;align-items:center;color:inherit"><input type="checkbox" id="esqCont"${b0.e==='cont'?' checked':''}> Continuidad (gris en el calendario)</label>
+    ${b0.r?'<p class="hint">Es un bloque de refuerzo.</p>':''}</div>
+    <div class="mrow">${x>=0?'<button class="btn" id="esqDel" style="color:var(--rojo,#d33)">Quitar bloque</button>':''}<button class="btn" id="esqC">Volver</button><button class="btn pri" id="esqOk">Listo</button></div>`); wire(); };
+  const leer=()=>{ $('#modal').querySelectorAll('[data-mn]').forEach(s=>{ M0[+s.dataset.mn].n=s.value; }); $('#modal').querySelectorAll('[data-mh]').forEach(s=>{ M0[+s.dataset.mh].h=s.value.trim(); }); b0.h=$('#esqH').value.trim().replace(/\s+/g,' '); };
+  const wire=()=>{ const M=$('#modal');
+    M.querySelectorAll('[data-es]').forEach(b=>b.onclick=()=>{ leer(); b0.s=b.dataset.es; pintar(); });
+    const r=$('#esqRep'); if(r) r.onclick=()=>{ leer(); M0.push({n:''}); pintar(); };
+    const un=$('#esqUno'); if(un) un.onclick=()=>{ leer(); M0.splice(1); delete M0[0].h; pintar(); };
+    $('#esqC').onclick=()=>esqPintar();
+    const d=$('#esqDel'); if(d) d.onclick=()=>{ L.splice(x,1); esqPintar(); };
+    $('#esqOk').onclick=()=>{ leer(); if(!hrs(b0.h)) return toast('Escribe el horario así: 8 a 16',true);
+      const mal=M0.find(q=>q.n&&M0.length>1&&q.h&&!hrs(q.h)); if(mal) return toast('Horario de '+nom(mal.n)+' mal escrito (ej. 14 a 21)',true);
+      const m=M0.filter(q=>q.n).map(q=>{ const o={n:q.n}; if(M0.length>1&&q.h) o.h=q.h; return o; });
+      const nb={...b0, m, e:m.length?($('#esqCont').checked?'cont':''):'vacio', p:[]}; if(u==='uci') nb.s=b0.s==='B'?'B':'A'; else delete nb.s;
+      if(x>=0) L[x]=nb; else L.push(nb);
+      L.sort((a,c)=>(a.s||'').localeCompare(c.s||'') || (hrs(a.h)||[0])[0]-(hrs(c.h)||[0])[0]); esqPintar(); };
+  };
+  pintar();
+}
+// qué cambiaría en los meses ya creados (desde una fecha): solo bloques que siguen con el médico de la plantilla anterior
+async function esqCandidatos(desde){
+  const E0=ADMIN.esquema, R0=ADMIN.rot, E1=S.esq.E, R1=S.esq.R, nm=b=>(b.m||[]).map(q=>q.n).join('/'), C=[], aMano=new Set();
+  const yms=[...new Set(UL.flatMap(u=>((ADMIN.idx||{})[u]||[])))].filter(k=>k>=desde.slice(0,7)).sort();
+  for(const k of yms){ try{ await loadMonth(k); }catch(e){ continue; } const MO=MONTHS[k]||{};
+    UL.forEach(u=>{ const mo=MO[u]; if(!mo) return; Object.keys(mo.days).forEach(d=>{ const iso=isoOf(k,+d); if(iso<desde) return;
+      const A=esqPlant(E0,R0,u,iso), B=esqPlant(E1,R1,u,iso); if(JSON.stringify(A)===JSON.stringify(B)) return;
+      const usados=new Set(), w=dow(iso), etq=(R1[u]&&(w===6||w===0))?'fines de semana':ESQ_D[w];
+      A.forEach((ob,j)=>{ let nb=(B[j]&&(B[j].s||'')===(ob.s||'')&&B[j].h===ob.h)?B[j]:B.find((z,q)=>!usados.has(q)&&(z.s||'')===(ob.s||'')&&z.h===ob.h);
+        if(!nb){ aMano.add(`${UNITS[u]} · ${etq}: el bloque ${ob.s?ob.s+' ':''}${ob.h} cambió de horario o ya no está`); return; }
+        usados.add(B.indexOf(nb)); if(nm(ob)===nm(nb) && (ob.e==='cont')===(nb.e==='cont') && JSON.stringify(ob.m)===JSON.stringify(nb.m)) return;
+        const L=mo.days[d], x=L.findIndex(b=>(b.s||'')===(ob.s||'')&&b.h===ob.h&&nm(b)===nm(ob)&&!['amarillo','celeste','verde'].includes(b.e)); if(x<0) return;
+        C.push({ym:k,u,d:+d,x,h:ob.h,s:ob.s||'',de:(ob.m||[]).map(q=>q.n),m:nb.m||[],e:nb.e==='cont'?'cont':'',iso,txt:`${fmtD(iso)} · ${UNITS[u]}${ob.s?' '+ob.s:''} ${hshort(ob.h)}: ${nm(ob)||'libre'} → ${nm(nb)||'por cubrir'}`}); });
+      B.forEach((nb,q)=>{ if(!usados.has(q)) aMano.add(`${UNITS[u]} · ${etq}: bloque nuevo ${nb.s?nb.s+' ':''}${nb.h}`); }); }); }); }
+  return {C:C.sort((a,b)=>a.iso<b.iso?-1:1), aMano:[...aMano]};
+}
+async function esqGuardar(){
+  const ch=esqCambios(), man=addDays(todayIso(),1);
+  openModal(`<h3>Guardar horario habitual</h3><div class="sub">Cambiaste: ${esc(ch.join(' · '))}</div><div class="loading">Revisando los meses ya creados…</div>`);
+  let R; try{ R=await esqCandidatos(man); }catch(e){ R={C:[],aMano:[]}; }
+  const pintar=()=>{ openModal(`<h3>Guardar horario habitual</h3><div class="sub">Cambiaste: ${esc(ch.join(' · '))}. Los <b>meses nuevos</b> ya salen así.</div>
+    ${R.C.length?`<p style="margin:10px 0 4px"><b>¿Lo aplico también en los meses ya creados?</b> Desde mañana, solo donde sigue el médico de antes (no toco cambios ni reemplazos):</p>
+      <div class="row" style="gap:10px"><button class="btn sm" id="esqTodos">Marcar todos</button><button class="btn sm" id="esqNing">Ninguno</button></div>
+      <div style="max-height:46vh;overflow:auto">${R.C.map((c,i)=>`<label class="esqc"><input type="checkbox" data-ec="${i}" checked><span>${esc(c.txt)}</span></label>`).join('')}</div>`
+      :'<p class="hint">En los meses ya creados no hay bloques para cambiar.</p>'}
+    ${R.aMano.length?`<p class="hint" style="margin-top:10px">⚠️ Esto no lo cambio solo en los meses ya creados (revisalo a mano si hace falta):<br>${R.aMano.map(esc).join('<br>')}</p>`:''}
+    <div class="mrow"><button class="btn" id="esqV">Volver</button><button class="btn pri" id="esqOk">${R.C.length?'Guardar y aplicar':'Guardar'}</button></div>`, true);
+    const M=$('#modal'), chk=v=>M.querySelectorAll('[data-ec]').forEach(c=>c.checked=v);
+    const t=$('#esqTodos'); if(t) t.onclick=()=>chk(true); const n=$('#esqNing'); if(n) n.onclick=()=>chk(false);
+    $('#esqV').onclick=()=>esqPintar();
+    $('#esqOk').onclick=async()=>{ const b=$('#esqOk'); b.disabled=true; b.textContent='Guardando…';
+      const sel=[...M.querySelectorAll('[data-ec]')].filter(c=>c.checked).map(c=>R.C[+c.dataset.ec]);
+      try{ const r=await gsj('adminEsquemaGuardar',PIN,S.esq.E,S.esq.R); ADMIN.esquema=r.esquema; ADMIN.rot=r.rot;
+        let ap=null; if(sel.length){ ap=await gsj('adminEsquemaAplicar',PIN,sel.map(({txt,iso,...c})=>c)); Object.entries(ap.months||{}).forEach(([k,v])=>Object.assign(MONTHS[k]||(MONTHS[k]={}),v)); }
+        openModal(`<h3>Listo ✓</h3><div class="sub">Horario habitual guardado.${ap?` Cambié ${ap.hechos} ${ap.hechos===1?'bloque':'bloques'} en los meses ya creados.`:''}</div>
+          ${ap&&ap.saltados.length?`<p class="hint">No toqué estos porque cambiaron mientras tanto: ${ap.saltados.map(esc).join(' · ')}</p>`:''}
+          <p class="hint">Queda anotado en el Registro de cambios.</p><div class="mrow"><button class="btn pri" id="mX">Cerrar</button></div>`);
+        $('#mX').onclick=()=>{ closeModal(); render(); };
+      }catch(e){ toast('No se guardó: '+errMsg(e),true); b.disabled=false; b.textContent='Reintentar'; } };
+  };
+  pintar();
+}
+
+// ================= ⚡ Base rápida (Firestore, v4.29): estado del espejo =================
+async function fsModal(subir){
+  openModal(`<h3>⚡ Base rápida</h3><div class="loading">${subir?'Subiendo todo…':'Consultando…'}</div>`);
+  let r; try{ r=await gsj('adminFirestore',PIN,!!subir); }catch(e){ openModal(`<h3>⚡ Base rápida</h3><p>No se pudo consultar: ${esc(errMsg(e))}</p><div class="mrow"><button class="btn" id="mX">Cerrar</button></div>`); $('#mX').onclick=closeModal; return; }
+  const hace=t=>{ if(!t) return '—'; const m=Math.round((Date.now()-t)/60e3); return m<1?'recién':m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} días`; };
+  const T=TIEMPOS['fs:pub']||[], tl=T.length?Math.round(T.reduce((a,b)=>a+b,0)/T.length):null;
+  openModal(`<h3>⚡ Base rápida (Firestore)</h3><div class="sub">La app lee de acá el calendario publicado y los pendientes, mucho más rápido que de la planilla. La planilla sigue siendo la original: si esto falla, la app vuelve sola a leer de la planilla.</div>
+    <div class="esqd">${r.on?'🟢 Encendida':'⚪ Apagada (Config → firestore = no)'}<br>
+      Última subida: <b>${hace(r.ult&&r.ult.t)}</b>${r.ult&&r.ult.n?` · ${r.ult.n} documentos`:''}<br>
+      ${r.full?'Carga completa: ✓':'Carga completa: <b>pendiente</b> (se hace sola en los próximos 5 min, o toca “Subir todo ahora”)'}<br>
+      ${r.err?`<span style="color:var(--rojo,#d33)">⚠️ Último error (${hace(r.err.t)}): ${esc(r.err.e)}</span><br>`:''}
+      ${r.subidos!=null?`✓ Subidos ${r.subidos} documentos<br>`:''}
+      Este celular: ${window.UPC_PWA?(FS_MAL?'lee de la planilla (no pudo leer la base rápida)':FS_OK?`lee de la base rápida${tl?` · ${tl} ms por lectura`:''}`:'todavía no la usó en esta sesión'):'la app de Google siempre lee de la planilla'}</div>
+    <div class="mrow"><button class="btn" id="mX">Cerrar</button><button class="btn pri" id="fsUp">Subir todo ahora</button></div>`);
+  $('#mX').onclick=closeModal; $('#fsUp').onclick=()=>fsModal(true);
 }
 
 // ================= 🎁 UPC Wrapped (v4.28, 21 dic 2026) =================
