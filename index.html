@@ -6344,7 +6344,7 @@ async function cuposModal(){
   let C; try{ C=await gsj('getCupos',S.me,PIN||''); }catch(e){ openModal(`<h3>🛏️ Pedidos de cupo UPC</h3><p>${esc(errMsg(e))}</p><div class="mrow"><button class="btn" id="mX">Cerrar</button></div>`); $('#mX').onclick=closeModal; return; }
   const L=(C.L||[]).filter(x=>!/ped/i.test(x.u||'')).sort((a,b)=>(a.f+(a.h||'')).localeCompare(b.f+(b.h||''))), dias=[...new Set(L.map(x=>x.f))];
   const card=x=>{ const uti=/^uti/.test(x.u||''); return `<div class="cpc ${uti?'uti':'uci'}${x.susp?' susp':''}">${x.susp?'<span class="tg">⛔ CIRUGÍA SUSPENDIDA</span>':x.prog?'<span class="tg">Cupo programado</span>':''}<span class="ct">${uti?(x.u==='utia'?'UTI A':x.u==='utib'?'UTI B':'UTI'):'UCI'}${x.h?' · '+esc(x.h):''} · ${esc(x.cir||'')}</span>${x.dr?`<small>${esc(x.dr)}</small>`:''}<small>${esc(x.pac||'Paciente por confirmar')}</small>${x.nota?`<small>${esc(x.nota)}</small>`:''}</div>`; };
-  openModal(`<h3>🛏️ Pedidos de cupo UPC</h3><div class="sub">Cirugías y cupos programados que piden cama en la UPC.${C.act?' Actualizado '+esc(C.act)+'.':''} Las camas libres no están acá: eso cambia todo el día.</div>
+  openModal(`<h3>🛏️ Pedidos de cupo UPC</h3><div class="sub">Cirugías y cupos programados que piden cama en la UPC.${C.act?' Actualizado '+esc(C.act)+'.':''}</div>
     ${dias.length?dias.map(f=>`<div class="cpd">${esc(fmtD(f))}${f===todayIso()?' <small>· hoy</small>':''}</div>${L.filter(x=>x.f===f).map(card).join('')}`).join(''):'<div class="card empty">Todavía no hay pedidos de cupo cargados para estos días.</div>'}
     <p class="hint">🔒 Puede tener datos de pacientes: no lo compartas fuera de la UPC.</p><div class="mrow"><button class="btn pri" id="mX">Cerrar</button></div>`, true);
   $('#mX').onclick=closeModal;
