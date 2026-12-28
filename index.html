@@ -1376,7 +1376,7 @@ main#view{position:relative; z-index:1}
 
 <script>
 window.__appStarted=true;
-const APP_V='4.31.3', SRV_MIN='4.31.0';   // v4.31: el Index ya no va en Apps Script; solo se avisa si el Code.gs es más viejo de lo que la app necesita
+const APP_V='4.31.4', SRV_MIN='4.31.0';   // v4.31: el Index ya no va en Apps Script; solo se avisa si el Code.gs es más viejo de lo que la app necesita
 function verCmp(a,b){ const p=String(a).split('.').map(Number), q=String(b).split('.').map(Number); for(let i=0;i<3;i++){ const d=(p[i]||0)-(q[i]||0); if(d) return d; } return 0; }
 
 // ================= memoria en la planilla (v4.6) =================
@@ -6349,9 +6349,22 @@ async function fsModal(subir){
 // ================= v4.31: 🛏️ cupos · 🫁 calculadoras · 🎓 primeros pasos · 🟢 libres para preguntar · 📊 uso de herramientas =================
 function v431Css(){ if($('#v431Css')) return; const st=document.createElement('style'); st.id='v431Css'; st.textContent=`
 .cpd{margin:10px 0 4px;font-weight:800;font-size:15px}.cpd small{color:var(--dim);font-weight:500}
-.cpc{border-radius:12px;padding:9px 12px;margin:6px 0;color:#fff;display:flex;flex-direction:column;gap:2px}
-.cpc.uci{background:#C62828}.cpc.uti{background:#0F8B8D}.cpc.susp{opacity:.55}.cpc.susp .ct{text-decoration:line-through}
-.cpc .ct{font-weight:800}.cpc small{opacity:.9}.cpc .tg{align-self:flex-start;font-size:11px;font-weight:800;background:rgba(0,0,0,.25);border-radius:6px;padding:1px 6px}
+.cpc{--uc:#C62828;--ub:rgba(198,40,40,.1);display:flex;flex-shrink:0;margin:8px 0;border-radius:14px;overflow:hidden;background:var(--surface);border:1px solid var(--line);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.cpc.uti{--uc:#0F8B8D;--ub:rgba(15,139,141,.1)}
+.cpc .cpxu{flex:none;width:68px;background:var(--uc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 4px;text-align:center}
+.cpc .cpxu b{font-size:17px;font-weight:900;letter-spacing:.02em;line-height:1}
+.cpc .cpxu span{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;opacity:.95}
+.cpc .cpxu small{font-size:10px;font-weight:700;opacity:.85;text-transform:uppercase;letter-spacing:.06em}
+.cpc .cpxb{flex:1;min-width:0;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.cpc .cpxt{font-size:15px;font-weight:800;line-height:1.25;color:var(--fg)}
+.cpc .cpxp{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px;font-weight:700;color:var(--fg)}
+.cpc .cpxp i{font-style:normal;font-size:12px;font-weight:800;color:var(--uc);background:var(--ub);border-radius:999px;padding:2px 8px}
+.cpc .cpxd{font-size:13px;color:var(--dim);display:flex;align-items:center;gap:5px}
+.cpc .cpxn{align-self:flex-start;font-size:12px;font-weight:700;color:#8A5A00;background:#FFF1C9;border-radius:8px;padding:3px 8px}
+:root[data-theme="dark"] .cpc .cpxn{color:#FFD98A;background:rgba(255,200,80,.14)}
+.cpc .tg{align-self:flex-start;font-size:11px;font-weight:800;color:#fff;background:#6B7280;border-radius:6px;padding:2px 7px}
+.cpc.susp{opacity:.6}
+.cpc.susp .cpxt{text-decoration:line-through}
 .clt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .seg.calcg{display:grid!important;grid-template-columns:1fr 1fr;gap:4px}.seg.calcg button{height:auto!important;min-height:40px;padding:6px 8px!important;font-size:13.5px!important;line-height:1.2;white-space:normal}
 .seg.calcg4 button{font-size:13.5px!important;padding:0 4px!important}.clt label{display:block;font-size:13px;color:var(--dim)}.clt input,.clt select{width:100%}
@@ -6370,7 +6383,8 @@ async function cuposModal(){
   v431Css(); openModal('<h3>🛏️ Pedidos de cupo UPC</h3><div class="loading">Cargando…</div>', true);
   let C; try{ C=await gsj('getCupos',S.me,PIN||''); }catch(e){ openModal(`<h3>🛏️ Pedidos de cupo UPC</h3><p>${esc(errMsg(e))}</p><div class="mrow"><button class="btn" id="mX">Cerrar</button></div>`); $('#mX').onclick=closeModal; return; }
   const L=(C.L||[]).filter(x=>!/ped/i.test(x.u||'')).sort((a,b)=>(a.f+(a.h||'')).localeCompare(b.f+(b.h||''))), dias=[...new Set(L.map(x=>x.f))];
-  const card=x=>{ const uti=/^uti/.test(x.u||''); return `<div class="cpc ${uti?'uti':'uci'}${x.susp?' susp':''}">${x.susp?'<span class="tg">⛔ CIRUGÍA SUSPENDIDA</span>':x.prog?'<span class="tg">Cupo programado</span>':''}<span class="ct">${uti?(x.u==='utia'?'UTI A':x.u==='utib'?'UTI B':'UTI'):'UCI'}${x.h?' · '+esc(x.h):''} · ${esc(x.cir||'')}</span>${x.dr?`<small>${esc(x.dr)}</small>`:''}<small>${esc(x.pac||'Paciente por confirmar')}</small>${x.nota?`<small>${esc(x.nota)}</small>`:''}</div>`; };
+  const card=x=>{ const uti=/^uti/.test(x.u||''), un=uti?(x.u==='utia'?'UTI A':x.u==='utib'?'UTI B':'UTI'):'UCI', pm=String(x.pac||'').split(' · '), edad=(pm[1]||'').replace(/\s*años?$/,'');
+    return `<div class="cpc ${uti?'uti':'uci'}${x.susp?' susp':''}"><div class="cpxu"><small>Cupo</small><b>${un}</b>${x.h?`<span>${esc(x.h)}</span>`:''}</div><div class="cpxb">${x.susp?'<span class="tg">⛔ CIRUGÍA SUSPENDIDA</span>':x.prog?'<span class="tg">Cupo programado</span>':''}<div class="cpxt">${esc(x.cir||'')}</div><div class="cpxp">${si('user')} ${esc(pm[0]||'Paciente por confirmar')}${edad?`<i>${esc(edad)} años</i>`:''}</div>${x.dr?`<div class="cpxd">🩺 ${esc(x.dr)}</div>`:''}${x.nota?`<span class="cpxn">⚠️ ${esc(x.nota)}</span>`:''}</div></div>`; };
   openModal(`<h3>🛏️ Pedidos de cupo UPC</h3><div class="sub">Cirugías y cupos programados que piden cama en la UPC.${C.act?' Actualizado '+esc(C.act)+'.':''}</div>
     ${dias.length?dias.map(f=>`<div class="cpd">${esc(fmtD(f))}${f===todayIso()?' <small>· hoy</small>':''}</div>${L.filter(x=>x.f===f).map(card).join('')}`).join(''):'<div class="card empty">Todavía no hay pedidos de cupo cargados para estos días.</div>'}
     <p class="hint">🔒 Puede tener datos de pacientes: no lo compartas fuera de la UPC.</p><div class="mrow"><button class="btn pri" id="mX">Cerrar</button></div>`, true);
