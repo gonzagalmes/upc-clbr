@@ -1376,7 +1376,7 @@ main#view{position:relative; z-index:1}
 
 <script>
 window.__appStarted=true;
-const APP_V='4.31.5', SRV_MIN='4.31.0';   // v4.31: el Index ya no va en Apps Script; solo se avisa si el Code.gs es más viejo de lo que la app necesita
+const APP_V='4.32.0', SRV_MIN='4.32.0';   // v4.31: el Index ya no va en Apps Script; solo se avisa si el Code.gs es más viejo de lo que la app necesita
 function verCmp(a,b){ const p=String(a).split('.').map(Number), q=String(b).split('.').map(Number); for(let i=0;i<3;i++){ const d=(p[i]||0)-(q[i]||0); if(d) return d; } return 0; }
 
 // ================= memoria en la planilla (v4.6) =================
@@ -3294,7 +3294,22 @@ function rotFinde(u, i){
   const W=R[u].ciclo[(((k+R[u].k0)%n)+n)%n]; return w===6 ? W.sat : W.sun;
 }
 function DL(mo,d){ return String(d)==='x1' ? ((mo.ext&&mo.ext['1'])||[]) : mo.days[String(d)]; }
-function plantillaDia(u, i){ return rotFinde(u,i) || (ADMIN.esquema[u][String(dow(i))]||[]); }
+function plantillaBaseDia(u, i){ return rotFinde(u,i) || (ADMIN.esquema[u][String(dow(i))]||[]); }
+// v4.32: choques con el finde (Panel → Horario habitual → Choques). Igual que choquesDia_ del servidor.
+function choquesDia(i, L, C){
+  const w=dow(i); if(w!==5&&w!==1) return L;
+  const R=(C||[]).filter(c=>c&&c.n&&(w===5?c.w==='sab':c.w==='dom')); if(!R.length) return L;
+  const fd=w===5?addDays(i,1):addDays(i,-1), enFinde=n=>UL.some(u=>(rotFinde(u,fd)||[]).some(b=>(b.m||[]).some(q=>q.n===n)));
+  const act=R.filter(c=>enFinde(c.n)&&L.some(b=>(b.m||[]).some(q=>q.n===c.n))); if(!act.length) return L;
+  const motivo=c=>`${c.n} hace el ${c.w==='sab'?'sábado':'domingo'} 24 h`, out=[];
+  JSON.parse(JSON.stringify(L)).forEach(b=>{ const c=act.find(c=>(b.m||[]).some(q=>q.n===c.n)); if(!c){ out.push(b); return; }
+    const r=hrs(b.h);
+    if(c.p==='noche'&&r&&r[0]<21&&r[1]>21&&(b.m||[]).length===1){ const b2=JSON.parse(JSON.stringify(b)); b.h=`${r[0]} a 21`; b2.h=`21 a ${r[1]%24}`; b2.m=[]; b2.e=''; b2.ch=motivo(c); out.push(b,b2); return; }
+    if(c.p==='noche'&&r&&r[1]<=21){ out.push(b); return; }
+    b.m=(b.m||[]).filter(q=>q.n!==c.n); if(!b.m.length) b.e=''; b.ch=motivo(c); out.push(b); });
+  return out;
+}
+function plantillaDia(u, i){ const L=plantillaBaseDia(u,i), w=dow(i); return (w===5||w===1)&&ADMIN.choques ? choquesDia(i,L,ADMIN.choques) : L; }
 // dueño original de un bloque según la plantilla (para "Ernesto por Rojas" aunque antes haya habido otro cambio)
 function dueno(u, i, b, pos){
   try{ const r=hrs(b.h); if(!r) return '';
@@ -5700,8 +5715,9 @@ async function crearMes(k){
     MONTHS[k]=MONTHS[k]||{};
     for(const u of UL){
       const days={};
-      for(let d=1; d<=nd; d++){ days[String(d)]=JSON.parse(JSON.stringify(plantillaDia(u, isoOf(k,d)))).map(b=>libreARojo({...b,p:[]})); manana1314(u,isoOf(k,d),days[String(d)]); }
-      MONTHS[k][u]={estado:'borrador', days, notes:[]};
+      const notes=[];
+      for(let d=1; d<=nd; d++){ days[String(d)]=JSON.parse(JSON.stringify(plantillaDia(u, isoOf(k,d)))).map(b=>{ if(b.ch){ notes.push(`${ESQ_D[dow(isoOf(k,d))]} ${d}: ${b.h} por cubrir · ${b.ch}`); delete b.ch; } return libreARojo({...b,p:[]}); }); manana1314(u,isoOf(k,d),days[String(d)]); }
+      MONTHS[k][u]={estado:'borrador', days, notes};
     }
     let nRep=0; try{ if(!(ADMIN.dispData&&ADMIN.dispData[k])) (ADMIN.dispData=ADMIN.dispData||{})[k]=await gsj('adminDisp',PIN,k); nRep=aplicarRepVisados(k); }catch(e){}
     await loadMonth(ymAdd(k,-1)).catch(()=>{});
@@ -6240,21 +6256,46 @@ function esqPintar(){
   const E=S.esq, u=E.u, R=E.R[u], ch=esqCambios(), t=todayIso(), sat0=addDays(t,(6-dow(t)+7)%7);
   let cuerpo='';
   if(E.v==='sem') cuerpo=[1,2,3,4,5].map(d=>esqDiaHtml(u,'E|'+d,ESQ_D[d])).join('') + (R?'':[6,0].map(d=>esqDiaHtml(u,'E|'+d,ESQ_D[d])).join(''));
+  else if(E.v==='choq') cuerpo=choqHtml();
   else if(R){ const n=R.ciclo.length, prox=j=>{ for(let w=0;w<n;w++){ const sat=addDays(sat0,7*w), k=Math.round((dayNum(sat)-dayNum(E.R.ref))/7); if((((k+R.k0)%n)+n)%n===j) return sat; } return null; };
     cuerpo=R.ciclo.map((w,j)=>{ const s=prox(j); return `<h4 style="margin:14px 0 0">Finde ${j+1} <small class="sm-dim" style="font-weight:500">· el próximo es el sáb ${s?fmtD(s).split(' ')[1]:'—'}</small></h4>${esqDiaHtml(u,`R|${j}|sat`,'Sábado')}${esqDiaHtml(u,`R|${j}|sun`,'Domingo')}`; }).join(''); }
   openModal(`<h3>🗓️ Horario habitual</h3><div class="sub">Lo que guardes vale para los meses que crees desde ahora. Al guardar te muestro qué cambiaría en los meses ya creados y eliges si aplicarlo.</div>
-    <div class="row"><div class="seg">${UL.map(x=>`<button data-eu="${x}" style="--c:var(--${x})" class="${x===u?'on':''}">${UNITS[x]}</button>`).join('')}</div></div>
-    ${R?`<div class="row"><div class="seg"><button data-ev="sem" style="--c:var(--acc)" class="${E.v==='sem'?'on':''}">Lunes a viernes</button><button data-ev="finde" style="--c:var(--acc)" class="${E.v==='finde'?'on':''}">Fines de semana (rotación de ${R.ciclo.length})</button></div></div>`:''}
+    ${R?`<div class="row"><div class="seg"><button data-ev="sem" style="--c:var(--acc)" class="${E.v==='sem'?'on':''}">Lun a vie</button><button data-ev="finde" style="--c:var(--acc)" class="${E.v==='finde'?'on':''}">Findes</button><button data-ev="choq" style="--c:var(--acc)" class="${E.v==='choq'?'on':''}">⚡ Choques</button></div></div>`:''}
+    ${E.v==='choq'?'':`<div class="row"><div class="seg">${UL.map(x=>`<button data-eu="${x}" style="--c:var(--${x})" class="${x===u?'on':''}">${UNITS[x]}</button>`).join('')}</div></div>`}
     ${cuerpo}
-    <div class="esqbar"><div class="row" style="justify-content:space-between"><span class="sm-dim">${ch.length?`✏️ ${ch.length} ${ch.length>1?'días cambiados':'día cambiado'} sin guardar`:'Sin cambios'}</span>
-      <span><button class="btn" id="esqX">${ch.length?'Descartar':'Cerrar'}</button> <button class="btn pri" id="esqG"${ch.length?'':' disabled'}>Guardar…</button></span></div></div>`, true);
+    ${E.v==='choq'?`<div class="esqbar"><div class="row" style="justify-content:space-between"><button class="btn" id="chAdd">＋ Médico</button><span><button class="btn" id="esqX">Cerrar</button> <button class="btn pri" id="chG"${JSON.stringify(E.C)!==JSON.stringify(ADMIN.choques||[])?'':' disabled'}>Guardar</button></span></div></div>`:`<div class="esqbar"><div class="row" style="justify-content:space-between"><span class="sm-dim">${ch.length?`✏️ ${ch.length} ${ch.length>1?'días cambiados':'día cambiado'} sin guardar`:'Sin cambios'}</span>
+      <span><button class="btn" id="esqX">${ch.length?'Descartar':'Cerrar'}</button> <button class="btn pri" id="esqG"${ch.length?'':' disabled'}>Guardar…</button></span></div></div>`}`, true);
   const M=$('#modal');
   M.querySelectorAll('[data-eu]').forEach(b=>b.onclick=()=>{ E.u=b.dataset.eu; esqPintar(); });
   M.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>{ E.v=b.dataset.ev; esqPintar(); });
   M.querySelectorAll('[data-eb]').forEach(b=>b.onclick=()=>{ const p=b.dataset.eb.split('|'), x=+p.pop(); esqEditar(p.join('|'),x); });
   M.querySelectorAll('[data-ea]').forEach(b=>b.onclick=()=>esqEditar(b.dataset.ea,-1));
   $('#esqX').onclick=()=>{ if(ch.length && !confirm('¿Descartar los cambios sin guardar?')) return; closeModal(); };
-  $('#esqG').onclick=()=>esqGuardar();
+  if($('#esqG')) $('#esqG').onclick=()=>esqGuardar();
+  if(E.v==='choq') choqEventos();
+}
+// ---- choques con el finde: quién no hace su viernes o lunes fijo cuando le toca el finde ----
+function choqHtml(){
+  const E=S.esq; if(!E.C) E.C=JSON.parse(JSON.stringify(ADMIN.choques||[])); const meds=esqMeds();
+  const opt=(v,L)=>L.map(([k,t])=>`<option value="${k}"${v===k?' selected':''}>${t}</option>`).join('');
+  const fila=(c,j)=>`<div class="card" style="padding:10px;margin:6px 0;display:flex;flex-direction:column;gap:6px"><div class="row"><select class="inp" data-cn="${j}" style="flex:1">${meds.map(n=>`<option value="${esc(n)}"${n===c.n?' selected':''}>${esc(apeNom(n))}</option>`).join('')}</select><button class="btn" data-cx="${j}" aria-label="Quitar">✕</button></div>
+    <div class="row"><select class="inp" data-cw="${j}" style="flex:1">${opt(c.w,[['sab','Si hace el sábado → no hace su viernes'],['dom','Si hace el domingo → no hace su lunes']])}</select></div>
+    <div class="row"><select class="inp" data-cp="${j}" style="flex:1">${opt(c.p,[['todo','Queda por cubrir todo su turno'],['noche','Queda por cubrir solo la noche (21 h)']])}</select></div></div>`;
+  // próximos choques según la rotación, para revisar
+  const t=todayIso(), prox=[]; for(let k=0;k<70&&prox.length<10;k++){ const i=addDays(t,k), w=dow(i); if(w!==5&&w!==1) continue;
+    UL.forEach(u=>choquesDia(i,plantillaBaseDia(u,i),E.C).forEach(b=>{ if(b.ch) prox.push(`${fmtD(i)} · ${UNITS[u]} ${b.h} → por cubrir (${b.ch})`); })); }
+  return `<div class="sub" style="margin-top:10px">Al crear un mes, el turno fijo que choca con su finde queda <b>por cubrir</b>, con una nota.</div>
+    ${E.C.map(fila).join('')||'<div class="card empty">Nadie tiene choques cargados.</div>'}
+    <h4 style="margin:14px 0 4px">Próximos choques</h4>${prox.length?`<div class="card" style="padding:10px;font-size:13px;line-height:1.6">${prox.map(esc).join('<br>')}</div>`:'<div class="sm-dim">Ninguno en las próximas 10 semanas.</div>'}`;
+}
+function choqEventos(){
+  const E=S.esq, M=$('#modal');
+  M.querySelectorAll('[data-cn]').forEach(x=>x.onchange=()=>{ E.C[+x.dataset.cn].n=x.value; esqPintar(); });
+  M.querySelectorAll('[data-cw]').forEach(x=>x.onchange=()=>{ E.C[+x.dataset.cw].w=x.value; esqPintar(); });
+  M.querySelectorAll('[data-cp]').forEach(x=>x.onchange=()=>{ E.C[+x.dataset.cp].p=x.value; esqPintar(); });
+  M.querySelectorAll('[data-cx]').forEach(x=>x.onclick=()=>{ E.C.splice(+x.dataset.cx,1); esqPintar(); });
+  $('#chAdd').onclick=()=>{ E.C.push({n:esqMeds()[0]||'',w:'sab',p:'todo'}); esqPintar(); };
+  $('#chG').onclick=async()=>{ $('#chG').disabled=true; try{ const r=await gsj('adminChoquesGuardar',PIN,E.C); ADMIN.choques=r.choques; E.C=JSON.parse(JSON.stringify(r.choques)); toast('Choques guardados ✓ · valen para los meses que crees desde ahora'); esqPintar(); }catch(e){ toast('No se guardó: '+errMsg(e),true); $('#chG').disabled=false; } };
 }
 function esqEditar(path,x){
   const u=S.esq.u, L=esqLista(S.esq.E,S.esq.R,u,path), b0=x>=0?L[x]:{h:'',m:[],e:'',r:0,p:[],...(u==='uci'?{s:'A'}:{})};
