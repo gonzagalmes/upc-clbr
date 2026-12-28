@@ -1376,7 +1376,7 @@ main#view{position:relative; z-index:1}
 
 <script>
 window.__appStarted=true;
-const APP_V='4.32.0', SRV_MIN='4.32.0';   // v4.31: el Index ya no va en Apps Script; solo se avisa si el Code.gs es más viejo de lo que la app necesita
+const APP_V='4.32.1', SRV_MIN='4.32.0';   // v4.31: el Index ya no va en Apps Script; solo se avisa si el Code.gs es más viejo de lo que la app necesita
 function verCmp(a,b){ const p=String(a).split('.').map(Number), q=String(b).split('.').map(Number); for(let i=0;i<3;i++){ const d=(p[i]||0)-(q[i]||0); if(d) return d; } return 0; }
 
 // ================= memoria en la planilla (v4.6) =================
@@ -5738,10 +5738,11 @@ async function crearMes(k){
 async function publicar(k){
   await loadMonth(k);
   const pend=[]; UL.forEach(u=>{ const mo=MONTHS[k][u]; if(!mo) return; Object.entries(mo.days).forEach(([d,bl])=>bl.forEach(b=>{ if(b.e==='rojo'||b.e==='celeste') pend.push(`${fmtD(isoOf(k,+d))} ${UNITS[u]} ${b.h}`); })); });
-  let vac=0; UL.forEach(u=>{ const mo=MONTHS[k][u]; if(mo) Object.values(mo.days).forEach(bl=>bl.forEach(b=>{ if(b.e==='vacio') vac++; })); });
+  let vac=0, ref=0; UL.forEach(u=>{ const mo=MONTHS[k][u]; if(mo) Object.values(mo.days).forEach(bl=>bl.forEach(b=>{ if(esRefLibre(b)) ref++; else if(b.e==='vacio') vac++; })); });   // v4.32.1: los refuerzos libres sí se anotan
   await ensureAppUrl();
-  const txt=`📅 Ya está publicado el calendario de ${MESES[+k.slice(5)-1].toUpperCase()}.\n${pend.length?`Quedan ${pend.length} turnos por cubrir, anótense en la app:\n${pend.slice(0,10).map(p=>'• '+p).join('\n')}${pend.length>10?'\n• …':''}\n`:''}${INIT.appUrl?'\n'+INIT.appUrl:''}`;
+  const txt=`📅 Ya está publicado el calendario de ${MESES[+k.slice(5)-1].toUpperCase()}.\n${pend.length?`Quedan ${pend.length} turnos por cubrir, anótense en la app:\n${pend.slice(0,10).map(p=>'• '+p).join('\n')}${pend.length>10?'\n• …':''}\n`:''}${ref?`➕ Además hay ${ref} ${ref>1?'refuerzos':'refuerzo'} de fin de semana en las UTI para anotarse.\n`:''}${INIT.appUrl?'\n'+INIT.appUrl:''}`;
   openModal(`<h3>Publicar ${monthName(k)}</h3><div class="sub">Lo van a ver todos los médicos y Eglis.</div>
+    ${ref?`<p class="hint" style="margin:0">➕ ${ref} ${ref>1?'refuerzos':'refuerzo'} de fin de semana libres: van a aparecer en "Anotarse" como refuerzo.</p>`:''}
     ${vac?`<p class="hint" style="color:var(--amar); margin:0">Quedan ${vac} bloques vacíos. Los vacíos no aparecen en "Anotarse"; si quieres que se anoten, cámbialos a "Por cubrir".</p>`:''}
     <div class="hint" style="margin:0">Mensaje para el grupo:</div><div class="msg">${esc(txt)}</div>
     <div class="mrow"><button class="btn" id="mX">Cancelar</button><button class="btn" id="pubCp">Copiar mensaje</button><button class="btn pri" id="pubOk">Publicar</button></div>`);
