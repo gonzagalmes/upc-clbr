@@ -1376,7 +1376,7 @@ main#view{position:relative; z-index:1}
 
 <script>
 window.__appStarted=true;
-const APP_V='4.31.4', SRV_MIN='4.31.0';   // v4.31: el Index ya no va en Apps Script; solo se avisa si el Code.gs es más viejo de lo que la app necesita
+const APP_V='4.31.5', SRV_MIN='4.31.0';   // v4.31: el Index ya no va en Apps Script; solo se avisa si el Code.gs es más viejo de lo que la app necesita
 function verCmp(a,b){ const p=String(a).split('.').map(Number), q=String(b).split('.').map(Number); for(let i=0;i<3;i++){ const d=(p[i]||0)-(q[i]||0); if(d) return d; } return 0; }
 
 // ================= memoria en la planilla (v4.6) =================
@@ -6364,6 +6364,8 @@ function v431Css(){ if($('#v431Css')) return; const st=document.createElement('s
 :root[data-theme="dark"] .cpc .cpxn{color:#FFD98A;background:rgba(255,200,80,.14)}
 .cpc .tg{align-self:flex-start;font-size:11px;font-weight:800;color:#fff;background:#6B7280;border-radius:6px;padding:2px 7px}
 .cpc.susp{opacity:.6}
+.cpc.pas{opacity:.5;filter:grayscale(1)}
+.cpc.pas .cpxt{text-decoration:line-through}
 .cpc.susp .cpxt{text-decoration:line-through}
 .clt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .seg.calcg{display:grid!important;grid-template-columns:1fr 1fr;gap:4px}.seg.calcg button{height:auto!important;min-height:40px;padding:6px 8px!important;font-size:13.5px!important;line-height:1.2;white-space:normal}
@@ -6384,9 +6386,10 @@ async function cuposModal(){
   let C; try{ C=await gsj('getCupos',S.me,PIN||''); }catch(e){ openModal(`<h3>🛏️ Pedidos de cupo UPC</h3><p>${esc(errMsg(e))}</p><div class="mrow"><button class="btn" id="mX">Cerrar</button></div>`); $('#mX').onclick=closeModal; return; }
   const L=(C.L||[]).filter(x=>!/ped/i.test(x.u||'')).sort((a,b)=>(a.f+(a.h||'')).localeCompare(b.f+(b.h||''))), dias=[...new Set(L.map(x=>x.f))];
   const card=x=>{ const uti=/^uti/.test(x.u||''), un=uti?(x.u==='utia'?'UTI A':x.u==='utib'?'UTI B':'UTI'):'UCI', pm=String(x.pac||'').split(' · '), edad=(pm[1]||'').replace(/\s*años?$/,'');
-    return `<div class="cpc ${uti?'uti':'uci'}${x.susp?' susp':''}"><div class="cpxu"><small>Cupo</small><b>${un}</b>${x.h?`<span>${esc(x.h)}</span>`:''}</div><div class="cpxb">${x.susp?'<span class="tg">⛔ CIRUGÍA SUSPENDIDA</span>':x.prog?'<span class="tg">Cupo programado</span>':''}<div class="cpxt">${esc(x.cir||'')}</div><div class="cpxp">${si('user')} ${esc(pm[0]||'Paciente por confirmar')}${edad?`<i>${esc(edad)} años</i>`:''}</div>${x.dr?`<div class="cpxd">🩺 ${esc(x.dr)}</div>`:''}${x.nota?`<span class="cpxn">⚠️ ${esc(x.nota)}</span>`:''}</div></div>`; };
+    const pas=x.f<todayIso();
+    return `<div class="cpc ${uti?'uti':'uci'}${x.susp?' susp':''}${pas?' pas':''}"><div class="cpxu"><small>Cupo</small><b>${un}</b>${x.h?`<span>${esc(x.h)}</span>`:''}</div><div class="cpxb">${pas?'<span class="tg">✓ Ya pasó</span>':x.susp?'<span class="tg">⛔ CIRUGÍA SUSPENDIDA</span>':x.prog?'<span class="tg">Cupo programado</span>':''}<div class="cpxt">${esc(x.cir||'')}</div><div class="cpxp">${si('user')} ${esc(pm[0]||'Paciente por confirmar')}${edad?`<i>${esc(edad)} años</i>`:''}</div>${x.dr?`<div class="cpxd">🩺 ${esc(x.dr)}</div>`:''}${x.nota?`<span class="cpxn">⚠️ ${esc(x.nota)}</span>`:''}</div></div>`; };
   openModal(`<h3>🛏️ Pedidos de cupo UPC</h3><div class="sub">Cirugías y cupos programados que piden cama en la UPC.${C.act?' Actualizado '+esc(C.act)+'.':''}</div>
-    ${dias.length?dias.map(f=>`<div class="cpd">${esc(fmtD(f))}${f===todayIso()?' <small>· hoy</small>':''}</div>${L.filter(x=>x.f===f).map(card).join('')}`).join(''):'<div class="card empty">Todavía no hay pedidos de cupo cargados para estos días.</div>'}
+    ${dias.length?dias.map(f=>`<div class="cpd">${esc(fmtD(f))}${f===todayIso()?' <small>· hoy</small>':f<todayIso()?' <small>· ya pasó</small>':''}</div>${L.filter(x=>x.f===f).map(card).join('')}`).join(''):'<div class="card empty">Todavía no hay pedidos de cupo cargados para estos días.</div>'}
     <p class="hint">🔒 Puede tener datos de pacientes: no lo compartas fuera de la UPC.</p><div class="mrow"><button class="btn pri" id="mX">Cerrar</button></div>`, true);
   $('#mX').onclick=closeModal;
 }
