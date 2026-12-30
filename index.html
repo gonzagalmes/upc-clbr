@@ -1376,7 +1376,7 @@ main#view{position:relative; z-index:1}
 
 <script>
 window.__appStarted=true;
-const APP_V='4.32.1', SRV_MIN='4.32.0';   // v4.31: el Index ya no va en Apps Script; solo se avisa si el Code.gs es más viejo de lo que la app necesita
+const APP_V='4.32.3', SRV_MIN='4.32.0';   // v4.31: el Index ya no va en Apps Script; solo se avisa si el Code.gs es más viejo de lo que la app necesita
 function verCmp(a,b){ const p=String(a).split('.').map(Number), q=String(b).split('.').map(Number); for(let i=0;i<3;i++){ const d=(p[i]||0)-(q[i]||0); if(d) return d; } return 0; }
 
 // ================= memoria en la planilla (v4.6) =================
@@ -2899,7 +2899,9 @@ function pagoModal(){
 // panel jefe → Cuotas
 async function cuotasModal(){
   openModal('<h3>Cuotas</h3><div class="loading">Cargando…</div>', true);
-  try{ S.cuoD=await gsj('adminCuotas',PIN); S.cuoY=S.cuoY||S.cuoD.y; cuotasVista(); }
+  try{ S.cuoD=await gsj('adminCuotas',PIN); S.cuoY=S.cuoY||S.cuoD.y;
+    if(!cuoPago().titular){ try{ INIT.cuo=await gsj('getCuo',S.me); }catch(e){} }
+    cuotasVista(); }
   catch(e){ toast('No se pudo: '+errMsg(e),true); closeModal(); }
 }
 function cuoRec(n){ const A=S.cuoD.cfg.anios[S.cuoY]||{}; return {ini:(A.ini||{})[n]||1, mp:S.cuoD.cfg.mp[n]||'', pagos:((A.pagos||{})[n]||[])}; }
@@ -2951,8 +2953,10 @@ function cuoMailIco(n,q){
   return `<button class="cuoml${hecho?' hecho':''}" data-ml="${esc(n)}" title="${hecho?'Ya le mandaste el mail hoy':'Recordar por mail'}" aria-label="Recordar por mail a ${esc(nom(n))}">${hecho?'✓':'✉️'}</button>`;
 }
 function listaY(L){ return L.length<2?L.join(''):L.slice(0,-1).join(', ')+' y '+L[L.length-1]; }
+// v4.32.3: los datos de pago salen de Cuotas (servidor 4.32.2+), o de mi propia cuota; nunca van vacíos
+function cuoPago(){ const a=S.cuoD&&S.cuoD.pago, b=INIT.cuo&&INIT.cuo.pago; return (a&&a.titular)?a:((b&&b.titular)?b:{}); }
 function cuoMailArmar(n,nota){
-  const y=S.cuoY, r=cuoRec(n), q=cuoCalc({ini:r.ini,p:r.pagos},y), P=(INIT.cuo&&INIT.cuo.pago)||{}, monto=money(q.deuda*S.cuoD.monto), app=INIT.appUrl||'https://tinyurl.com/app-upc-clbr';
+  const y=S.cuoY, r=cuoRec(n), q=cuoCalc({ini:r.ini,p:r.pagos},y), P=cuoPago(), monto=money(q.deuda*S.cuoD.monto), app=INIT.appUrl||'https://tinyurl.com/app-upc-clbr';
   const meses=listaY(q.est.map((e,j)=>e==='debe'?MESES[j]:null).filter(Boolean)), N=nom(n);
   const asunto=`Fondo común UPC ${y} · Cuotas pendientes`;
   const p=(t,st)=>`<p style="margin:0 0 12px;${st||''}">${t}</p>`;
@@ -2982,7 +2986,8 @@ function cuoMailModal(L){
     $('#cmNo').onclick=cuotasVista;
     $('#cmNota').onchange=()=>{ S.cuoMailNota=$('#cmNota').value; pinta(); };
     $('#modal').querySelectorAll('[data-cm]').forEach(c=>c.onchange=()=>{ S.cuoMailNota=$('#cmNota').value; if(c.checked) S.cuoMailSel.add(c.dataset.cm); else S.cuoMailSel.delete(c.dataset.cm); pinta(); });
-    $('#cmOk').onclick=async()=>{ const b=$('#cmOk'), nota2=($('#cmNota').value||'').trim(); b.disabled=true; b.textContent='Enviando…';
+    $('#cmOk').onclick=async()=>{ const b=$('#cmOk'), nota2=($('#cmNota').value||'').trim(); if(!cuoPago().titular){ toast('No tengo los datos de transferencia: cierra Cuotas y vuelve a abrirla.',true); return; }
+      b.disabled=true; b.textContent='Enviando…';
       try{ const R=await gsj('adminMailCuota',PIN,[...S.cuoMailSel].map(n=>cuoMailArmar(n,nota2)));
         (R.ok||[]).forEach(n=>{ try{ localStorage.setItem(cuoMailKey(n),'1'); }catch(e){} });
         S.cuoMailNota='';
@@ -5905,6 +5910,15 @@ async function render(){
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ if(b.dataset.tab==='admin' && !ADMIN){ loginModal(); return; } const otra=S.tab!==b.dataset.tab; S.tab=b.dataset.tab; if(otra) trans(async()=>{ await render(); scrollTo(0,0); }); else render(); });
 async function preloadNow(){ const c=INIT.ymNow, p=ymAdd(c,-1), n=ymAdd(c,1); await Promise.all([loadMonth(c).catch(()=>{}), loadMonth(p).catch(()=>{}), (idxNow().uci||[]).concat(idxNow().utia||[],idxNow().utib||[]).includes(n)?loadMonth(n).catch(()=>{}):null]); renderNow(); }
 // la clave queda guardada en este dispositivo 30 días (se borra con "Salir")
+// v4.32.2: entrada automática al Panel. Si la base rápida trae algo que falla, reintenta directo con el servidor; si igual no puede, avisa (antes fallaba en silencio)
+async function jefeAuto(pin0, L, T0){
+  const entrar=async a=>{ ADMIN=a; PIN=pin0; Object.keys(MONTHS).forEach(k=>delete MONTHS[k]); INIT.festivos=Object.fromEntries((ADMIN.festAll||[]).filter(f=>f.on).map(f=>[f.f,f.n])); guardarPin(pin0); await preloadNow(); await render(); BOOTT.jefe=Date.now()-T0; };   // cada entrada automática renueva los 30 días
+  let err=L&&L.e;
+  if(L&&L.a){ try{ await entrar(L.a); return; }catch(e){ err=e; console.warn('jefe auto (rápida)',e); } }
+  if(err && /Clave incorrecta/i.test(errMsg(err))){ ADMIN=null; PIN=null; try{ localStorage.removeItem('upc-pin2'); sessionStorage.removeItem('upc-pin'); }catch(e){} toast('La clave del Panel cambió: entra de nuevo desde tu nombre.',true); return; }
+  try{ const a=JSON.parse(await gsAS('login',pin0)); try{ if(a.fsk) localStorage.setItem('upc-fskj',a.fsk); }catch(e){} await entrar(a); BOOTT.jefeRe=1; }
+  catch(e){ ADMIN=null; PIN=null; console.warn('jefe auto',e); try{ await render(); }catch(_){} toast('No pude abrir el Panel solo ('+errMsg(e)+'). Entra desde tu nombre.',true); }
+}
 function guardarPin(v){ try{ localStorage.setItem('upc-pin2', JSON.stringify({v, exp:Date.now()+30*864e5})); }catch(e){} try{ sessionStorage.setItem('upc-pin',v); }catch(e){} }
 function leerPin(){ try{ const o=JSON.parse(localStorage.getItem('upc-pin2')||'null'); if(o&&o.v&&o.exp>Date.now()) return o.v; }catch(e){} try{ return sessionStorage.getItem('upc-pin'); }catch(e){ return null; } }
 
@@ -5937,7 +5951,7 @@ async function boot(){
   const slow=setTimeout(()=>{ if(!INIT) $('#view').innerHTML='<div class="card empty">Está tardando más de lo normal… Si sigues viendo esto, recarga la página o prueba desde el celular con datos móviles (algunas redes bloquean Google).<br><br><button class="btn pri" onclick="location.reload()">Recargar</button></div>'; }, 25000);
   let cache=null, decoOk=false; try{ cache=JSON.parse(localStorage.getItem('upc-cache')||'null'); }catch(e){}
   // la clave del jefe se valida desde el arranque, en paralelo con todo lo demás (antes esperaba a que terminara el resto)
-  const pin0=leerPin(), loginP=pin0?gsj('login',pin0).then(a=>({a}),()=>({})):null;
+  const pin0=leerPin(), loginP=pin0?gsj('login',pin0).then(a=>({a}),e=>({e})):null;
   if(cache && cache.v===APP_V && cache.INIT && Date.now()-cache.t<14*864e5){
     try{ INIT=cache.INIT; Object.entries(INIT.months||{}).forEach(([k,v])=>{ MONTHS[k]=v; }); clearTimeout(slow); fillWho(); try{ decoIniciar(); decoOk=true; }catch(e){}
       updPill(true); await render(); BOOTT.cache=Date.now()-T0; }catch(e){ console.warn('cache',e); }
@@ -5955,7 +5969,7 @@ async function boot(){
     const avP=S.me?Promise.race([gsj('misAvisos',S.me).catch(()=>[]), new Promise(r=>setTimeout(()=>r([]),5000))]):Promise.resolve([]);
     const comP=S.me?Promise.race([gsj('misComunicados',S.me).catch(()=>[]), new Promise(r=>setTimeout(()=>r([]),5000))]):Promise.resolve([]);
     $('#foot').textContent=`UPC CLBR · versión ${APP_V}`+(verCmp(INIT.v||'0',SRV_MIN)>=0?'':` · ⚠️ El servidor está en ${INIT.v||'una versión vieja'} y esta app necesita ${SRV_MIN}: pega el Code.gs nuevo e implementa`);
-    if(loginP){ const L=await loginP; if(L.a){ try{ ADMIN=L.a; PIN=pin0; Object.keys(MONTHS).forEach(k=>delete MONTHS[k]); INIT.festivos=Object.fromEntries(ADMIN.festAll.filter(f=>f.on).map(f=>[f.f,f.n])); await preloadNow(); await render(); BOOTT.jefe=Date.now()-T0; }catch(e){ ADMIN=null; PIN=null; } } }
+    if(loginP) await jefeAuto(pin0, await loginP, T0);
     await Promise.all([cargarMiDisp().catch(()=>{}), memoP]); S.avisos=await avP; S.coms=await comP;
     await render(); updPill(false); BOOTT.lista=Date.now()-T0;
     preloadNow();
