@@ -1347,6 +1347,9 @@ main#view{position:relative; z-index:1}
 .rvok{color:#15803D; font-weight:700; font-size:12.5px} .rvno{color:var(--rojo); font-weight:700; font-size:12.5px} .rvpe{color:#B45309; font-size:12.5px}
 .rpl{padding:2px 12px} .rpf{display:flex; gap:10px; align-items:center; justify-content:space-between; padding:11px 0; border-top:1px solid var(--line)} .rpf:first-child{border-top:0}
 .rpf small{display:block; color:var(--dim); font-size:12.5px; margin-top:2px} .rpf small.rvok{color:#15803D} .rpa{display:flex; gap:6px; flex:none}
+
+#tandaPill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;border:0;border-radius:999px;padding:9px 16px;background:#F59E0B;color:#1F1300;font:600 14px/1.2 inherit;box-shadow:0 6px 18px rgba(0,0,0,.22);cursor:pointer;white-space:nowrap}
+#tandaPill b{font-weight:800;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -1376,7 +1379,7 @@ main#view{position:relative; z-index:1}
 
 <script>
 window.__appStarted=true;
-const APP_V='4.32.3', SRV_MIN='4.32.0';   // v4.31: el Index ya no va en Apps Script; solo se avisa si el Code.gs es más viejo de lo que la app necesita
+const APP_V='4.33.0', SRV_MIN='4.32.0';   // v4.31: el Index ya no va en Apps Script; solo se avisa si el Code.gs es más viejo de lo que la app necesita
 function verCmp(a,b){ const p=String(a).split('.').map(Number), q=String(b).split('.').map(Number); for(let i=0;i<3;i++){ const d=(p[i]||0)-(q[i]||0); if(d) return d; } return 0; }
 
 // ================= memoria en la planilla (v4.6) =================
@@ -4837,7 +4840,7 @@ const TICON={
   rep:'<circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M2 20c0-3 2.2-5 5-5s5 2 5 5M12 20c0-3 2.2-5 5-5s5 2 5 5"/>',
   disp:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M9 15l2 2 4-4"/>'
 };
-const TEMO={esq:'🗓️',fs:'⚡',td:'👥',varios:'📦',vac:'🏖️',com:'📣',buz:'💬',asado:'🔥',uso:'👀',ic:'📞',hrs:'📊',cum:'🎂',sem:'🔁',mes:'📅',finde:'🔔',cuo:'💰',eq:'⚖️',fest:'⭐',nav:'🎄',rot:'🔄',log:'📜',auto:'💾',rep:'✋',disp:'🗓️',prem:'🏆'};
+const TEMO={tanda:'🧺',esq:'🗓️',fs:'⚡',td:'👥',varios:'📦',vac:'🏖️',com:'📣',buz:'💬',asado:'🔥',uso:'👀',ic:'📞',hrs:'📊',cum:'🎂',sem:'🔁',mes:'📅',finde:'🔔',cuo:'💰',eq:'⚖️',fest:'⭐',nav:'🎄',rot:'🔄',log:'📜',auto:'💾',rep:'✋',disp:'🗓️',prem:'🏆'};
 function toolTiles(k,W,drafts){
   const jefe=ADMIN.role==='jefe', G=[[],[]];
   const t=(g,id,tit,sub,cls,bang)=>G[g].push(`<button class="tool" data-tool="${id}"><span class="ti" aria-hidden="true">${TEMO[id]||'🔧'}</span><span class="tt"><b>${tit}${bang?BANG:''}</b><span class="${cls||''}">${sub}</span></span></button>`);
@@ -4846,6 +4849,7 @@ function toolTiles(k,W,drafts){
   if(jefe) t(0,'mes','Mes nuevo', BG.mes?`Falta publicar ${MESES[+ymAdd(INIT.ymNow,1).slice(5)-1]}`:drafts.length?`${drafts.map(x=>MESES[+x.slice(5)-1]).join(', ')} en borrador`:'Crear el próximo mes', (BG.mes||drafts.length)?'warn':'', BG.mes);
   if(jefe){ let nA=0; try{ nA=agruparPend((INIT.pend||[]).filter(p=>pendIso(p)>=todayIso())).filter(g=>g.ps.some(p=>(p.p||[]).length)).length; }catch(e){}
     t(1,'varios','Poner turnos a disposición','Varios turnos de un médico con un solo aviso');
+    { const T=ADMIN.tanda||{}; t(0,'tanda','Cambios en tanda', T.on?`En curso desde ${T.ini} · terminar y avisar`:'Hacer varios cambios y avisar todo junto al final', T.on?'warn':'', !!T.on); }
     t(0,'rep','Asignar turnos', BG.rep?`${anotNuevos().length} ${anotNuevos().length>1?'anotados nuevos':'anotado nuevo'}`:nA?`${nA} ${nA>1?'turnos con anotados':'turno con anotados'}`:'Propuesta de reparto justo', nA?'warn':'', BG.rep); }
   t(0,'finde','Recordatorio del finde', BG.finde?`Falta avisar · ${fmtD(W.sat)} y ${fmtD(W.sun)}`:`${fmtD(W.sat)} y ${fmtD(W.sun)}`, BG.finde?'warn':'', BG.finde);
   if(jefe){ const WK=(S.adm||{}).WK; let nR=0, nN=0; try{ nR=WK.runs.length; nN=semNuevos(WK).length; }catch(e){}
@@ -4878,7 +4882,7 @@ function toolTiles(k,W,drafts){
     t(0,'disp','Disponibilidad', nN?`${nN} ${nN>1?'cambios nuevos':'cambio nuevo'} · ${txt}`:txt, nN?'warn':'', BG.disp); }
   // v5: grupos que se despliegan (Mes y turnos · Comunicación · Médicos · Plata y eventos)
   const all=[...G[0],...G[1]], id=x=>(x.match(/data-tool="(\w+)"/)||[])[1];
-  const GR=[['mes','Mes y turnos','cal','var(--acc)',['mes','td','rep','varios','disp','eq','fest','nav','rot','esq','hrs','log']],['com','Comunicación','chat','#A855F7',['com','buz','finde','sem','auto','fs']],['med','Médicos','users','#12A594',['pins','uso','vac','cum','ic']],['plata','Plata y eventos','coin','#16A34A',['cuo','asado','prem']]];
+  const GR=[['mes','Mes y turnos','cal','var(--acc)',['mes','td','rep','varios','tanda','disp','eq','fest','nav','rot','esq','hrs','log']],['com','Comunicación','chat','#A855F7',['com','buz','finde','sem','auto','fs']],['med','Médicos','users','#12A594',['pins','uso','vac','cum','ic']],['plata','Plata y eventos','coin','#16A34A',['cuo','asado','prem']]];
   const usados=new Set(GR.flatMap(g=>g[4])); const resto=all.filter(x=>!usados.has(id(x))); if(resto.length) GR[0][4].push(...resto.map(id));
   if(!S.tgOpen) S.tgOpen={}; // todo cerrado al entrar; el ! del encabezado avisa si hay algo para revisar
   return GR.map(([gk,tit,ic,c,ids])=>{ const L=ids.map(t=>all.find(x=>id(x)===t)).filter(Boolean); if(!L.length) return ''; const op=!!S.tgOpen[gk], bang=L.some(x=>x.includes('class="bang"'));
@@ -4894,6 +4898,7 @@ function abrirTool(id){
   if(id==='log') return verRegistro();
   if(id==='uso') return usoModal();
   if(id==='varios') return variosModal();
+  if(id==='tanda') return tandaModal();
   if(id==='vac') return vacModal((INIT.contr||[])[0], INIT.ymNow, true);
   if(id==='com') return comModal();
   if(id==='buz') return buzModal();
@@ -5893,6 +5898,51 @@ async function descargar(k,u,tipo){
 }
 
 // ================= shell =================
+// ---------- 🧺 Cambios en tanda (v4.33): mientras está prendida no sale ningún aviso; al terminar, uno solo ----------
+function tandaPill(){
+  let el=$('#tandaPill'); const on=!!(ADMIN&&ADMIN.role==='jefe'&&ADMIN.tanda&&ADMIN.tanda.on);
+  if(!on){ if(el) el.remove(); return; }
+  if(!el){ el=document.createElement('button'); el.id='tandaPill'; el.type='button'; el.onclick=()=>tandaModal(); document.body.appendChild(el); }
+  el.innerHTML=`🧺 Tanda en curso · <b>Terminar y avisar</b>`;
+}
+async function tandaModal(){
+  let T=ADMIN.tanda||{on:0};
+  try{ T=ADMIN.tanda=await gsj('adminTanda',PIN,'estado'); }catch(e){}
+  if(!T.on){
+    openModal(`<h3>🧺 Cambios en tanda</h3>
+      <div class="sub">Para hacer muchos cambios y avisar <b>una sola vez al final</b>.</div>
+      <ul class="tdl" style="margin:8px 0 0 18px; line-height:1.5">
+        <li>Mientras la tanda está en curso, <b>no sale ninguna notificación</b>, ni siquiera al poner turnos a disposición.</li>
+        <li>Haz los cambios como siempre: en el calendario, en Asignar turnos o en Poner turnos a disposición.</li>
+        <li>Al terminar, te armo <b>un WhatsApp por médico</b> con todos los turnos que tomó, y sale <b>una sola notificación a todos</b> con los turnos a disposición.</li>
+      </ul>
+      <div class="mrow"><button class="btn" id="mX">Cerrar</button><button class="btn pri" id="tdEmp">Empezar tanda</button></div>`);
+    $('#mX').onclick=closeModal;
+    $('#tdEmp').onclick=async()=>{ $('#tdEmp').disabled=true; try{ ADMIN.tanda=await gsj('adminTanda',PIN,'empezar'); closeModal(); toast('🧺 Tanda en curso: haz tus cambios, no sale ningún aviso hasta que termines'); render(); }catch(e){ toast(errMsg(e),true); $('#tdEmp').disabled=false; } };
+    return;
+  }
+  openModal(`<h3>🧺 Tanda en curso</h3>
+    <div class="sub">Desde el ${esc(T.ini||'')} · ${T.na||0} ${plural(T.na||0,'turno asignado','turnos asignados')} · ${T.np||0} ${plural(T.np||0,'turno','turnos')} a disposición.</div>
+    <p class="hint" style="margin:8px 0 0">Al terminar: un WhatsApp por médico con los turnos que tomó y una sola notificación a todos con los que quedaron a disposición. Solo cuenta lo que sigue así ahora y no pasó.</p>
+    <div class="mrow"><button class="btn" id="mX">Seguir con los cambios</button><button class="btn" id="tdCan">Terminar sin avisar</button><button class="btn pri" id="tdFin">Terminar y avisar</button></div>`);
+  $('#mX').onclick=closeModal;
+  $('#tdCan').onclick=async()=>{ if(!confirm('¿Terminar la tanda sin avisar a nadie?')) return; try{ ADMIN.tanda=await gsj('adminTanda',PIN,'cancelar'); closeModal(); toast('Tanda terminada, sin avisos'); render(); }catch(e){ toast(errMsg(e),true); } };
+  $('#tdFin').onclick=async()=>{ $('#tdFin').disabled=true; $('#tdFin').textContent='Avisando…';
+    try{ const R=await gsj('adminTanda',PIN,'terminar'); ADMIN.tanda={on:0}; if(R.pendientes) INIT.pend=R.pendientes; tandaFin(R); render(); }
+    catch(e){ toast(errMsg(e),true); $('#tdFin').disabled=false; $('#tdFin').textContent='Terminar y avisar'; } };
+}
+function tandaFin(R){
+  const por={}; (R.asig||[]).forEach(a=>{ try{ segs(a.u,a.iso,a.b).filter(z=>z.n===a.n).forEach(z=>(por[a.n]=por[a.n]||[]).push(z)); }catch(e){} });
+  const meds=Object.keys(por).sort((a,b)=>apeNom(a).localeCompare(apeNom(b),'es'));
+  const fila=n=>{ const R2=mergeRuns(por[n]), tel=phoneOf(n), msg=`¡Hola, ${nom(n)}! Te confirmo ${R2.length>1?'tus turnos':'tu turno'}:\n`+R2.map(r=>'• '+runTxt(r,true)).join('\n');
+    return `<div class="cuoci"><span><b>${esc(nom(n))}</b> <span class="sm-dim">${R2.length} ${plural(R2.length,'turno')}</span></span>${tel?`<a class="btn wa ico" target="_blank" rel="noopener" data-cf href="https://wa.me/${tel}?text=${encodeURIComponent(msg)}" title="Avisar por WhatsApp" aria-label="Avisar a ${esc(nom(n))} por WhatsApp">${WA_SVG}</a>`:'<span class="sm-dim">sin celular</span>'}</div>`; };
+  openModal(`<h3>🧺 Tanda terminada ✓</h3>
+    <div class="sub">${R.pend?`📣 Salió <b>una notificación</b> a todos con ${R.pend} ${plural(R.pend,'turno disponible','turnos disponibles')}${R.env?` (${R.env} ${plural(R.env,'celular','celulares')})`:''}.`:'No quedaron turnos a disposición para avisar.'}</div>
+    ${meds.length?`<div class="box"><div class="t">Avisar por WhatsApp a cada médico</div>${meds.map(fila).join('')}</div>`:'<div class="empty" style="padding:14px 0">Ningún médico tomó turnos en esta tanda.</div>'}
+    <div class="mrow"><button class="btn pri" id="mX">Listo</button></div>`);
+  $('#mX').onclick=closeModal;
+  $('#modal').querySelectorAll('[data-cf]').forEach(a=>a.addEventListener('click',()=>{ setTimeout(()=>{ a.textContent='✓ Enviado'; a.classList.remove('wa'); },300); }));
+}
 async function render(){
   setUnitVars(S.unit);
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.tab===S.tab)));
@@ -5902,7 +5952,7 @@ async function render(){
   const cq=miCuota(), cc=$('#cuoCnt'); if(cc) cc.hidden=!(cq&&cq.deudaTot);
   const av=avisosJefe(), ac=$('#admCnt'), nC=cambiosN(); if(ac){ ac.hidden=!((av&&av.tot)||nC); if(av) ac.title=av.txt; ac.textContent=nC?String(nC):'!'; if(nC) ac.title=`${nC} ${plural(nC,'cambio','cambios')} para visar`; }
   if(S.tab!=='admin'){ const dk=$('#dock'); if(dk) dk.hidden=true; }
-  renderNow();
+  renderNow(); tandaPill();
   $('#view').classList.remove('vini'); document.body.dataset.tab=S.tab;
   try{ await ({ini:renderIni, cal:renderCal, mine:renderMine, sign:renderSign, rec:renderRec, admin:renderAdmin})[S.tab](); }
   catch(e){ $('#view').innerHTML=`<div class="card empty">Algo falló: ${esc(errMsg(e))}<br><br><button class="btn pri" onclick="location.reload()">Recargar</button></div>`; }
